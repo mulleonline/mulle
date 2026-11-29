@@ -272,6 +272,7 @@ function rounded(g,hi){
   innerP=inn.slice(0,ie+1).concat(arcPts(cxI,H-r,r,a0,Math.PI/2));
  }else innerP=inn.slice();
  return{outer,inner:innerP,cxB,cxT,cxI,yb,yt,rimMax,footMax}}
+const flipG=g=>{const ix=g.index;for(let i=0;i<ix.count;i+=3){const t=ix.getX(i+1);ix.setX(i+1,ix.getX(i+2));ix.setX(i+2,t)}ix.needsUpdate=true;const N=g.attributes.normal;if(N){for(let i=0;i<N.count;i++)N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i));N.needsUpdate=true}return g};
 function build(){
  grp.children.forEach(c=>c.geometry.dispose());grp.clear();
  const hw=S.W/2,H=S.H,{out,inn,fl,bad}=geom();
@@ -280,13 +281,13 @@ function build(){
  const hi=holeInfo(G),rd=rounded(G,hi),{n,hr,d}=hi;
  RD=rd;RND={lo:Math.max(EDGE_M,rd.yb+1.2),hi:Math.min(H-EDGE_M,rd.yt-1.2)};
  add(new THREE.LatheGeometry(V(rd.outer),72));outerMesh=grp.children[grp.children.length-1];
- add(new THREE.LatheGeometry(V(rd.inner),72));
+ add(new THREE.LatheGeometry(V(rd.inner.slice().reverse()),72)); /* 안쪽 벽은 법선이 빈 공간(축 쪽)을 향해야 STL이 올바른 닫힌 입체가 됨 */
  if(rd.cxT-rd.cxI>1e-3)add(new THREE.LatheGeometry(V([[rd.cxT,H],[rd.cxI,H]]),72));
  if(hr>=.5){
-  const mk=R=>{const sh=new THREE.Shape();sh.absarc(0,0,R,0,Math.PI*2,false);for(let k=0;k<n;k++){const a=2*Math.PI*k/n,p=new THREE.Path();p.absarc(d*Math.cos(a),d*Math.sin(a),hr,0,Math.PI*2,true);sh.holes.push(p)}const g=new THREE.ShapeGeometry(sh,48);g.rotateX(-Math.PI/2);return g};
-  add(mk(rd.cxB));
+  const mk=R=>{const sh=new THREE.Shape();sh.absarc(0,0,R,0,Math.PI*2,false);for(let k=0;k<n;k++){const a=2*Math.PI*k/n,p=new THREE.Path();p.absarc(d*Math.cos(a),d*Math.sin(a),hr,0,Math.PI*2,true);sh.holes.push(p)}const g=new THREE.ShapeGeometry(sh,36); /* 원 하나당 72분할 = 몸체 선반 분할과 일치(STL 이음매 닫힘) */g.rotateX(-Math.PI/2);return g};
+  add(flipG(mk(rd.cxB)));
   const fo=mk(inn[0][0]);fo.translate(0,fl,0);add(fo);
-  for(let k=0;k<n;k++){const a=2*Math.PI*k/n,hc=new THREE.CylinderGeometry(hr,hr,fl,32,1,true);hc.translate(d*Math.cos(a),fl/2,-d*Math.sin(a));add(hc)}
+  for(let k=0;k<n;k++){const a=2*Math.PI*k/n,hc=new THREE.CylinderGeometry(hr,hr,fl,72,1,true);hc.translate(d*Math.cos(a),fl/2,-d*Math.sin(a));add(flipG(hc))}
  }else{
   const bot=new THREE.CircleGeometry(rd.cxB,72);bot.rotateX(Math.PI/2);add(bot);
   const flo=new THREE.CircleGeometry(inn[0][0],72);flo.rotateX(-Math.PI/2);flo.translate(0,fl,0);add(flo);
