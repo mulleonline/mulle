@@ -56,6 +56,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
 input[type=range]::-moz-range-track{height:2px;background:var(--line)}
 input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--acc);border:0;border-radius:0}
 input[type=range]:disabled{opacity:.4}
+.gl{font-size:11px;color:var(--mute);letter-spacing:.06em;margin:2px 0 6px}
 .sws{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .sw{width:44px;height:44px;border:1px solid #999;cursor:pointer;padding:0}
 .sw[aria-pressed="true"]{outline:2px solid var(--acc);outline-offset:2px}
@@ -164,7 +165,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Soil level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
 <div id="decoB" hidden><div id="roundBox"><h2>02 / Edge rounding</h2><div id="rsl"></div><p class="note" id="binfo"></p></div></div>
 </div>
-<div><div id="colBox"><h2 id="colH">03 / Color</h2><div class="sws" id="sw"></div><div class="pre" id="roughPick" style="margin-top:12px"><button class="btn" data-v="42">Matte</button><button class="btn" data-v="33">Glossy</button></div></div>
+<div><div id="colBox"><h2 id="colH">03 / Color</h2><div id="sw"><div class="gl" id="glG"></div><div class="sws" id="swG"></div><div class="gl" id="glM"></div><div class="sws" id="swM"></div></div></div>
 <div id="simpleBox" hidden><button class="btn primary" id="customBtn">Customize</button><p class="note">Freely change the shape and dimensions.</p></div>
 <div id="holeBox" hidden><h2>04 / Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote"></p></div>
 </div>
@@ -463,17 +464,18 @@ $('smooth').addEventListener('click',()=>{if(blank)return;push();hit=false;smoot
 $('fresh2').addEventListener('click',()=>$('fresh').click());$('smooth2').addEventListener('click',()=>$('smooth').click());
 $('fresh').addEventListener('click',()=>{push();forceDraw=true;blank=true;draw();refreshUndo();msg(Tr('직접 그려서 화분을 만들어 보세요. 아래에서 위로 선을 그으면 새 화분이 만들어져요.','Draw your own pot. Sketch a line from bottom to top to create a new pot.'))});
 
-[['Porcelain','#f2efe6','백자'],['Sand','#d9c7a3','모래'],['Celadon','#9db8a8','청자'],['Cobalt','#2f4f9e','코발트'],['Terracotta','#b4583a','테라코타'],['Black','#2b2724','흑유'],['Mint Green','#a6d9c3','민트 그린']].forEach(([n,c,kn])=>{
- const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.c=c;b.dataset.sn=n;b.dataset.sk=kn;b.title=Tr(kn,n);b.setAttribute('aria-label',Tr(kn+' 색상',n+' color'));
- b.addEventListener('click',()=>setColor(c));$('sw').appendChild(b);
+[['Porcelain','#f2efe6','백자',33],['Black','#2b2724','흑유',33],['Mint Green','#a6d9c3','민트 그린',42]].forEach(([n,c,kn,g])=>{
+ const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.c=c;b.dataset.sn=n;b.dataset.sk=kn;b.dataset.g=g;b.title=Tr(kn,n);b.setAttribute('aria-label',Tr(kn+' 색상',n+' color'));
+ b.addEventListener('click',()=>{setColor(c);setRough(g)});$(g===33?'swG':'swM').appendChild(b);
 });
+function glossLabels(){$('glG').textContent=Tr('유광','Glossy');$('glM').textContent=Tr('무광','Matte');$('glG').hidden=!$('swG').querySelector('.sw:not([hidden])');$('glM').hidden=!$('swM').querySelector('.sw:not([hidden])')}
+glossLabels();
 /* 색상은 어느 단계에서나 바꿀 수 있고, 몸체와 장식에 함께 적용된다 */
 function syncColorUI(){
  const col='#'+mat.color.getHexString();
- [...$('sw').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c.toLowerCase()===col)));
+ [...document.querySelectorAll('#sw .sw')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c.toLowerCase()===col)));
 }
-let rough=42;function setRough(v){rough=+v;const r=rough/100;mat.roughness=r;dmat.roughness=r;[...$('roughPick').children].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===rough)))}
-[...$('roughPick').children].forEach(b=>b.addEventListener('click',()=>setRough(b.dataset.v)));
+let rough=33;function setRough(v){rough=+v;const r=rough/100;mat.roughness=r;dmat.roughness=r}
 function lightFor(){const c=mat.color,L=.2126*c.r+.7152*c.g+.0722*c.b,t=Math.min(1,Math.max(0,(L-.12)/.6)),f=1-.24*t;hemiL.intensity=.7*f;k1.intensity=.9*f;k2.intensity=.4*f}
 function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()}
 
@@ -985,7 +987,7 @@ function stlBlob(){
  return new Blob([buf],{type:'model/stl'})}
 let orderId=(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())})();
 function orderText(f){
- const hi=holeInfo(G),col='#'+mat.color.getHexString(),sw=[...$('sw').children].find(b=>b.dataset.c.toLowerCase()===col),cn=(sw?sw.dataset.sk+' ('+sw.dataset.sn+')':'직접 선택')+' · 컬러칩 '+col.toUpperCase();
+ const hi=holeInfo(G),col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col),cn=(sw?sw.dataset.sk+' ('+sw.dataset.sn+')':'직접 선택')+' · 컬러칩 '+col.toUpperCase();
  const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(d.kind==='star'?'별':'하트')+' '+d.size+'mm');
  const maxD=Math.round(Math.max(...G.out.map(p=>p[0]))*2);
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
@@ -1001,7 +1003,7 @@ function openOrder(){
  ob.innerHTML='<h3></h3><p class="st" id="ordS1"></p><div class="ocol"><span class="ochip" id="ochip"></span><span id="ocolT"></span></div><label class="fld"><span id="oL1"></span><input id="o_name" autocomplete="name"></label><label class="fld"><span id="oL2"></span><input id="o_contact" autocomplete="tel"></label><label class="fld"><span id="oL3"></span><input id="o_addr" autocomplete="street-address"></label><p class="onote" id="ordN"></p><p class="st" id="ordS2"></p><div class="acts"><button class="btn" id="o_close"></button><button class="btn" id="o_copy"></button><button class="btn primary" id="o_mail"></button></div>';
  ob.querySelector('h3').textContent=Tr('제작 요청하기','Request this pot');
  $('ordS1').textContent=Tr('주문서를 메일로 보내 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Send the order by email. After we confirm it we will give payment details, and we make and ship the pot once payment is received.');
- {const col='#'+mat.color.getHexString(),sw=[...$('sw').children].find(b=>b.dataset.c.toLowerCase()===col);$('ochip').style.background=col;$('ocolT').textContent=Tr('선택한 색상: ','Selected color: ')+(sw?Tr(sw.dataset.sk,sw.dataset.sn)+' · ':'')+col.toUpperCase()}
+ {const col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col);$('ochip').style.background=col;$('ocolT').textContent=Tr('선택한 색상: ','Selected color: ')+(sw?Tr(sw.dataset.sk,sw.dataset.sn)+' · ':'')+col.toUpperCase()}
  $('ordN').textContent=Tr('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.');
  $('oL1').textContent=Tr('이름 *','Name *');$('oL2').textContent=Tr('연락처 (전화번호) *','Phone *');$('oL3').textContent=Tr('배송지 (상세주소까지 적어 주세요) *','Shipping address (include apartment / unit number) *');$('o_addr').placeholder=Tr('도로명 주소, 동·호수까지','Street address, apt / unit no.');
  $('ordS2').textContent=ORDER_URL?Tr('「메일 보내기」를 누르면 주문서가 바로 접수돼요.','Press Send email to submit your order.'):Tr('「메일 보내기」를 눌러 열린 메일을 그대로 보내 주세요. 받는 사람: ','Press Send email and send the message as is. To: ')+ORDER_MAIL;
@@ -1042,7 +1044,7 @@ const TN=[],AT=[];
  document.querySelectorAll('[aria-label],[title]').forEach(el=>['aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(v&&DK[v])AT.push([el,a,v])}))})();
 function smpHText(){return ST((custom?'03':'01')+Tr(' / 샘플',' / Samples'))}
 function colHText(){return ST((stage==='body'?'02':'01')+Tr(' / 색상',' / Color'))}
-function numsRefresh(){TN.forEach(([n,a,t,b])=>{n.nodeValue=a+ST(LANG==='ko'?DK[t]:t)+b});$('colH').textContent=colHText();$('smpH').textContent=smpHText()}
+function numsRefresh(){glossLabels();TN.forEach(([n,a,t,b])=>{n.nodeValue=a+ST(LANG==='ko'?DK[t]:t)+b});$('colH').textContent=colHText();$('smpH').textContent=smpHText()}
 (MQ.addEventListener?MQ.addEventListener('change',numsRefresh):MQ.addListener(numsRefresh));
 function applyLang(){
  document.documentElement.lang=LANG;
@@ -1051,7 +1053,7 @@ function applyLang(){
  document.querySelectorAll('[data-ko]').forEach(e=>{const t=Tr(e.dataset.ko,e.dataset.en);if(e.tagName==='LABEL')e.firstChild.nodeValue=t;else e.textContent=t});
  [...$('baseSw').children].forEach(b=>{if(b.dataset.sk){b.title=Tr(b.dataset.sk,b.dataset.sn);b.setAttribute('aria-label',Tr(b.dataset.sk+' 색상',b.dataset.sn+' color'))}else{b.title=Tr('받침 색','Base color');b.setAttribute('aria-label',b.title)}});
  {const ci=$('baseCol');ci.title=Tr('받침 색','Base color');ci.setAttribute('aria-label',ci.title)}
- [...$('sw').children].forEach(b=>{b.title=Tr(b.dataset.sk,b.dataset.sn);b.setAttribute('aria-label',Tr(b.dataset.sk+' 색상',b.dataset.sn+' color'))});
+ [...document.querySelectorAll('#sw .sw')].forEach(b=>{b.title=Tr(b.dataset.sk,b.dataset.sn);b.setAttribute('aria-label',Tr(b.dataset.sk+' 색상',b.dataset.sn+' color'))});
  $('lang').textContent=LANG==='ko'?'English':'한국어';
  const t=tool;renderPre();sync();setStage(stage);
  if(stage==='decorate'&&t!=='place')setTool(t);
@@ -1064,19 +1066,19 @@ $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStor
 if(LANG==='ko')applyLang();else numsRefresh();
 
 /* ---------- 보관(숨김) 설정 + 관리자 화면 (?admin) ---------- */
-const COLORS_ALL=[...$('sw').children].map(b=>({n:b.dataset.sn,k:b.dataset.sk,c:b.dataset.c}));
+const COLORS_ALL=[...document.querySelectorAll('#sw .sw')].map(b=>({n:b.dataset.sn,k:b.dataset.sk,c:b.dataset.c,g:+b.dataset.g}));
 function applyHide(h){
  HIDE={colors:(h&&h.colors)||[],samples:(h&&h.samples)||[]};
- const sw=[...$('sw').children];sw.forEach(b=>{b.hidden=HIDE.colors.includes(b.dataset.sn)});
+ const sw=[...document.querySelectorAll('#sw .sw')];sw.forEach(b=>{b.hidden=HIDE.colors.includes(b.dataset.sn)});
  const vis=sw.filter(b=>!b.hidden),now='#'+mat.color.getHexString();
- if(vis.length&&!vis.some(b=>b.dataset.c.toLowerCase()===now)&&sw.some(b=>b.hidden&&b.dataset.c.toLowerCase()===now))setColor(vis[0].dataset.c);
+ if(vis.length&&!vis.some(b=>b.dataset.c.toLowerCase()===now)&&sw.some(b=>b.hidden&&b.dataset.c.toLowerCase()===now))setColor(vis[0].dataset.c),setRough(vis[0].dataset.g);
  if(HIDE.samples.includes(cur)){const f=PRE.find(p=>p.cat===cat&&!HIDE.samples.includes(p.id));if(f&&stage==='body'&&!custom)preset(f.id)}
- renderPre();syncColorUI();
+ renderPre();syncColorUI();glossLabels();
 }
 try{const c=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(c)applyHide(c)}catch(e){}
 if(ORDER_URL)fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}}}).catch(()=>{});
 if(new URLSearchParams(location.search).has('admin')){
- const gear='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2b2724"/><g fill="none" stroke="#e8ddc8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="9"/><path d="M32 10v7M32 47v7M10 32h7M47 32h7M16.5 16.5l5 5M42.5 42.5l5 5M16.5 47.5l5-5M42.5 21.5l5-5"/></g></svg>';
+ const gear='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#e5321f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="9"/><path d="M32 10v7M32 47v7M10 32h7M47 32h7M16.5 16.5l5 5M42.5 42.5l5 5M16.5 47.5l5-5M42.5 21.5l5-5"/></g></svg>';
  document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.remove());
  const ic=document.createElement('link');ic.rel='icon';ic.type='image/svg+xml';ic.href='data:image/svg+xml,'+encodeURIComponent(gear);document.head.appendChild(ic);
  openAdmin();
@@ -1117,7 +1119,7 @@ function openAdmin(){
    items.forEach(it=>{const l=E('label');l.style.cssText='display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px';const c=E('input');c.type='checkbox';c.checked=!chk[key].has(idOf(it));
     c.onchange=()=>{if(c.checked)chk[key].delete(idOf(it));else chk[key].add(idOf(it))};l.appendChild(c);
     if(colorOf){const s=E('span');s.className='ochip';s.style.background=colorOf(it);l.appendChild(s)}l.appendChild(E('span',labelOf(it)));B.appendChild(l)})};
-  sec('색상',COLORS_ALL,'colors',x=>x.n,x=>x.k+' ('+x.n+')',x=>x.c);
+  sec('색상',COLORS_ALL,'colors',x=>x.n,x=>x.k+' ('+x.n+') · '+(x.g===33?'유광':'무광'),x=>x.c);
   sec('샘플',PRE.filter(x=>x.cat==='pot'),'samples',x=>x.id,x=>x.k);
   const m1=E('p');m1.className='st';m1.style.marginTop='10px';B.appendChild(m1);
   const sv=E('button','보관 설정 저장');sv.className='btn primary';B.appendChild(sv);
