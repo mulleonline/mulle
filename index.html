@@ -86,7 +86,8 @@ main.deco #resA{display:contents}
 #ord .box{max-width:480px;max-height:92vh;overflow-y:auto}#ord h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}#ord .acts{flex-wrap:wrap}#ord .st{font-size:11.5px;color:var(--mute);line-height:1.55;margin:0 0 12px}
 main:not(.deco) .panel>div{display:contents}main:not(.deco) #bodyB{order:0}main:not(.deco) #colBox{order:1}main:not(.deco) #bodyA{order:2}
 #fresh,#smooth{display:none!important}
-header #goDeco,header #goResult{position:fixed;right:18px;bottom:18px;z-index:6;min-height:60px;padding:0 34px;font-size:18px;font-weight:700;letter-spacing:.04em;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.note:empty{display:none}
+header #goDeco,header #goResult{position:fixed;right:34px;bottom:34px;z-index:6;min-height:60px;padding:0 34px;font-size:18px;font-weight:700;letter-spacing:.04em;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 main:not(.deco) .mtools{display:flex;gap:8px;align-items:center}.mtools .btn{min-height:40px;padding:0 16px}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .dlg .box{background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--acc);padding:18px;max-width:440px;width:100%}
@@ -95,12 +96,12 @@ main:not(.deco) .mtools{display:flex;gap:8px;align-items:center}.mtools .btn{min
 main.deco{grid-template-rows:46vh auto}
 main.deco #e2{display:none}
 main.deco #v3{position:sticky;top:0;z-index:2}
-@media (min-width:820px){main:not(.deco){grid-template-rows:minmax(0,1fr) auto auto}main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) .mtools{grid-column:1;grid-row:2}main:not(.deco) #v3{grid-column:2;grid-row:1/span 2}main:not(.deco) .panel{grid-row:3}main:not(.deco) .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:1;grid-row:1/span 2}main:not(.deco) #colBox{grid-column:2;grid-row:1}main:not(.deco) #bodyA{grid-column:2;grid-row:2}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
+@media (min-width:820px){main:not(.deco){grid-template-rows:minmax(0,1fr) auto}main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) #v3{grid-column:2;grid-row:1}main:not(.deco) .panel{grid-row:2}main:not(.deco) .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:1;grid-row:1/span 3}main:not(.deco) .mtools{grid-column:2;grid-row:1}main:not(.deco) #colBox{grid-column:2;grid-row:2}main:not(.deco) #bodyA{grid-column:2;grid-row:3}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
 @media (max-width:819px){
 header{padding:8px 10px;gap:6px}
 header .acts{gap:5px;width:100%}
 header .btn{min-height:36px;padding:0 8px;font-size:11px;letter-spacing:0}
-header #goDeco,header #goResult{right:12px;bottom:12px;min-height:54px;padding:0 26px;font-size:16px}
+header #goDeco,header #goResult{right:20px;bottom:22px;min-height:54px;padding:0 26px;font-size:16px}
 main{padding-bottom:78px}
 header .acts{justify-content:flex-end}header .acts #undo{margin-right:auto}
 main{padding:8px;gap:8px;grid-template-rows:36vh 30vh auto}
@@ -137,7 +138,6 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 </header>
 <main>
 <section class="stage grid" id="e2" aria-label="Form editor"><canvas id="c2"></canvas><span class="tag" id="tag2">Form</span><p class="hint" id="msg" role="status"></p></section>
-<div class="mtools" id="mtools"><button class="btn" id="fresh2">Freehand</button><button class="btn" id="smooth2">Smooth</button><button class="btn" id="toSample">← Samples</button></div>
 <section class="stage grid" id="v3" aria-label="3D preview"><div class="vtools"><button class="btn shapeBtn" id="shapeBtn" aria-label="Base plate" title="Base plate" aria-haspopup="true"></button><input type="color" class="chip" id="bgCol" value="#fafafa" aria-label="Background color" title="Background color"><button class="btn" id="gridBtn" aria-pressed="true">Grid</button><button class="btn" id="capBtn" hidden>Capture</button></div>
 <div class="pop" id="basePop" hidden><div class="pl">Base shape</div><div class="prow" id="baseShapes"><button class="pc" data-s="round" style="border-radius:50%" aria-label="Round" title="Round"></button><button class="pc" data-s="square" aria-label="Square" title="Square"></button></div><div class="pl">Base color</div><div class="prow" id="baseSw"></div></div><span class="tag">3D view · Drag to rotate · Scroll or pinch to zoom</span><button class="btn primary ovl" id="placeBtn" hidden>Place here</button><div id="v3c"></div><p class="hint" id="sum"></p><button class="btn primary" id="orderBtn" hidden>Request to make</button></section>
 <section class="panel">
@@ -148,18 +148,18 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas></div>
 </div>
 <div id="sizeBox"><div id="dsl"></div></div>
-<p class="note" id="ptNote">Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.</p>
+<p class="note" id="ptNote">Relief height is fixed at 1.5mm.</p>
 <p class="note" id="eraseNote" hidden>Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)</p>
 </div>
 </div>
 <div>
 <div id="bodyB"><h2>01 / Dimensions (mm)</h2><div id="sl"></div></div>
-<div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Soil level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div><p class="note">Plants are a simulation and may differ from real growth. Drag to rotate the pot.</p></div>
-<div id="decoB" hidden><div id="roundBox"><h2>02 / Edge rounding</h2><div id="rsl"></div><p class="note" id="rnote">0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.</p><p class="note" id="binfo"></p></div></div>
+<div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Soil level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
+<div id="decoB" hidden><div id="roundBox"><h2>02 / Edge rounding</h2><div id="rsl"></div><p class="note" id="binfo"></p></div></div>
 </div>
-<div><div id="colBox"><h2 id="colH">03 / Color</h2><div class="sws" id="sw"></div><div class="row" style="margin-top:14px"><label for="s_rough">Roughness<output id="o_rough"></output></label><input id="s_rough" type="range" min="0" max="100" step="1" value="76"></div></div>
+<div><div class="mtools" id="mtools"><button class="btn" id="fresh2">Freehand</button><button class="btn" id="smooth2">Smooth</button><button class="btn" id="toSample">← Samples</button></div><div id="colBox"><h2 id="colH">03 / Color</h2><div class="sws" id="sw"></div><div class="row" style="margin-top:14px"><label for="s_rough">Roughness<output id="o_rough"></output></label><input id="s_rough" type="range" min="0" max="100" step="1" value="76"></div></div>
 <div id="simpleBox" hidden><button class="btn primary" id="customBtn">Customize</button><p class="note">Freely change the shape and dimensions.</p></div>
-<div id="holeBox" hidden><h2>04 / Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote">Holes are cut into the base. Body shape is unchanged.</p></div>
+<div id="holeBox" hidden><h2>04 / Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote"></p></div>
 </div>
 </section>
 </main>
@@ -180,11 +180,10 @@ const hist=[];
 let forceDraw=false,hit=false,blank=false;
 const lin=f=>Array.from({length:N},(_,i)=>f(i/(N-1)));
 const PRE=[
- {id:'pot1',cat:'pot',n:'Cone',k:'고깔 화분',H:85,W:95,wall:3,floor:4,hole:8,f:y=>.62+.38*Math.pow(y,.9)},
- {id:'pot2',cat:'pot',n:'Cylinder',k:'원통 화분',H:80,W:85,wall:3,floor:4,hole:8,f:y=>.92+.08*y},
- {id:'pot3',cat:'pot',n:'Round',k:'둥근 화분',H:75,W:90,wall:3,floor:4,hole:8,f:y=>.6+.4*Math.sin(Math.PI*y*.85)},
- {id:'pot4',cat:'pot',n:'Rim',k:'립 화분',H:85,W:95,wall:3,floor:4,hole:8,f:y=>.68+.12*y+.2*Math.pow(y,8)},
- {id:'pot5',cat:'pot',n:'Mini Succulent',k:'미니 다육 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.7+.3*Math.pow(y,.8)}
+ {id:'pot1',cat:'pot',n:'Cone',k:'고깔 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.7+.3*Math.pow(y,.8)},
+ {id:'pot2',cat:'pot',n:'Cylinder',k:'원통 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.92+.08*y},
+ {id:'pot3',cat:'pot',n:'Round',k:'둥근 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.6+.4*Math.sin(Math.PI*y*.85)},
+ {id:'pot4',cat:'pot',n:'Rim',k:'립 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.68+.12*y+.2*Math.pow(y,8)}
 ];
 let cur='pot1',cat='pot';
 const INTRO=()=>Tr('화분 형태를 자유롭게 만들어 보세요. 샘플을 고르거나 옆선을 드래그해서 바꿀 수 있어요.','Shape your pot however you like. Pick a sample, or drag the outline to change it.');
@@ -198,7 +197,7 @@ const crmm=v=>{const m=minR();if(v<m-1e-6){hit=true;return m}return Math.min(v,L
 /* ---------- 3D ---------- */
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,1,4000),grp=new THREE.Group();
 const pot=new THREE.Group(),placedGrp=new THREE.Group(),plantGrp=new THREE.Group();scene.add(pot);pot.add(grp);pot.add(placedGrp);pot.add(plantGrp);
-scene.add(new THREE.HemisphereLight(0xffffff,0x888888,.7));
+const hemiL=new THREE.HemisphereLight(0xffffff,0x888888,.7);scene.add(hemiL);
 const k1=new THREE.DirectionalLight(0xffffff,.9);k1.position.set(150,300,250);scene.add(k1);
 const k2=new THREE.DirectionalLight(0xffeedd,.4);k2.position.set(-250,120,-150);scene.add(k2);
 const mat=new THREE.MeshPhysicalMaterial({color:0xf2efe6,roughness:.82,clearcoat:0,side:THREE.DoubleSide});
@@ -466,7 +465,8 @@ function syncColorUI(){
 }
 let rough=76;function setRough(v){rough=+v;const r=.25+.75*rough/100;mat.roughness=r;dmat.roughness=r;$('o_rough').textContent=rough+' / 100'}
 $('s_rough').addEventListener('input',e=>setRough(e.target.value));
-function setColor(c){mat.color.set(c);dmat.color.set(c);syncColorUI()}
+function lightFor(){const c=mat.color,L=.2126*c.r+.7152*c.g+.0722*c.b,t=Math.min(1,Math.max(0,(L-.12)/.6)),f=1-.24*t;hemiL.intensity=.7*f;k1.intensity=.9*f;k2.intensity=.4*f}
+function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()}
 
 
 /* ---------- 장식 단계 (양각: 별·하트) ---------- */
@@ -674,8 +674,8 @@ function setTool(t){
  [...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
  $('placeTools').hidden=t==='erase';$('ptNote').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('eraseNote').hidden=t!=='erase';
  $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';
- $('ptTitle').textContent=Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
- $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.5mm로 고정이에요.','Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.');
+ $('ptTitle').hidden=t==='place';$('ptTitle').textContent=Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
+ $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.5mm로 고정이에요.','Relief height is fixed at 1.5mm.');
  drawShp();renderPreview();
 }
 function hover(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
@@ -803,7 +803,7 @@ function syncHoles(){const n=holeCount();
 function setHoles(v){
  const old=S.holes,oh=S.hole;S.holes=v;if(v>old&&S.hole<=0)S.hole=8;build();
  if(v>old&&holeCount()<v){S.holes=old;S.hole=oh;build();syncRound();syncHoles();$('holeNote').textContent=Tr('주의: 이 화분 바닥에는 구멍을 더 낼 자리가 없어요.','Warning: no room for more holes on this base.');return}
- $('holeNote').textContent=Tr('바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.','Holes are cut into the base. Body shape is unchanged.');syncRound();syncHoles();renderPreview();
+ $('holeNote').textContent='';syncRound();syncHoles();renderPreview();
 }
 $('s_holeSz').addEventListener('input',e=>{S.hole=+e.target.value;build();syncRound();syncHoles();$('holeNote').textContent=Tr('구멍 지름을 '+S.hole+'mm로 바꿨어요.','Hole diameter set to '+S.hole+'mm.')});
 $('holeAdd').addEventListener('click',()=>setHoles(S.holes+1));$('holeDel').addEventListener('click',()=>setHoles(S.holes-1));
