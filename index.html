@@ -114,7 +114,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px}
 .dlg{padding:10px}.dlg .box{padding:14px}
 main:not(.deco){grid-template-rows:none;grid-auto-rows:auto}
 main:not(.deco) .panel{display:contents}
-main:not(.deco) #v3{order:0;height:32vh}
+main:not(.deco) #v3{order:0;height:28vh;position:sticky;z-index:2}
+main.deco #v3,main:not(.deco) #v3{top:-8px}
 main:not(.deco) #bodyA{order:1}main:not(.deco) #colBox{order:2}
 main:not(.deco) #e2{order:3;height:40vh}
 main:not(.deco) #bodyB{order:4}
