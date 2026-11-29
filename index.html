@@ -150,7 +150,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas></div>
 </div>
 <div id="sizeBox"><div id="dsl"></div></div>
-<p class="note" id="ptNote">Relief height is fixed at 1.5mm.</p>
+<p class="note" id="ptNote">Relief height is fixed at 1.2mm.</p>
 <p class="note" id="eraseNote" hidden>Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)</p>
 </div>
 </div>
@@ -172,7 +172,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 (()=>{
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
-const DK={"Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Soil": "02 / 흙", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.5mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Soil level": "흙 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기"};
+const DK={"Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Soil": "02 / 흙", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Soil level": "흙 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches?x.replace(/^\d\d \/ /,''):x;
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
@@ -472,7 +472,7 @@ function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()
 
 
 /* ---------- 장식 단계 (양각: 별·하트) ---------- */
-const REL=1.5,SINK=.8,RO=.85,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
+const REL=1.2,SINK=.8,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
 const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
 let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
@@ -576,9 +576,9 @@ function glyphRaster(ch,size,f){
  for(let i=0;i<n;i++){const al=a[i*4+3]/255;if(al>=.999){gO[i]=0;gI[i]=INF}else if(al<=.001){gO[i]=INF;gI[i]=0}else{const d=.5-al;gO[i]=d>0?d*d:0;gI[i]=d<0?d*d:0}}
  edt(null,w,h,0,gO);edt(null,w,h,0,gI);
  const raw=new Float32Array(n),sd=new Float32Array(n);
- for(let i=0;i<n;i++)raw[i]=(Math.sqrt(gI[i])-Math.sqrt(gO[i]))/PXMM;
+ for(let i=0;i<n;i++)raw[i]=(Math.sqrt(gI[i])-Math.sqrt(gO[i]))/PXMM+EMB;
  const blur=(A,B)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){let t=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h){t+=A[yy*w+xx];c++}}B[y*w+x]=t/c}};
- blur(raw,sd);blur(sd,raw);blur(raw,sd);
+ blur(raw,sd);blur(sd,raw);sd.set(raw);
  const R={w,h,sd,cxp:pad+(m.left+m.right)/2,cyp:pad+(m.asc+m.desc)/2,bw:(m.left+m.right)/PXMM,bh:(m.asc+m.desc)/PXMM};
  GLC.set(key,R);if(GLC.size>8)GLC.delete(GLC.keys().next().value);return R}
 function sdSample(R,px,py){
@@ -681,7 +681,7 @@ function setTool(t){
  $('placeTools').hidden=t==='erase';$('ptNote').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('eraseNote').hidden=t!=='erase';
  $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';
  $('ptTitle').hidden=t==='place';$('ptTitle').textContent=Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
- $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.5mm로 고정이에요.','Relief height is fixed at 1.5mm.');
+ $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.2mm로 고정이에요.','Relief height is fixed at 1.2mm.');
  drawShp();renderPreview();
 }
 function hover(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
