@@ -911,16 +911,15 @@ function plantTill(A,rng,yS,rs,s){ /* 틸란드시아: 흙에 심지 않고 위�
  for(let i=0;i<n;i++){const t=i/(n-1),az=i*2.399963,len=R*(.7+.5*rng()),tl=.15+1.25*Math.pow(t,.8);
   A.leaf(len,len*.085,{tip:.95,bend:.4+.5*t,cup:.5},LM(Math.sin(az)*R*.04,yS+R*.12+R*.18*(1-t),Math.cos(az)*R*.04,az,tl,0),vary(0x7d9a7a,rng,.1),vary(0xc3d1bb,rng,.08))}
 }
-function plantFlower(A,rng,yS,rs,g){ /* 꽃 한 송이: 크기 슬라이더는 줄기 길이만 바꾸고 꽃 크기는 그대로 */
- const H=clamp(rs*2.4,45,130)*g,R=clamp(rs*.5,11,22),sx=(rng()-.5)*3,sz=(rng()-.5)*3;
- const sp=[[0,yS-2,0],[sx*.4,yS+H*.35,sz*.4],[sx*.9,yS+H*.7,sz*.9],[sx,yS+H,sz]];
+function plantFlower(A,rng,yS,rs,g){ /* 꽃 한 송이: 꽃이 시작되는 높이는 화분 입구보다 조금 아래, 크기 슬라이더는 줄기 길이만 바꾼다 */
+ const R=clamp(rs*.5,11,22),L=Math.max(6,S.H-6-yS)*g,lean=L*.35;
+ const sp=[[0,yS-2,0],[0,yS+L*.4,lean*.25],[0,yS+L*.75,lean*.65],[0,yS+L,lean]];
  tube(A,sp,1.05,0x4f8a38);
- const lf=(f,az)=>{const p=lerpPts(sp,f);A.leaf(clamp(rs*.75,14,26),clamp(rs*.75,14,26)*.4,{tip:.85,cup:.2,bend:.4},LM(p[0],p[1],p[2],az,1.0,0),vary(0x1f5a22,rng),vary(0x4d9a38,rng))};
- lf(.3,.4);lf(.5,.4+Math.PI);
- const top=sp[3],n=12;
- for(let i=0;i<n;i++)A.leaf(R,R*.42,{tip:.7,cup:.35,bend:.18},LM(top[0],top[1],top[2],i/n*Math.PI*2,1.12,0),vary(0xf2b8c6,rng,.06),vary(0xfff4f6,rng,.04));
- for(let i=0;i<n;i++)A.leaf(R*.8,R*.38,{tip:.7,cup:.3,bend:.1},LM(top[0],top[1]+.5,top[2],(i+.5)/n*Math.PI*2,.8,0),vary(0xf7cdd8,rng,.05),vary(0xffffff,rng,.03));
- A.geo(new THREE.SphereGeometry(R*.24,14,10),new THREE.Matrix4().makeTranslation(top[0],top[1]+R*.08,top[2]).multiply(new THREE.Matrix4().makeScale(1,.7,1)),0xe8b22c);
+ const top=sp[3],T=new THREE.Matrix4().makeTranslation(top[0],top[1],top[2]).multiply(new THREE.Matrix4().makeRotationX(.75)),n=12;
+ const pm=(az,tl,dy)=>T.clone().multiply(new THREE.Matrix4().makeTranslation(0,dy,0)).multiply(new THREE.Matrix4().makeRotationY(az)).multiply(new THREE.Matrix4().makeRotationX(tl));
+ for(let i=0;i<n;i++)A.leaf(R,R*.42,{tip:.7,cup:.35,bend:.18},pm(i/n*Math.PI*2,1.12,0),vary(0xf2b8c6,rng,.06),vary(0xfff4f6,rng,.04));
+ for(let i=0;i<n;i++)A.leaf(R*.8,R*.38,{tip:.7,cup:.3,bend:.1},pm((i+.5)/n*Math.PI*2,.8,.5),vary(0xf7cdd8,rng,.05),vary(0xffffff,rng,.03));
+ A.geo(new THREE.SphereGeometry(R*.24,14,10),T.clone().multiply(new THREE.Matrix4().makeTranslation(0,R*.08,0)).multiply(new THREE.Matrix4().makeScale(1,.7,1)),0xe8b22c);
 }
 function buildResult(){
  clearPlants();
