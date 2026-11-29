@@ -751,7 +751,7 @@ $('backDeco').addEventListener('click',()=>{setStage('decorate');requestAnimatio
 
 /* 장식 도구 UI */
 [['place','Shapes','모양'],['text','Letters','글자'],['erase','Eraser','지우개']].forEach(([t,n,ko])=>{
- const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.t=t;b.setAttribute('aria-pressed',String(t===tool));
+ const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.t=t;if(t==='erase')b.style.marginLeft='auto';b.setAttribute('aria-pressed',String(t===tool));
  b.addEventListener('click',()=>setTool(t));$('tools').appendChild(b);
 });
 /* 선택한 장식의 크기·각도 미리보기 (틀 한 변 = 44mm) */
