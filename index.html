@@ -151,7 +151,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <section class="panel">
 <div>
 <div id="bodyA"><h2 id="smpH"></h2><div class="pre" id="vars"></div></div>
-<div id="resA" hidden><div id="soilBox"><h2>02 / Soil</h2><div class="pre" id="soilPick"></div></div><div id="plantBox"><h2>03 / Plant</h2><div class="pre" id="plantPick"></div><div class="pre" style="margin-top:10px"><button class="btn" id="reroll">Shuffle</button></div></div></div>
+<div id="resA" hidden><div id="soilBox"><h2>02 / Filling</h2><div class="pre" id="soilPick"></div></div><div id="plantBox"><h2>03 / Plant</h2><div class="pre" id="plantPick"></div><div class="pre" style="margin-top:10px"><button class="btn" id="reroll">Shuffle</button></div></div></div>
 <div id="decoA" hidden><h2 id="decoH">03 / Decoration</h2><div class="pre" id="tools" role="group" aria-label="Decor tools" style="margin-bottom:10px"></div>
 <div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas></div>
 </div>
@@ -162,7 +162,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 </div>
 <div>
 <div id="bodyB"><h2>01 / Dimensions (mm)</h2><div id="sl"></div></div>
-<div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Soil level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
+<div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Fill level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
 <div id="decoB" hidden><div id="roundBox"><h2>02 / Edge rounding</h2><div id="rsl"></div><p class="note" id="binfo"></p></div></div>
 </div>
 <div><div id="colBox"><h2 id="colH">03 / Color</h2><div id="sw"><div class="gl" id="glG"></div><div class="sws" id="swG"></div><div class="gl" id="glM"></div><div class="sws" id="swM"></div></div></div>
@@ -178,7 +178,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 (()=>{
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
-const DK={"None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Soil": "02 / 흙", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Soil level": "흙 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기"};
+const DK={"None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches?x.replace(/^\d\d \/ /,''):x;
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
@@ -727,7 +727,7 @@ function setStage(s){
  if(s!=='result'){clearPlants();extraH=0}
  $('capBtn').hidden=s!=='result';$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('colH').textContent=colHText();$('smpH').textContent=smpHText();
  if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();setTool('place');drawShp()}
- if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 흙과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different soil and plant combinations.');buildResult();syncResUI()}
+ if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 내부 채움과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different fillings and plants.');buildResult();syncResUI()}
  renderPreview();refreshDeco();setSum();syncColorUI();setRough(rough);
 }
 function ask(text,no,yes){return new Promise(res=>{
@@ -849,6 +849,11 @@ function buildSoil(rng,yS,rs){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
  return new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));
 }
+function buildWater(yS,rs){
+ const g=new THREE.CircleGeometry(rs,64);g.rotateX(-Math.PI/2);
+ const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:0x5fb4dc,transparent:true,opacity:.62,roughness:.05,metalness:0,clearcoat:1,clearcoatRoughness:.05,depthWrite:false,side:THREE.DoubleSide}));
+ m.position.y=yS;m.renderOrder=2;return m;
+}
 function buildGravel(rng,yS,rs){
  const sc=clamp(rs/28,.75,1.5),pts=[];
  for(let t=0;t<3000&&pts.length<420;t++){const r=(1.6+rng()*1.9)*sc,a=rng()*Math.PI*2,d=Math.sqrt(rng())*Math.max(0,rs-r*.9),x=d*Math.sin(a),z=d*Math.cos(a);if(pts.every(q=>Math.hypot(q.x-x,q.z-z)>=(q.r+r)*.82))pts.push({x,z,r})}
@@ -906,20 +911,31 @@ function plantTill(A,rng,yS,rs,s){ /* 틸란드시아: 흙에 심지 않고 위�
  for(let i=0;i<n;i++){const t=i/(n-1),az=i*2.399963,len=R*(.7+.5*rng()),tl=.15+1.25*Math.pow(t,.8);
   A.leaf(len,len*.085,{tip:.95,bend:.4+.5*t,cup:.5},LM(Math.sin(az)*R*.04,yS+R*.12+R*.18*(1-t),Math.cos(az)*R*.04,az,tl,0),vary(0x7d9a7a,rng,.1),vary(0xc3d1bb,rng,.08))}
 }
+function plantFlower(A,rng,yS,rs,g){ /* 꽃 한 송이: 크기 슬라이더는 줄기 길이만 바꾸고 꽃 크기는 그대로 */
+ const H=clamp(rs*2.4,45,130)*g,R=clamp(rs*.5,11,22),sx=(rng()-.5)*3,sz=(rng()-.5)*3;
+ const sp=[[0,yS-2,0],[sx*.4,yS+H*.35,sz*.4],[sx*.9,yS+H*.7,sz*.9],[sx,yS+H,sz]];
+ tube(A,sp,1.05,0x4f8a38);
+ const lf=(f,az)=>{const p=lerpPts(sp,f);A.leaf(clamp(rs*.75,14,26),clamp(rs*.75,14,26)*.4,{tip:.85,cup:.2,bend:.4},LM(p[0],p[1],p[2],az,1.0,0),vary(0x1f5a22,rng),vary(0x4d9a38,rng))};
+ lf(.3,.4);lf(.5,.4+Math.PI);
+ const top=sp[3],n=12;
+ for(let i=0;i<n;i++)A.leaf(R,R*.42,{tip:.7,cup:.35,bend:.18},LM(top[0],top[1],top[2],i/n*Math.PI*2,1.12,0),vary(0xf2b8c6,rng,.06),vary(0xfff4f6,rng,.04));
+ for(let i=0;i<n;i++)A.leaf(R*.8,R*.38,{tip:.7,cup:.3,bend:.1},LM(top[0],top[1]+.5,top[2],(i+.5)/n*Math.PI*2,.8,0),vary(0xf7cdd8,rng,.05),vary(0xffffff,rng,.03));
+ A.geo(new THREE.SphereGeometry(R*.24,14,10),new THREE.Matrix4().makeTranslation(top[0],top[1]+R*.08,top[2]).multiply(new THREE.Matrix4().makeScale(1,.7,1)),0xe8b22c);
+}
 function buildResult(){
  clearPlants();
  const H=S.H,yS=G.fl+(H-G.fl)*soilPct/100,rs=Math.max(4,rInAt(yS)-.05),rng=mkRng(seed);
- plantGrp.add(buildSoil(rng,yS,rs));
+ if(soilKind==='water')plantGrp.add(buildWater(yS,rs));else plantGrp.add(buildSoil(rng,yS,rs));
  if(soilKind==='gravel')plantGrp.add(buildGravel(rng,yS,rs));
  extraH=0;
- if(plantKind!=='none'){const A=Acc();({basil:plantBasil,succ:plantSucc,pep:plantPep,till:plantTill})[plantKind](A,rng,yS,rs,plantPct/100);plantGrp.add(A.mesh());extraH=Math.max(0,A.maxY-H)}
+ if(plantKind!=='none'){const A=Acc();({basil:plantBasil,succ:plantSucc,pep:plantPep,till:plantTill,flower:plantFlower})[plantKind](A,rng,yS,rs,plantPct/100);plantGrp.add(A.mesh());extraH=Math.max(0,A.maxY-H)}
 }
 function syncResUI(){
  [...$('soilPick').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===soilKind)));
  [...$('plantPick').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===plantKind)));
- const bs=plantKind==='basil'||plantKind==='pep';document.querySelector('label[for=s_plant]').firstChild.nodeValue=Tr('식물 크기','Plant size');$('s_plant').value=plantPct;$('o_plant').textContent=bs?(Tr(plantPct<80?'새싹':plantPct<105?'자라는 중':'무성하게 자람',plantPct<80?'Sprout':plantPct<105?'Growing':'Full')):plantPct+'%';$('s_soil').value=soilPct;$('o_soil').textContent=Tr('림 아래 '+Math.round((S.H-G.fl)*(100-soilPct)/100)+'mm','Below rim '+Math.round((S.H-G.fl)*(100-soilPct)/100)+'mm');
+ const bs=plantKind==='basil'||plantKind==='pep';const fl=plantKind==='flower';document.querySelector('label[for=s_plant]').firstChild.nodeValue=fl?Tr('줄기 길이','Stem length'):Tr('식물 크기','Plant size');$('s_plant').value=plantPct;$('o_plant').textContent=bs?(Tr(plantPct<80?'새싹':plantPct<105?'자라는 중':'무성하게 자람',plantPct<80?'Sprout':plantPct<105?'Growing':'Full')):plantPct+'%';$('s_soil').value=soilPct;$('o_soil').textContent=Tr('림 아래 '+Math.round((S.H-G.fl)*(100-soilPct)/100)+'mm','Below rim '+Math.round((S.H-G.fl)*(100-soilPct)/100)+'mm');
 }
-[['soilPick',[['fine','Fine soil','고운 흙'],['gravel','White gravel','흰 자갈 흙']],k=>soilKind=k],['plantPick',[['basil','Basil','바질'],['succ','Succulent','다육이'],['pep','Peperomia','페페로미아'],['till','Tillandsia','틸란드시아'],['none','None','식물 없음']],k=>plantKind=k]].forEach(([id,list,set])=>{
+[['soilPick',[['fine','Fine soil','고운 흙'],['gravel','White gravel','흰 자갈 흙'],['water','Water','물']],k=>soilKind=k],['plantPick',[['basil','Basil','바질'],['succ','Succulent','다육이'],['pep','Peperomia','페페로미아'],['till','Tillandsia','틸란드시아'],['flower','Flower','꽃'],['none','None','식물 없음']],k=>plantKind=k]].forEach(([id,list,set])=>{
  list.forEach(([k,n,ko])=>{const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.k=k;b.addEventListener('click',()=>{set(k);buildResult();syncResUI()});$(id).appendChild(b)})});
 $('reroll').addEventListener('click',()=>{seed++;buildResult()});
 $('s_plant').addEventListener('input',e=>{plantPct=+e.target.value;buildResult();syncResUI()});
