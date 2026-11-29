@@ -154,7 +154,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Soil level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div><p class="note">Plants are a simulation and may differ from real growth. Drag to rotate the pot.</p></div>
 <div id="decoB" hidden><div id="roundBox"><h2>02 / Edge rounding</h2><div id="rsl"></div><p class="note" id="rnote">0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.</p><p class="note" id="binfo"></p></div></div>
 </div>
-<div><div id="colBox"><h2 id="colH">03 / Color</h2><div class="sws" id="sw"></div></div>
+<div><div id="colBox"><h2 id="colH">03 / Color</h2><div class="sws" id="sw"></div><div class="row" style="margin-top:14px"><label for="s_rough">Roughness<output id="o_rough"></output></label><input id="s_rough" type="range" min="0" max="100" step="1" value="76"></div></div>
 <div id="simpleBox" hidden><button class="btn primary" id="customBtn">Customize</button><p class="note">Freely change the shape and dimensions.</p></div>
 <div id="holeBox" hidden><h2>04 / Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote">Holes are cut into the base. Body shape is unchanged.</p></div>
 </div>
@@ -167,7 +167,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 (()=>{
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
-const DK={"Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "To Decorating": "시문 단계로", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "To Kiln Out": "출요 단계로", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Soil": "02 / 흙", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.5mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Soil level": "흙 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기"};
+const DK={"Roughness": "거칠기", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "To Decorating": "시문 단계로", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "To Kiln Out": "출요 단계로", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Soil": "02 / 흙", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.5mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Soil level": "흙 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches?x.replace(/^\d\d \/ /,''):x;
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
@@ -461,6 +461,8 @@ function syncColorUI(){
  const col='#'+mat.color.getHexString();
  [...$('sw').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c.toLowerCase()===col)));
 }
+let rough=76;function setRough(v){rough=+v;const r=.25+.75*rough/100;mat.roughness=r;dmat.roughness=r;$('o_rough').textContent=rough<=33?Tr('매끈','Smooth'):rough>=67?Tr('거침','Rough'):Tr('보통','Medium')}
+$('s_rough').addEventListener('input',e=>setRough(e.target.value));
 function setColor(c){mat.color.set(c);dmat.color.set(c);syncColorUI()}
 
 
@@ -708,7 +710,7 @@ function setStage(s){
  $('capBtn').hidden=s!=='result';$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('colH').textContent=colHText();$('smpH').textContent=smpHText();
  if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();setTool('place');drawShp()}
  if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 흙과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different soil and plant combinations.');buildResult();syncResUI()}
- renderPreview();refreshDeco();setSum();syncColorUI();
+ renderPreview();refreshDeco();setSum();syncColorUI();setRough(rough);
 }
 function ask(text,no,yes){return new Promise(res=>{
  $('dlgText').textContent=text;$('dlgNo').textContent=no;$('dlgYes').textContent=yes;$('dlg').hidden=false;$('dlgYes').focus();
@@ -973,7 +975,7 @@ function orderText(f){
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
   '■ 화분 사양','- 높이: '+S.H+'mm','- 최대 지름: '+maxD+'mm','- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
   '- 배수구멍: '+(hi.hr>=.5?hi.n+'개 · 지름 '+Math.round(hi.hr*2)+'mm':'없음'),
-  '- 구연부 라운딩: '+Math.min(S.rim,RD.rimMax).toFixed(1)+'mm / 굽 라운딩: '+Math.min(S.foot,RD.footMax).toFixed(1)+'mm','- 색상: '+cn,
+  '- 구연부 라운딩: '+Math.min(S.rim,RD.rimMax).toFixed(1)+'mm / 굽 라운딩: '+Math.min(S.foot,RD.footMax).toFixed(1)+'mm','- 색상: '+cn,'- 표면 거칠기: '+rough+'/100 ('+(rough<=33?'매끈':rough>=67?'거침':'보통')+')',
   '- 장식(양각): '+(dn.length?dn.length+'개 — '+dn.join(', '):'없음'),'',
   '■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),'',
   ''].join('\n')}
