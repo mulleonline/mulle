@@ -546,14 +546,14 @@ function shapeRelief(kind,size,ang){
  return{loc,Rm,U,V:Vv,D,I,nV,bpts:loc,sd:(u,v)=>{const pt=[u,v];let t=1e9;for(let j=0;j<M;j++){const d=psd(pt,loc[j],loc[(j+1)%M]);if(d<t)t=d}return pip(pt,loc)?t:-t}};
 }
 /* ---------- 글자 장식: 약간 굵은 세리프체를 높이장으로 만들어 입체화 ---------- */
-const FAMS={serif:'"Noto Serif",Georgia,"Times New Roman",serif',sans:'"Noto Sans","Helvetica Neue",Arial,sans-serif'},fontStr=(px,f)=>'600 '+px+'px '+FAMS[f||'serif'],PXMM=8,mctx=document.createElement('canvas').getContext('2d');
+const FAMS={serif:'"Noto Serif",Georgia,"Times New Roman",serif',sans:'"Noto Sans","Helvetica Neue",Arial,sans-serif'},fontStr=(px,f)=>'600 '+px+'px '+FAMS[f||'serif'],PXMM=20,mctx=document.createElement('canvas').getContext('2d');
 function glyphMetrics(ch,capMM,pxmm,f){ /* capMM: 대문자 높이(mm) */
  mctx.font=fontStr(100,f);const cap=mctx.measureText('H').actualBoundingBoxAscent||72,em=capMM*pxmm*100/cap;
  mctx.font=fontStr(em,f);const m=mctx.measureText(ch);
  return{em,left:m.actualBoundingBoxLeft,right:m.actualBoundingBoxRight,asc:m.actualBoundingBoxAscent,desc:m.actualBoundingBoxDescent}}
-function edt(ins,w,h,fv){ /* fv인 픽셀까지의 거리² (Felzenszwalb) */
- const INF=1e9,BIG=1e20,n=Math.max(w,h),f=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1),o=new Float64Array(w*h);
- for(let i=0;i<w*h;i++)o[i]=ins[i]===fv?0:INF;
+function edt(ins,w,h,fv,init){ /* fv인 픽셀까지의 거리² (Felzenszwalb) */
+ const INF=1e9,BIG=1e20,n=Math.max(w,h),f=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1),o=init||new Float64Array(w*h);
+ if(!init)for(let i=0;i<w*h;i++)o[i]=ins[i]===fv?0:INF;
  const run=(len,idx)=>{
   for(let q=0;q<len;q++)f[q]=o[idx(q)];
   let k=0;v[0]=0;z[0]=-BIG;z[1]=BIG;
@@ -571,10 +571,14 @@ function glyphRaster(ch,size,f){
  const m=glyphMetrics(ch,size,PXMM,f),pad=Math.ceil(PXMM*1.5),w=Math.ceil(m.left+m.right)+2*pad,h=Math.ceil(m.asc+m.desc)+2*pad;
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});
  g.font=fontStr(m.em,f);g.fillStyle='#000';g.fillText(ch,pad+m.left,pad+m.asc);
- const a=g.getImageData(0,0,w,h).data,n=w*h,ins=new Uint8Array(n);for(let i=0;i<n;i++)ins[i]=a[i*4+3]>110?1:0;
- const eIn=edt(ins,w,h,0),eOut=edt(ins,w,h,1),raw=new Float32Array(n),sd=new Float32Array(n);
- for(let i=0;i<n;i++)raw[i]=ins[i]?(Math.sqrt(eIn[i])-.5)/PXMM:-(Math.sqrt(eOut[i])-.5)/PXMM;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let t=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h){t+=raw[yy*w+xx];c++}}sd[y*w+x]=t/c}
+ const a=g.getImageData(0,0,w,h).data,n=w*h,gO=new Float64Array(n),gI=new Float64Array(n),INF=1e9;
+ /* 안티앨리어싱 농도(알파)로 경계 위치를 픽셀 이하 단위로 보정 → 거리장의 계단/물결 제거 */
+ for(let i=0;i<n;i++){const al=a[i*4+3]/255;if(al>=.999){gO[i]=0;gI[i]=INF}else if(al<=.001){gO[i]=INF;gI[i]=0}else{const d=.5-al;gO[i]=d>0?d*d:0;gI[i]=d<0?d*d:0}}
+ edt(null,w,h,0,gO);edt(null,w,h,0,gI);
+ const raw=new Float32Array(n),sd=new Float32Array(n);
+ for(let i=0;i<n;i++)raw[i]=(Math.sqrt(gI[i])-Math.sqrt(gO[i]))/PXMM;
+ const blur=(A,B)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){let t=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h){t+=A[yy*w+xx];c++}}B[y*w+x]=t/c}};
+ blur(raw,sd);blur(sd,raw);blur(raw,sd);
  const R={w,h,sd,cxp:pad+(m.left+m.right)/2,cyp:pad+(m.asc+m.desc)/2,bw:(m.left+m.right)/PXMM,bh:(m.asc+m.desc)/PXMM};
  GLC.set(key,R);if(GLC.size>8)GLC.delete(GLC.keys().next().value);return R}
 function sdSample(R,px,py){
@@ -584,9 +588,9 @@ function sdSample(R,px,py){
 function textRelief(ch,size,ang,f){
  const R=glyphRaster(ch,size,f),cs=Math.cos(ang),sn=Math.sin(ang);
  const hw=Math.max(R.cxp,R.w-R.cxp)/PXMM,hh=Math.max(R.cyp,R.h-R.cyp)/PXMM,ux=Math.abs(hw*cs)+Math.abs(hh*sn),vy=Math.abs(hw*sn)+Math.abs(hh*cs);
- const g=clamp(size/50,.22,.35),nu=Math.ceil(2*ux/g)+1,nv=Math.ceil(2*vy/g)+1,nV=nu*nv;
+ const g=clamp(size/90,.12,.2),nu=Math.ceil(2*ux/g)+1,nv=Math.ceil(2*vy/g)+1,nV=nu*nv;
  const U=new Float32Array(nV),V=new Float32Array(nV),D=new Float32Array(nV),SD=new Float32Array(nV),bpts=[];
- const hOf=t=>t>=0?REL-RO+Math.sqrt(Math.max(0,RO*RO-(RO-Math.min(t,RO))*(RO-Math.min(t,RO)))):Math.max(-.4,.35*(1+t/.3));
+ const hOf=t=>{const u=Math.min(1,Math.max(0,(t+.3)/(RO+.3)));return -.4+(REL+.4)*u*u*u*(u*(u*6-15)+10)};
  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const n=j*nu+i,u=-ux+i*g,v=-vy+j*g,xr=u*cs+v*sn,yr=-u*sn+v*cs,t=sdSample(R,R.cxp+xr*PXMM,R.cyp-yr*PXMM);
   U[n]=u;V[n]=v;SD[n]=t;D[n]=hOf(t);if(t>=0&&t<.45)bpts.push([u,v])}
  const I=[];
