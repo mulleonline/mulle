@@ -445,9 +445,10 @@ function sync(){
  SL.forEach(([k])=>{$('s_'+k).value=S[k];$('o_'+k).textContent=S[k]+(k==='holes'?Tr('개',''):'mm')});
  $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();draw();
 }
+let HIDE={colors:[],samples:[]};
 function renderPre(){
  const Vr=$('vars');Vr.innerHTML='';
- PRE.filter(p=>p.cat===cat).forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=Tr(p.k,p.n);b.setAttribute('aria-pressed',String(p.id===cur));b.addEventListener('click',()=>preset(p.id));Vr.appendChild(b)});
+ PRE.filter(p=>p.cat===cat&&!HIDE.samples.includes(p.id)).forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=Tr(p.k,p.n);b.setAttribute('aria-pressed',String(p.id===cur));b.addEventListener('click',()=>preset(p.id));Vr.appendChild(b)});
 }
 function preset(id){
  const p=PRE.find(x=>x.id===id);if(S.prof.length)push();cur=id;cat=p.cat;
@@ -1061,6 +1062,74 @@ $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(IN
 $('toSample').addEventListener('click',()=>{custom=false;setStage('body')});
 $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
+
+/* ---------- 보관(숨김) 설정 + 관리자 화면 (?admin) ---------- */
+const COLORS_ALL=[...$('sw').children].map(b=>({n:b.dataset.sn,k:b.dataset.sk,c:b.dataset.c}));
+function applyHide(h){
+ HIDE={colors:(h&&h.colors)||[],samples:(h&&h.samples)||[]};
+ const sw=[...$('sw').children];sw.forEach(b=>{b.hidden=HIDE.colors.includes(b.dataset.sn)});
+ const vis=sw.filter(b=>!b.hidden),now='#'+mat.color.getHexString();
+ if(vis.length&&!vis.some(b=>b.dataset.c.toLowerCase()===now)&&sw.some(b=>b.hidden&&b.dataset.c.toLowerCase()===now))setColor(vis[0].dataset.c);
+ if(HIDE.samples.includes(cur)){const f=PRE.find(p=>p.cat===cat&&!HIDE.samples.includes(p.id));if(f&&stage==='body'&&!custom)preset(f.id)}
+ renderPre();syncColorUI();
+}
+try{const c=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(c)applyHide(c)}catch(e){}
+if(ORDER_URL)fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}}}).catch(()=>{});
+if(new URLSearchParams(location.search).has('admin'))openAdmin();
+function openAdmin(){
+ const box=document.createElement('div');box.className='dlg';box.style.zIndex=30;box.innerHTML='<div class="box" style="max-width:520px;max-height:92vh;overflow-y:auto"></div>';document.body.appendChild(box);
+ const B=box.firstChild;let token='';
+ const call=async o=>{const r=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify(o)});return r.json()};
+ const E=(t,txt)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;return e};
+ const close=()=>box.remove();
+ const ERR={pw:'비밀번호가 맞지 않아요.',locked:'시도 횟수를 넘었어요. 15분 뒤에 다시 해 주세요.',code:'인증번호가 맞지 않아요.',tries:'인증번호를 5번 틀려서 무효가 됐어요. 처음부터 다시 해 주세요.',expired:'인증번호가 만료됐어요. 처음부터 다시 해 주세요.',auth:'로그인이 만료됐어요. 다시 로그인해 주세요.',weak:'새 비밀번호는 8자 이상이어야 하고, 처음 비밀번호와 달라야 해요.',keep:'색상과 샘플은 각각 1개 이상 보여야 해요.',fail:'처리하지 못했어요. 잠시 후 다시 시도해 주세요.'};
+ const note=(el,t,good)=>{el.textContent=t;el.style.color=good?'var(--acc)':'inherit'};
+ function step1(){
+  B.innerHTML='';B.appendChild(E('h3','관리자 로그인'));
+  const lab=E('label');lab.className='fld';lab.appendChild(E('span','비밀번호'));const pw=E('input');pw.type='password';pw.autocomplete='current-password';lab.appendChild(pw);B.appendChild(lab);
+  const m=E('p');m.className='st';B.appendChild(m);
+  const a=E('div');a.className='acts';const c=E('button','닫기');c.className='btn';const g=E('button','다음');g.className='btn primary';a.append(c,g);B.appendChild(a);
+  c.onclick=close;pw.focus();
+  const go=async()=>{g.disabled=true;note(m,'확인하는 중이에요…');try{const j=await call({action:'login',pw:pw.value});if(j.ok)step2();else{note(m,ERR[j.err]||ERR.fail);g.disabled=false}}catch(e){note(m,ERR.fail);g.disabled=false}};
+  g.onclick=go;pw.onkeydown=e=>{if(e.key==='Enter')go()}
+ }
+ function step2(){
+  B.innerHTML='';B.appendChild(E('h3','인증번호 입력'));
+  const p=E('p','등록된 메일로 6자리 인증번호를 보냈어요. 5분 안에 입력해 주세요.');p.className='st';B.appendChild(p);
+  const lab=E('label');lab.className='fld';lab.appendChild(E('span','인증번호'));const cd=E('input');cd.inputMode='numeric';cd.maxLength=6;cd.autocomplete='one-time-code';lab.appendChild(cd);B.appendChild(lab);
+  const m=E('p');m.className='st';B.appendChild(m);
+  const a=E('div');a.className='acts';const c=E('button','처음으로');c.className='btn';const g=E('button','확인');g.className='btn primary';a.append(c,g);B.appendChild(a);
+  c.onclick=step1;cd.focus();
+  const go=async()=>{g.disabled=true;note(m,'확인하는 중이에요…');try{const j=await call({action:'verify',code:cd.value.trim()});if(j.ok){token=j.token;panel(j.initial)}else{note(m,ERR[j.err]||ERR.fail);g.disabled=false;if(j.err==='tries'||j.err==='expired')setTimeout(step1,1500)}}catch(e){note(m,ERR.fail);g.disabled=false}};
+  g.onclick=go;cd.onkeydown=e=>{if(e.key==='Enter')go()}
+ }
+ function panel(initial){
+  B.innerHTML='';B.appendChild(E('h3','관리자'));
+  if(initial){const w=E('p','처음 비밀번호를 쓰고 있어요. 아래 「비밀번호 변경」에서 꼭 바꿔 주세요.');w.className='onote';B.appendChild(w)}
+  B.appendChild(E('p','체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).')).className='st';
+  const chk={colors:new Set(HIDE.colors),samples:new Set(HIDE.samples)};
+  const sec=(title,items,key,idOf,labelOf,colorOf)=>{B.appendChild(E('h3',title)).style.marginTop='14px';
+   items.forEach(it=>{const l=E('label');l.style.cssText='display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px';const c=E('input');c.type='checkbox';c.checked=!chk[key].has(idOf(it));
+    c.onchange=()=>{if(c.checked)chk[key].delete(idOf(it));else chk[key].add(idOf(it))};l.appendChild(c);
+    if(colorOf){const s=E('span');s.className='ochip';s.style.background=colorOf(it);l.appendChild(s)}l.appendChild(E('span',labelOf(it)));B.appendChild(l)})};
+  sec('색상',COLORS_ALL,'colors',x=>x.n,x=>x.k+' ('+x.n+')',x=>x.c);
+  sec('샘플',PRE.filter(x=>x.cat==='pot'),'samples',x=>x.id,x=>x.k);
+  const m1=E('p');m1.className='st';m1.style.marginTop='10px';B.appendChild(m1);
+  const sv=E('button','보관 설정 저장');sv.className='btn primary';B.appendChild(sv);
+  sv.onclick=async()=>{const h={colors:[...chk.colors],samples:[...chk.samples]};
+   if(COLORS_ALL.every(x=>chk.colors.has(x.n))||PRE.filter(x=>x.cat==='pot').every(x=>chk.samples.has(x.id))){note(m1,ERR.keep);return}
+   sv.disabled=true;note(m1,'저장하는 중이에요…');try{const j=await call({action:'saveConfig',token,hidden:h});if(j.ok){applyHide(h);try{localStorage.setItem('mulle_cfg',JSON.stringify(h))}catch(e){}note(m1,'저장했어요. 손님 화면에 바로 반영돼요.',1)}else note(m1,ERR[j.err]||ERR.fail)}catch(e){note(m1,ERR.fail)}sv.disabled=false};
+  B.appendChild(E('h3','비밀번호 변경')).style.marginTop='22px';
+  const f=(t,ac)=>{const l=E('label');l.className='fld';l.appendChild(E('span',t));const i=E('input');i.type='password';i.autocomplete=ac;l.appendChild(i);B.appendChild(l);return i};
+  const o=f('현재 비밀번호','current-password'),n1=f('새 비밀번호 (8자 이상)','new-password'),n2=f('새 비밀번호 확인','new-password');
+  const m2=E('p');m2.className='st';B.appendChild(m2);
+  const cp=E('button','비밀번호 변경');cp.className='btn';B.appendChild(cp);
+  cp.onclick=async()=>{if(n1.value!==n2.value){note(m2,'새 비밀번호가 서로 달라요.');return}if(n1.value.length<8){note(m2,ERR.weak);return}
+   cp.disabled=true;note(m2,'변경하는 중이에요…');try{const j=await call({action:'changePw',token,oldPw:o.value,newPw:n1.value});if(j.ok){note(m2,'비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰세요.',1);o.value=n1.value=n2.value=''}else note(m2,ERR[j.err]||ERR.fail)}catch(e){note(m2,ERR.fail)}cp.disabled=false};
+  const a=E('div');a.className='acts';a.style.marginTop='18px';const c=E('button','닫고 사이트 보기');c.className='btn';a.appendChild(c);B.appendChild(a);c.onclick=close;
+ }
+ step1();
+}
 })();
 </script>
 </body>
