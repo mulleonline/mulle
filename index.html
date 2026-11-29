@@ -912,7 +912,7 @@ function plantTill(A,rng,yS,rs,s){ /* 틸란드시아: 흙에 심지 않고 위�
   A.leaf(len,len*.085,{tip:.95,bend:.4+.5*t,cup:.5},LM(Math.sin(az)*R*.04,yS+R*.12+R*.18*(1-t),Math.cos(az)*R*.04,az,tl,0),vary(0x7d9a7a,rng,.1),vary(0xc3d1bb,rng,.08))}
 }
 function plantFlower(A,rng,yS,rs,g){ /* 꽃 한 송이: 꽃이 시작되는 높이는 화분 입구보다 조금 아래, 크기 슬라이더는 줄기 길이만 바꾼다 */
- const R=clamp(rs*.5,11,22),L=Math.max(6,S.H-6-yS)*g,lean=L*.35;
+ const R=clamp(rs*.5,11,22),L100=Math.max(6,S.H-6-yS),L=g<=1?2+(g-.6)/.4*(L100-2):L100+(g-1)/.3*22,lean=L*.35;
  const sp=[[0,yS-2,0],[0,yS+L*.4,lean*.25],[0,yS+L*.75,lean*.65],[0,yS+L,lean]];
  tube(A,sp,1.05,0x4f8a38);
  const top=sp[3],T=new THREE.Matrix4().makeTranslation(top[0],top[1],top[2]).multiply(new THREE.Matrix4().makeRotationX(.75)),n=12;
