@@ -33,6 +33,7 @@ header .btn.primary{background:var(--acc);border-color:var(--acc)}
 main{flex:1;min-height:0;display:grid;gap:10px;padding:12px;grid-template-columns:1fr;grid-template-rows:44vh 34vh auto;overflow-y:auto}
 .stage{position:relative;background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--line);overflow:hidden;min-height:0}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#c2{touch-action:pan-y}
 .tag{position:absolute;top:8px;left:10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);pointer-events:none}
 .hint{position:absolute;left:0;right:0;bottom:0;margin:0;padding:7px 10px;font-size:11.5px;line-height:1.4;background:var(--bar);color:var(--barT);pointer-events:none;z-index:3}
 .hint::before{content:"> ";color:var(--acc);font-weight:600}
@@ -74,7 +75,7 @@ input[type=range]:disabled{opacity:.4}
 .chip{-webkit-appearance:none;appearance:none;width:28px;height:28px;padding:0;border:1px solid #bdbdbd;background:none;cursor:pointer}
 .chip::-webkit-color-swatch-wrapper{padding:0}.chip::-webkit-color-swatch{border:0}.chip::-moz-color-swatch{border:0}
 .stage:not(.grid){background-image:none}
- #sizeBox{margin-top:4px}.sub{font-size:11px;color:var(--mute);margin:0 0 8px;letter-spacing:.04em}
+ #sizeBox{margin-top:14px}.sub{font-size:11px;color:var(--mute);margin:0 0 8px;letter-spacing:.04em}
 main.deco .panel{display:flex;flex-direction:column;gap:18px}
 main.deco .panel>div,main.deco #decoB{display:contents}
 main.deco #resA{display:contents}
@@ -84,7 +85,6 @@ main.deco #resA{display:contents}
 .fld{display:block;margin:0 0 10px;font-size:11px;letter-spacing:.04em;color:var(--mute)}.fld input,.fld textarea{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.fld textarea{min-height:56px;resize:vertical}.fld input:focus,.fld textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
 #ord .box{max-width:480px;max-height:92vh;overflow-y:auto}#ord h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}#ord .acts{flex-wrap:wrap}#ord .st{font-size:11.5px;color:var(--mute);line-height:1.55;margin:0 0 12px}
 main:not(.deco) .panel>div{display:contents}main:not(.deco) #bodyB{order:0}main:not(.deco) #colBox{order:1}main:not(.deco) #bodyA{order:2}
-}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .dlg .box{background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--acc);padding:18px;max-width:440px;width:100%}
 .dlg p{margin:0;line-height:1.6;white-space:pre-line;font-size:13px}
@@ -102,6 +102,7 @@ main{padding:8px;gap:8px;grid-template-rows:36vh 30vh auto}
 main.deco{grid-template-rows:38vh auto}
 .hint{font-size:11px;padding:5px 8px;line-height:1.35}
 #v3>.tag{display:none}
+#ptNote{display:none!important}
 .vtools{top:6px;right:6px;gap:5px}
 #orderBtn{min-height:40px;padding:0 14px;font-size:12px;bottom:46px}
 .vtools #capBtn{min-height:34px;padding:0 12px;font-size:12px}
@@ -111,6 +112,14 @@ input[type=range]::-webkit-slider-thumb{width:18px;height:28px;margin-top:-13px}
 input[type=range]::-moz-range-thumb{width:18px;height:28px}
 .fld input,.fld textarea{font-size:16px}
 .dlg{padding:10px}.dlg .box{padding:14px}
+main:not(.deco){grid-template-rows:none;grid-auto-rows:auto}
+main:not(.deco) .panel{display:contents}
+main:not(.deco) #v3{order:0;height:32vh}
+main:not(.deco) #bodyA{order:1}main:not(.deco) #colBox{order:2}
+main:not(.deco) #e2{order:3;height:40vh}
+main:not(.deco) #bodyB{order:4}
+main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background:var(--panel);border:1px solid var(--line);padding:12px}
+}
 </style>
 </head>
 <body>
@@ -128,8 +137,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px}
 <div id="resA" hidden><div id="soilBox"><h2>02 / Soil</h2><div class="pre" id="soilPick"></div></div><div id="plantBox"><h2>03 / Plant</h2><div class="pre" id="plantPick"></div><div class="pre" style="margin-top:10px"><button class="btn" id="reroll">Shuffle</button></div></div></div>
 <div id="decoA" hidden><h2 id="decoH">03 / Decoration</h2><div class="pre" id="tools" role="group" aria-label="Decor tools" style="margin-bottom:10px"></div>
 <div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas></div>
-<p class="note" id="ptNote">Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.</p></div>
-<div id="sizeBox"><div class="sub" id="sizeH">Size</div><div id="dsl"></div></div>
+</div>
+<div id="sizeBox"><div id="dsl"></div></div>
+<p class="note" id="ptNote">Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.</p>
 <p class="note" id="eraseNote" hidden>Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)</p>
 </div>
 </div>
@@ -152,6 +162,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px}
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
 const DK={"Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "To Decorating": "시문 단계로", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "To Kiln Out": "출요 단계로", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Soil": "02 / 흙", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.5mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Soil level": "흙 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기"};
+const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches?x.replace(/^\d\d \/ /,''):x;
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
 const LIM={pot:{H:[30,100],W:[40,110]}};
@@ -304,7 +315,8 @@ const cv=$('c2'),cx=cv.getContext('2d');let cw=1,ch=1,cxm=0,bt=0,tp=32,sc=1;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const FR=()=>({w:LIM[cat].W[1]/2,h:LIM[cat].H[1]});
 /* 가로·세로가 같은 배율(sc = px/mm). 중심축은 화면 가운데, 양쪽이 대칭으로 보인다 */
-function layout(){const f=FR();cxm=cw/2;tp=32;bt=Math.max(tp+40,ch-72);sc=Math.max(.2,Math.min((cw-24)/(2*f.w),(bt-tp)/f.h))}
+function layout(){const f=FR();cxm=cw/2;tp=32;bt=Math.max(tp+40,ch-72);sc=Math.max(.2,Math.min((matchMedia('(max-width:819px)').matches?cw*.76:cw-24)/(2*f.w),(bt-tp)/f.h))}
+const inFrame=(x,y)=>{const f=FR();return x>=cxm-f.w*sc-4&&x<=cxm+f.w*sc+4&&y>=bt-f.h*sc-6&&y<=bt+6};
 const toPx=(r,y)=>[cxm+r*sc,bt-y*sc];
 const fromPx=(x,y)=>[Math.abs(x-cxm)/sc,(bt-y)/sc];
 const pt=(sd,r,y)=>{const p=toPx(r,y);return[cxm+sd*(p[0]-cxm),p[1]]};
@@ -368,7 +380,7 @@ function resample(pts){
 const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
 cv.addEventListener('pointerdown',e=>{
  if(stage!=='body')return;
- layout();cv.setPointerCapture(e.pointerId);
+ layout();{const q0=pos(e);if(e.pointerType==='touch'&&!inFrame(q0[0],q0[1]))return}cv.setPointerCapture(e.pointerId);
  const[x,y]=pos(e),[r,ym]=fromPx(x,y),sd=x>=cxm?1:-1,f=FR();push();chg=false;hit=false;
  const hw=S.W/2;let best=1e9,bi=0;
  S.prof.forEach((rr,i)=>{const q=pt(sd,rr*hw,i/(N-1)*S.H),d=Math.hypot(q[0]-x,q[1]-y);if(d<best){best=d;bi=i}});
@@ -389,6 +401,7 @@ function end(){
  if(chg&&h)msg(Tr('벽 두께 '+S.wall+'mm를 유지하려고 지름을 '+Math.round(2*minR())+'mm보다 좁게는 줄일 수 없어요.','Diameter can\'t go below '+Math.round(2*minR())+'mm to keep the '+S.wall+'mm wall.'),1);
  mode=null;raw=[];forceDraw=false;hit=false;sync();
 }
+cv.addEventListener('touchstart',e=>{if(stage!=='body'||!e.touches.length)return;layout();const t=e.touches[0],b=cv.getBoundingClientRect();if(inFrame(t.clientX-b.left,t.clientY-b.top))e.preventDefault()},{passive:false});
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 new ResizeObserver(size).observe(cv);
 
@@ -647,7 +660,7 @@ function setTool(t){
  tool=t;pv=null;pvPending=false;eraseId=null;
  if(t!=='erase'){dsize=tsz[t];const el=$('s_dsize');el.max=t==='text'?30:40;el.value=dsize;$('o_dsize').textContent=dsize+'mm';$('dsl').querySelector('label').firstChild.nodeValue=Tr(t==='text'?'글자 크기':'모양 크기',t==='text'?'Letter size':'Shape size')}
  [...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
- $('placeTools').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('eraseNote').hidden=t!=='erase';
+ $('placeTools').hidden=t==='erase';$('ptNote').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('eraseNote').hidden=t!=='erase';
  $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';
  $('ptTitle').textContent=Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
  $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.5mm로 고정이에요.','Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.5mm.');
@@ -685,7 +698,7 @@ function setStage(s){
  $('backBody').hidden=s!=='decorate';
  $('stageTag').textContent=Tr(s==='body'?'01 / 성형':s==='decorate'?'02 / 시문':'03 / 출요',s==='body'?'01 / Shaping':s==='decorate'?'02 / Decorating':'03 / Kiln Out');
  if(s!=='result'){clearPlants();extraH=0}
- $('capBtn').hidden=s!=='result';$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('colH').textContent=(s==='body'?'02':'01')+Tr(' / 색상',' / Color');
+ $('capBtn').hidden=s!=='result';$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('colH').textContent=colHText();
  if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();setTool('place');drawShp()}
  if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 흙과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different soil and plant combinations.');buildResult();syncResUI()}
  renderPreview();refreshDeco();setSum();syncColorUI();
@@ -1002,9 +1015,12 @@ const TN=[],AT=[];
 (()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while(n=w.nextNode()){if(n.parentNode.closest('script'))continue;const m=n.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);if(DK[m[2]])TN.push([n,m[1],m[2],m[3]])}
  document.querySelectorAll('[aria-label],[title]').forEach(el=>['aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(v&&DK[v])AT.push([el,a,v])}))})();
+function colHText(){return ST((stage==='body'?'02':'01')+Tr(' / 색상',' / Color'))}
+function numsRefresh(){TN.forEach(([n,a,t,b])=>{n.nodeValue=a+ST(LANG==='ko'?DK[t]:t)+b});$('colH').textContent=colHText()}
+(MQ.addEventListener?MQ.addEventListener('change',numsRefresh):MQ.addListener(numsRefresh));
 function applyLang(){
  document.documentElement.lang=LANG;
- TN.forEach(([n,a,t,b])=>{n.nodeValue=a+(LANG==='ko'?DK[t]:t)+b});
+ TN.forEach(([n,a,t,b])=>{n.nodeValue=a+ST(LANG==='ko'?DK[t]:t)+b});
  AT.forEach(([el,a,v])=>el.setAttribute(a,LANG==='ko'?DK[v]:v));
  document.querySelectorAll('[data-ko]').forEach(e=>{const t=Tr(e.dataset.ko,e.dataset.en);if(e.tagName==='LABEL')e.firstChild.nodeValue=t;else e.textContent=t});
  [...$('baseSw').children].forEach(b=>{if(b.dataset.sk){b.title=Tr(b.dataset.sk,b.dataset.sn);b.setAttribute('aria-label',Tr(b.dataset.sk+' 색상',b.dataset.sn+' color'))}else{b.title=Tr('받침 색','Base color');b.setAttribute('aria-label',b.title)}});
@@ -1016,7 +1032,7 @@ function applyLang(){
  if(stage==='body')msg(INTRO());
 }
 $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
-if(LANG==='ko')applyLang();
+if(LANG==='ko')applyLang();else numsRefresh();
 })();
 </script>
 </body>
