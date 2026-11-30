@@ -149,7 +149,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 </header>
 <main>
 <section class="stage grid" id="e2" aria-label="Form editor"><canvas id="c2"></canvas><span class="tag" id="tag2">Form</span><div class="mtools" id="mtools"><button class="btn" id="fresh2">Freehand</button><button class="btn" id="smooth2">Smooth</button></div><p class="hint" id="msg" role="status"></p></section>
-<section class="stage grid" id="v3" aria-label="3D preview"><div class="vtools"><button class="btn shapeBtn" id="shapeBtn" aria-label="Base plate" title="Base plate" aria-haspopup="true"></button><input type="color" class="chip" id="bgCol" value="#fafafa" aria-label="Background color" title="Background color"><button class="btn" id="gridBtn" aria-pressed="true">Grid</button><button class="btn" id="capBtn" hidden>Capture</button></div>
+<section class="stage grid" id="v3" aria-label="3D preview"><div class="vtools"><button class="btn shapeBtn" id="shapeBtn" aria-label="Base plate" title="Base plate" aria-haspopup="true"></button><input type="color" class="chip" id="bgCol" value="#fafafa" aria-label="Background color" title="Background color"><button class="btn" id="gridBtn" aria-pressed="true">Grid</button><button class="btn" id="spinBtn" aria-pressed="false" hidden>Spin</button><button class="btn" id="capBtn" hidden>Capture</button></div>
 <div class="pop" id="basePop" hidden><div class="pl">Base shape</div><div class="prow" id="baseShapes"><button class="pc" data-s="round" style="border-radius:50%" aria-label="Round" title="Round"></button><button class="pc" data-s="square" aria-label="Square" title="Square"></button><button class="pc" data-s="none" aria-label="None" title="None"></button></div><div class="pl">Base color</div><div class="prow" id="baseSw"></div></div><span class="tag">3D view · Drag to rotate · Scroll or pinch to zoom</span><button class="btn primary ovl" id="placeBtn" hidden>Place here</button><div id="v3c"></div><p class="hint" id="sum"></p><button class="btn primary" id="orderBtn" hidden>Request to make</button></section>
 <section class="panel">
 <div>
@@ -181,7 +181,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 (()=>{
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
-const DK={"None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
+const DK={"None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches?x.replace(/^\d\d \/ /,''):x;
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
@@ -306,7 +306,7 @@ function build(){
  dimsMsg=Tr(`높이 ${H}mm · 최대 지름 ${maxD}mm · 벽 ${S.wall}mm · 바닥 ${S.floor}mm`+(bad?' — 주의: 이 두께로는 안쪽 공간이 좁아지는 부분이 있어요. 벽을 얇게 하거나 모양을 넓혀 주세요.':''),`Height ${H}mm · Max dia. ${maxD}mm · Wall ${S.wall}mm · Floor ${S.floor}mm`+(bad?' — Warning: inner space is too narrow in places. Thin the wall or widen the shape.':''));setSum();
 }
 
-let yaw=.6,pitch=.35,zoom=1,extraH=0;const ptrs=new Map();
+let yaw=.6,pitch=.35,zoom=1,extraH=0,spin=false,lastT=0;const ptrs=new Map();
 function fit(){if(!R)return;const b=$('v3c').getBoundingClientRect();R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height||1;cam.updateProjectionMatrix()}
 if(R){
  const c=R.domElement;
@@ -324,6 +324,7 @@ if(R){
  new ResizeObserver(fit).observe($('v3c'));
  (function loop(){requestAnimationFrame(loop);
 
+  {const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;if(spin&&stage==='result'&&!ptrs.size)yaw+=dt*.6}
   pot.rotation.y=yaw;
   const t=.6306,TH=S.H+extraH,d=Math.max(TH*1.6/t,(S.W+40)*1.2/(t*cam.aspect))*zoom*(baseShape==='square'?1.2:1);
   cam.position.set(0,TH/2+Math.sin(pitch)*d,Math.cos(pitch)*d);cam.lookAt(0,TH/2,0);
@@ -728,7 +729,7 @@ function setStage(s){
  $('backBody').hidden=s!=='decorate';{const uh=s==='result'?null:(s==='body'&&custom?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on;$('toSample').hidden=!on;document.querySelector('header .acts').classList.toggle('ts',on)}
  $('stageTag').textContent=Tr(s==='body'?'01 / 성형':s==='decorate'?'02 / 시문':'03 / 출요',s==='body'?'01 / Shaping':s==='decorate'?'02 / Decorating':'03 / Kiln Out');
  if(s!=='result'){clearPlants();extraH=0}
- $('capBtn').hidden=s!=='result';$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('colH').textContent=colHText();$('smpH').textContent=smpHText();
+ $('capBtn').hidden=s!=='result';$('spinBtn').hidden=s!=='result';if(s!=='result'){spin=false;$('spinBtn').setAttribute('aria-pressed','false')}$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('colH').textContent=colHText();$('smpH').textContent=smpHText();
  if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();setTool('place');drawShp()}
  if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 내부 채움과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different fillings and plants.');buildResult();syncResUI()}
  renderPreview();refreshDeco();setSum();syncColorUI();setRough(rough);
@@ -1226,6 +1227,7 @@ function openLib(){
  };
  draw();
 }
+$('spinBtn').addEventListener('click',()=>{spin=!spin;$('spinBtn').setAttribute('aria-pressed',String(spin))});
 $('saveBtn').addEventListener('click',openSave);$('libBtn').addEventListener('click',openLib);
 
 /* ---------- 보관(숨김) 설정 + 관리자 화면 (?admin) ---------- */
