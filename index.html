@@ -46,7 +46,7 @@ main{flex:1;min-height:0;display:grid;gap:10px;padding:12px;grid-template-column
 #v3{display:flex;flex-direction:column}#v3c{position:relative;flex:1;min-height:0}#v3 .hint{position:static;pointer-events:auto}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;flex:1;min-width:200px;max-width:340px}.lgrid .btn{min-height:40px;padding:0;font-family:"Noto Serif",Georgia,serif;font-weight:700;font-size:16px}
 .panel{display:grid;gap:16px;grid-template-columns:1fr;background:var(--panel);border:1px solid var(--line);padding:14px}
-.pre{display:flex;gap:6px;flex-wrap:wrap}#shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));max-width:300px}#shapes .btn{padding:0 6px;text-transform:none;letter-spacing:0;min-height:40px}
+.pre{display:flex;gap:6px;flex-wrap:wrap}#shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));max-width:300px}#shapes .btn{padding:0;text-transform:none;letter-spacing:0;min-height:44px;font-size:21px;line-height:1;font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols2','Noto Sans Symbols','DejaVu Sans',sans-serif}
 .row{margin-bottom:8px}
 .row label{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
 .row output{color:var(--acc);font-weight:600;text-transform:none}
@@ -595,7 +595,7 @@ const NEWSH={
  flower:()=>{const cs=[[0,0,.16]];for(let k=0;k<5;k++){const a=Math.PI/2+2*Math.PI*k/5;cs.push([.31*Math.cos(a),.31*Math.sin(a),.19])}return fitU(polarU(circU(cs),200))},
  cloud:()=>{const f=circU([[-.24,-.05,.17],[-.05,.08,.26],[.2,0,.2],[.38,-.08,.12]]);return fitU(polarU(a=>{let r=f(a);const s=Math.sin(a);if(s<-1e-6)r=Math.min(r,-.2/s);return r},240))}
 };
-const SMIN={sun:12,cloud:14,flower:10,tri:8,dia:8};
+const SMIN={circle:4,square:4,tri:5,dia:5,flower:6,cloud:7,sun:9};
 const UO={};
 function unitOutline(kind){
  if(UO[kind])return UO[kind];
@@ -940,8 +940,8 @@ function drawShp(){
  const end=()=>{on=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('keydown',e=>{const m={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(m){e.preventDefault();dang=((dang+m)%360+360)%360;drawShp();renderPreview()}});
 })();
-[['star','Star','★ 별'],['heart','Heart','♥ 하트'],['circle','Circle','● 원'],['square','Square','■ 네모'],['tri','Triangle','▲ 삼각형'],['dia','Diamond','◆ 마름모'],['sun','Sun','☀ 해'],['cloud','Cloud','☁ 구름'],['flower','Flower','✿ 꽃']].forEach(([k,n,ko])=>{
- const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.k=k;b.setAttribute('aria-pressed',String(k===dk));
+[['star','Star','★','별'],['heart','Heart','♥','하트'],['circle','Circle','●','원'],['square','Square','■','네모'],['tri','Triangle','▲','삼각형'],['dia','Diamond','◆','마름모'],['sun','Sun','☀\uFE0E','해'],['cloud','Cloud','☁\uFE0E','구름'],['flower','Flower','✿','꽃']].forEach(([k,n,sym,ko])=>{
+ const b=document.createElement('button');b.className='btn';b.textContent=sym;b.title=Tr(ko,n);b.setAttribute('aria-label',Tr(ko,n));b.dataset.k=k;b.setAttribute('aria-pressed',String(k===dk));
  b.addEventListener('click',()=>{dk=k;[...$('shapes').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===dk)));const el=$('s_dsize'),mn=SMIN[k]||6;el.min=mn;if(dsize<mn){dsize=mn;el.value=dsize;$('o_dsize').textContent=dsize+'mm'}drawShp();renderPreview()});
  $('shapes').appendChild(b);
 });
