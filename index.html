@@ -1172,14 +1172,16 @@ function openLib(){
    const row=mk('div');row.style.cssText='display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)';
    const im=mk('img');im.alt='';im.style.cssText='width:64px;height:64px;object-fit:contain;background:var(--stage);flex:none';if(typeof it.thumb==='string'&&it.thumb.startsWith('data:image/'))im.src=it.thumb;row.appendChild(im);
    const col=mk('div');col.style.cssText='flex:1;min-width:0';
-   const ttl=mk('div',String(it.name||''));ttl.style.cssText='font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-   const sub=mk('div',fmtT(it.t)+(it.code?'  ·  '+Tr('코드 ','Code ')+it.code:''),'st');sub.style.margin='2px 0 8px';col.append(ttl,sub);
+   const head=mk('div');head.style.cssText='display:flex;align-items:baseline;justify-content:space-between;gap:10px';
+   const ttl=mk('span',String(it.name||''));ttl.style.cssText='font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';head.appendChild(ttl);
+   if(it.code){const cc=mk('span',it.code);cc.style.cssText='font-family:monospace;font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--acc);flex:none';cc.title=Tr('불러오기용 코드','Code to open this design');head.appendChild(cc)}
+   const sub=mk('div',fmtT(it.t),'st');sub.style.margin='2px 0 8px';col.append(head,sub);
    const bt=mk('div');bt.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
    const bl=mk('button',Tr('불러오기','Load'),'btn primary');bl.onclick=()=>{close();loadDesign(it.data,openLib)};
    const br=mk('button',Tr('이름 변경','Rename'),'btn');br.onclick=()=>{const inp=mk('input');inp.value=it.name;inp.maxLength=30;inp.style.cssText='width:100%;padding:6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line)';ttl.replaceWith(inp);inp.focus();inp.select();const done=()=>{const a2=libRead(),x=a2.find(y=>y.id===it.id);if(x){x.name=inp.value.trim().slice(0,30)||x.name;libWrite(a2)}draw()};inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()}};
    bt.append(bl,br);
    if(it.code){const bc=mk('button',Tr('코드 복사','Copy code'),'btn');bc.onclick=async()=>{bc.textContent=(await copyTxt(it.code))?Tr('복사했어요','Copied'):it.code};bt.appendChild(bc)}
-   else{const bc=mk('button',Tr('코드 만들기','Get code'),'btn');bc.onclick=async()=>{bc.disabled=true;try{const j=await postJ({action:'libSave',data:JSON.stringify(it.data)});if(j&&j.ok&&j.code){const a2=libRead(),x=a2.find(y=>y.id===it.id);if(x){x.code=j.code;libWrite(a2)}draw();return}}catch(e){}bc.disabled=false;bc.textContent=Tr('다시 시도','Retry')};bt.appendChild(bc)}
+   else{const bc=mk('button',Tr('코드 만들기','Get code'),'btn');bc.onclick=async()=>{bc.disabled=true;try{const j=await postJ({action:'libSave',data:JSON.stringify(it.data)});if(j&&j.ok&&j.code){const a2=libRead(),x=a2.find(y=>y.id===it.id);if(x){x.code=j.code;libWrite(a2)}draw();return}}catch(e){}bc.disabled=false;bc.textContent=Tr('다시 시도','Retry');sub.textContent=fmtT(it.t)+' · '+Tr('지금은 코드를 만들지 못했어요. 잠시 후 다시 시도해 주세요.','Could not create a code right now. Please try again shortly.')};bt.appendChild(bc)}
    const bd=mk('button',Tr('삭제','Delete'),'btn');let armed=0;bd.onclick=()=>{if(!armed){armed=1;bd.textContent=Tr('정말 삭제?','Really delete?');setTimeout(()=>{armed=0;bd.textContent=Tr('삭제','Delete')},3000);return}libWrite(libRead().filter(y=>y.id!==it.id));draw()};bt.appendChild(bd);
    col.appendChild(bt);row.appendChild(col);B.appendChild(row);
   });
