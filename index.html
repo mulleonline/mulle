@@ -1302,19 +1302,33 @@ function openAdmin(){
   const PO=E('div'),PS=E('div'),PP=E('div');B.append(PO,PS,PP);
   [['주문',PO],['보관 설정',PS],['비밀번호',PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(i===0));
    b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PO,PS,PP].forEach((x,k)=>{x.hidden=k!==i})};tabs.appendChild(b);el.hidden=i!==0});
-  {const bar=E('div');bar.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line)';
+  {const bar=E('div');bar.style.cssText='margin:0 0 14px;padding:10px 12px;border:1px solid var(--line)';
+   const r1=E('div');r1.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
    const dot=E('span');dot.style.cssText='width:10px;height:10px;border-radius:50%;background:#2e9e5b;flex:none';const tx=E('span','주문 접수 중');tx.style.cssText='font-size:13px;flex:1;min-width:150px';
-   const tg=E('button','주문 닫기');tg.className='btn';bar.append(dot,tx,tg);PO.appendChild(bar);
-   let closed=false,armed=0;
-   window.__setClosedUI=c=>{closed=!!c;dot.style.background=closed?'#d33':'#2e9e5b';tx.textContent=closed?'주문이 닫혀 있어요 (손님이 주문할 수 없어요)':'주문 접수 중';tg.textContent=closed?'주문 다시 열기':'주문 닫기'};
-   tg.onclick=async()=>{if(!closed&&!armed){armed=setTimeout(()=>{armed=0;tg.textContent='주문 닫기'},4000);tg.textContent='정말 닫을까요? 한 번 더 누르세요';return}
-    clearTimeout(armed);armed=0;tg.disabled=true;try{const j=await call({action:'setClosed',token,closed:!closed});if(j.ok)window.__setClosedUI(j.closed);else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}tg.disabled=false}}
+   const tg=E('button','주문 닫기');tg.className='btn';r1.append(dot,tx,tg);
+   const r2=E('div');r2.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px';
+   const ni=E('input');ni.type='number';ni.min='0';ni.max='9999';ni.step='1';ni.placeholder='제한 없음';ni.setAttribute('aria-label','남은 주문 수량');ni.style.cssText='width:110px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';
+   const mi=E('button','−'),pl=E('button','+'),ap=E('button','적용');[mi,pl,ap].forEach(x=>{x.className='btn'});
+   r2.append(E('span','남은 주문 수량'),mi,ni,pl,ap);
+   const hint=E('p','주문이 접수될 때마다 1씩 줄고, 0이 되면 자동으로 닫혀요. 숫자를 바꾸고 「적용」을 누르면 늘리거나 줄일 수 있어요. 칸을 비우고 적용하면 수량 제한 없이 받아요.');hint.className='st';hint.style.margin='8px 0 0';
+   bar.append(r1,r2,hint);PO.appendChild(bar);
+   let manual=false,armed=0;
+   window.__setState=j=>{manual=!!j.manual;const auto=!!j.closed&&!manual,rem=(j.remain===null||j.remain===undefined)?null:j.remain;
+    dot.style.background=j.closed?'#d33':'#2e9e5b';
+    tx.textContent=manual?'주문이 닫혀 있어요 (직접 닫음 · 손님이 주문할 수 없어요)':auto?'수량이 모두 찼어요 · 주문이 자동으로 닫혔어요':'주문 접수 중'+(rem!==null?' · 남은 수량 '+rem+'건':' · 수량 제한 없음');
+    tg.textContent=manual?'주문 다시 열기':'주문 닫기';tg.disabled=auto;tg.title=auto?'수량을 늘리면 다시 열려요':'';
+    if(document.activeElement!==ni)ni.value=rem===null?'':String(rem)};
+   tg.onclick=async()=>{if(!manual&&!armed){armed=setTimeout(()=>{armed=0;tg.textContent='주문 닫기'},4000);tg.textContent='정말 닫을까요? 한 번 더 누르세요';return}
+    clearTimeout(armed);armed=0;tg.disabled=true;try{const j=await call({action:'setClosed',token,closed:!manual});if(j.ok)window.__setState(j);else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}tg.disabled=false};
+   mi.onclick=()=>{ni.value=String(Math.max(0,(parseInt(ni.value,10)||0)-1))};pl.onclick=()=>{ni.value=String(Math.min(9999,(parseInt(ni.value,10)||0)+1))};
+   ap.onclick=async()=>{const v=ni.value.trim();if(v!==''&&!(+v>=0&&isFinite(+v))){tx.textContent='수량은 0 이상의 숫자로 적어 주세요.';return}
+    ap.disabled=true;try{const j=await call({action:'setRemain',token,n:v===''?null:Math.floor(+v)});if(j.ok){ni.blur();window.__setState(j)}else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}ap.disabled=false}}
   PO.appendChild(E('h3','최근 주문'));
   const sf=E('input');sf.type='search';sf.placeholder='이름으로 검색';sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
   const ol=E('div');PO.appendChild(ol);let seq=0;
   const load=q=>{const my=++seq;ol.innerHTML='';const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
   call({action:'orders',token,q:q||''}).then(j=>{
-   if(my!==seq)return;if(j.ok&&window.__setClosedUI)window.__setClosedUI(j.closed);
+   if(my!==seq)return;if(j.ok&&window.__setState)window.__setState(j);
    ol.innerHTML='';
    if(!j.ok){if(j.err==='auth'){clearSess();step1();const m0=B.querySelector('.st');if(m0)note(m0,ERR.auth);return}const m=E('p',ERR[j.err]||ERR.fail);m.className='st';ol.appendChild(m);return}
    if(!j.orders.length){const m=E(q?'p':'p',q?'검색 결과가 없어요.':'아직 들어온 주문이 없어요.');m.className='st';ol.appendChild(m);return}
