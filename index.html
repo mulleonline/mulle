@@ -1328,7 +1328,7 @@ function openAdmin(){
    mi.onclick=()=>{ni.value=String(Math.max(0,(parseInt(ni.value,10)||0)-1))};pl.onclick=()=>{ni.value=String(Math.min(9999,(parseInt(ni.value,10)||0)+1))};
    ap.onclick=async()=>{const v=ni.value.trim();if(v!==''&&!(+v>=0&&isFinite(+v))){tx.textContent='수량은 0 이상의 숫자로 적어 주세요.';return}
     ap.disabled=true;try{const j=await call({action:'setRemain',token,n:v===''?null:Math.floor(+v)});if(j.ok){ni.blur();window.__setState(j)}else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}ap.disabled=false}}
-  {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3','최근 주문');h3.style.margin='0';const rf=E('button','새로고침');rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf}
+  {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3','최근 주문');h3.style.margin='0';const rf=E('button','새로고침');rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf;const kh=E('p','');kh.className='st';kh.style.margin='4px 0 0';PO.appendChild(kh);window.__kh=kh}
   const sf=E('input');sf.type='search';sf.placeholder='이름으로 검색';sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
   const ol=E('div');PO.appendChild(ol);let seq=0;
   let THS={};const TK='mulle_adm_th';
@@ -1346,7 +1346,7 @@ function openAdmin(){
     if(Object.keys(put).length){try{await call({action:'thumbPut',token,thumbs:put})}catch(e){}}}};
   const load=q=>{const my=++seq;THS={};ol.innerHTML='';const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
   call({action:'orders',token,q:q||''}).then(j=>{
-   if(my!==seq)return;if(j.ok&&window.__setState)window.__setState(j);
+   if(my!==seq)return;if(j.ok&&window.__setState)window.__setState(j);if(j.ok&&j.keepDays&&window.__kh)window.__kh.textContent='작품 사진은 접수 후 '+j.keepDays+'일이 지나면 자동으로 삭제돼요. (주문 메일에 첨부된 사진은 그대로 남아요.)';
    ol.innerHTML='';
    if(!j.ok){if(j.err==='auth'){clearSess();step1();const m0=B.querySelector('.st');if(m0)note(m0,ERR.auth);return}const m=E('p',ERR[j.err]||ERR.fail);m.className='st';ol.appendChild(m);return}
    if(!j.orders.length){const m=E(q?'p':'p',q?'검색 결과가 없어요.':'아직 들어온 주문이 없어요.');m.className='st';ol.appendChild(m);return}
@@ -1382,7 +1382,7 @@ function openAdmin(){
         row.appendChild(shown);b.textContent='이미지 닫기'}
        else b.textContent=ERR[r.err]||'이미지를 불러오지 못했어요'}catch(e){b.textContent='이미지를 불러오지 못했어요'}
       b.disabled=false}}
-    else{const n=E('span','이미지 없음 (이전 주문)');n.className='st';row.appendChild(n)}
+    else{const n=E('span','저장된 사진이 없어요 (보관 기간이 지났거나 이전 주문)');n.className='st';row.appendChild(n)}
     outer.append(th,row);ol.appendChild(outer)});
    loadThumbs(j.orders.filter(o=>o.img).map(o=>o.id),my);
   }).catch(()=>{if(my!==seq)return;ol.innerHTML='';const m=E('p',ERR.fail);m.className='st';ol.appendChild(m)})};
