@@ -1048,7 +1048,8 @@ async function openOrder(){
    try{
     const blob=stlBlob(),b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
     const hi=holeInfo(G),col='#'+mat.color.getHexString();
-    const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 '+S.wall+'mm · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:orderImages()})});
+    const ims=orderImages(),thumb=await makeThumb(ims[0]);
+    const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({thumb,orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 '+S.wall+'mm · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:ims})});
     const j=await resp.json();if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
     window.__of=null;orderId=orderId+'x';
     $('ordBox').innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
@@ -1096,6 +1097,8 @@ $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStor
 if(LANG==='ko')applyLang();else numsRefresh();
 
 /* ---------- 주문 이미지 5장: 화분만. 기본(살짝 내려다봄) → 정면 → 우 → 후면 → 좌 (수평, 화분을 시계방향으로 90°씩) ---------- */
+/* 주문 목록용 작은 미리보기(96px) — 첫 번째 사진에서 만든다 */
+function makeThumb(b64,z){z=z||96;return new Promise(res=>{if(!b64)return res('');const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,0,0,z,z);res(c.toDataURL('image/jpeg',.7).split(',')[1])}catch(e){res('')}};im.onerror=()=>res('');im.src='data:image/jpeg;base64,'+b64})}
 function orderImages(){
  if(!R)return[];
  const hid=[],keep={yaw:pot.rotation.y,pv:R.getPixelRatio(),pg:plantGrp.visible};
@@ -1328,14 +1331,22 @@ function openAdmin(){
   {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3','최근 주문');h3.style.margin='0';const rf=E('button','새로고침');rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf}
   const sf=E('input');sf.type='search';sf.placeholder='이름으로 검색';sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
   const ol=E('div');PO.appendChild(ol);let seq=0;
-  const load=q=>{const my=++seq;ol.innerHTML='';const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
+  let THS={};const TK='mulle_adm_th';
+  const thGet=()=>{try{return JSON.parse(sessionStorage.getItem(TK)||'{}')}catch(e){return{}}};
+  const thPut=(id,b)=>{try{const m=thGet();m[id]=b;const k=Object.keys(m);if(k.length>150)delete m[k[0]];sessionStorage.setItem(TK,JSON.stringify(m))}catch(e){}};
+  const thShow=(id,b)=>{const el=THS[id];if(!el||!/^[A-Za-z0-9+\/=]+$/.test(b||''))return;el.textContent='';const im=E('img');im.src='data:image/jpeg;base64,'+b;im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';el.appendChild(im)};
+  const loadThumbs=async(ids,my)=>{const c=thGet(),need=[];ids.forEach(id=>{if(c[id])thShow(id,c[id]);else need.push(id)});if(!need.length)return; /* 목록을 먼저 보여 주고, 미리보기는 따로 불러와요 */
+   try{const j=await call({action:'thumbs',token,ids:need});if(my!==seq||!j.ok)return;Object.keys(j.thumbs||{}).forEach(id=>{thPut(id,j.thumbs[id]);thShow(id,j.thumbs[id])})}catch(e){}};
+  const load=q=>{const my=++seq;THS={};ol.innerHTML='';const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
   call({action:'orders',token,q:q||''}).then(j=>{
    if(my!==seq)return;if(j.ok&&window.__setState)window.__setState(j);
    ol.innerHTML='';
    if(!j.ok){if(j.err==='auth'){clearSess();step1();const m0=B.querySelector('.st');if(m0)note(m0,ERR.auth);return}const m=E('p',ERR[j.err]||ERR.fail);m.className='st';ol.appendChild(m);return}
    if(!j.orders.length){const m=E(q?'p':'p',q?'검색 결과가 없어요.':'아직 들어온 주문이 없어요.');m.className='st';ol.appendChild(m);return}
    j.orders.forEach(o=>{
-    const row=E('div');row.style.cssText='padding:9px 0;border-top:1px solid var(--line)';
+    const outer=E('div');outer.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)';
+    const th=E('div');th.style.cssText='flex:none;width:64px;height:64px;border:1px solid var(--line);background:var(--stage);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mute);overflow:hidden';th.textContent=o.img?'':'사진 없음';if(o.img)THS[o.id]=th;
+    const row=E('div');row.style.cssText='flex:1;min-width:0';
     const top=E('div');top.style.cssText='display:flex;align-items:center;gap:10px;font-size:13px';
     if(/^#[0-9a-fA-F]{6}$/.test(o.color)){const ch=E('span');ch.className='ochip';ch.style.background=o.color;ch.style.width=ch.style.height='18px';top.appendChild(ch)}
     const id=E('b',o.id);id.style.fontFamily='monospace';top.appendChild(id);if(o.name){const nm=E('span',o.name);nm.style.cssText='font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';top.appendChild(nm)}
@@ -1358,13 +1369,15 @@ function openAdmin(){
          const cb=E('input');cb.type='checkbox';cb.setAttribute('aria-label',lb+' 선택');cb.style.cssText='position:absolute;top:6px;left:6px;width:20px;height:20px;margin:0;cursor:pointer';cb.onclick=ev=>ev.stopPropagation();cb.onchange=upd;f.appendChild(cb);items.push({u,fn:'mulle-'+o.id+'_'+(r.imgs.length===5?['base','front','right','back','left'][k]:k+1)+'.jpg',cb});
          if(r.imgs.length===5){const cp=E('figcaption',NM[k]);cp.className='st';cp.style.cssText='margin:2px 0 0;text-align:center';f.appendChild(cp)}
          f.onclick=()=>{const big=f.style.gridColumn==='1 / -1';f.style.gridColumn=big?'':'1 / -1';f.style.cursor=big?'zoom-in':'zoom-out'};gd.appendChild(f)});
+        if(!thGet()[o.id]&&r.imgs[0])makeThumb(String(r.imgs[0]).split(',')[1]).then(t=>{if(t){thPut(o.id,t);thShow(o.id,t)}}); /* 예전 주문은 사진을 연 김에 미리보기를 만들어 둬요 */
         all.onclick=()=>{const on=items.some(x=>!x.cb.checked);items.forEach(x=>{x.cb.checked=on});upd()};
         sv.onclick=async()=>{sv.disabled=true;for(const x of items.filter(x=>x.cb.checked)){const a=E('a');a.href=x.u;a.download=x.fn;document.body.appendChild(a);a.click();a.remove();await new Promise(z=>setTimeout(z,400))}upd()};
         row.appendChild(shown);b.textContent='이미지 닫기'}
        else b.textContent=ERR[r.err]||'이미지를 불러오지 못했어요'}catch(e){b.textContent='이미지를 불러오지 못했어요'}
       b.disabled=false}}
     else{const n=E('span','이미지 없음 (이전 주문)');n.className='st';row.appendChild(n)}
-    ol.appendChild(row)});
+    outer.append(th,row);ol.appendChild(outer)});
+   loadThumbs(j.orders.filter(o=>o.img).map(o=>o.id),my);
   }).catch(()=>{if(my!==seq)return;ol.innerHTML='';const m=E('p',ERR.fail);m.className='st';ol.appendChild(m)})};
   window.__rf.onclick=()=>load(sf.value.trim());
   load('');let dt=0;sf.addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(()=>load(sf.value.trim()),350)});
