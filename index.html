@@ -521,7 +521,7 @@ function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()
 
 
 /* ---------- 장식 단계 (양각: 별·하트) ---------- */
-const REL=1.2,SINK=.8,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
+const REL=1.2,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
 const HINT=()=>isSq()?Tr('정사각형 화분의 장식은 곧 추가될 예정이에요. 구연부·굽 라운딩과 배수 구멍을 정한 뒤 다음으로 넘어가 주세요.','Decorations for square pots are coming soon. Set the edge rounding and drain holes, then continue.'):Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
 let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
@@ -648,9 +648,20 @@ function textRelief(ch,size,ang,f){
  return{loc,Rm:Math.max(...loc.map(p=>Math.hypot(p[0],p[1]))),U,V,D,I,nV,single:true,bpts,sd:(u,v)=>sdSample(R,R.cxp+(u*cs+v*sn)*PXMM,R.cyp-(-u*sn+v*cs)*PXMM)}}
 /* 실제 입체 형상: 윗면(벽 곡면을 따라 띄움) + 옆면 + 밑면(벽 속에 SINK만큼 묻음) */
 function reliefGeom(c){
- const L=LR(c),P=new Float32Array(L.nV*(L.single?3:6));
- for(let n=0;n<L.nV;n++){P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],L.D[n]),n*3);if(!L.single)P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],-SINK),(L.nV+n)*3)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(L.I);g.computeVertexNormals();return g;
+ const L=LR(c),nV=L.nV;let I=L.I;
+ if(L.single){
+  /* 글자: 윗면만 있는 열린 면이라 슬라이서(Cura 등)가 버린다 → 밑면(벽 속 SINK_T 깊이)과 옆면을 더해 닫힌 입체로 만든다 */
+  const P=new Float32Array(nV*6);
+  for(let n=0;n<nV;n++){P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],L.D[n]),n*3);P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],-SINK_T),(nV+n)*3)}
+  const J=Array.from(I),ed=new Map();
+  for(let i=0;i<I.length;i+=3)for(let k=0;k<3;k++){const u=I[i+k],v=I[i+(k+1)%3];ed.set(u+'_'+v,[u,v])}
+  for(let i=0;i<I.length;i+=3)J.push(I[i]+nV,I[i+2]+nV,I[i+1]+nV);
+  for(const[key,[u,v]]of ed)if(!ed.has(v+'_'+u))J.push(v,u,u+nV,v,u+nV,v+nV);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(J);g.computeVertexNormals();return g;
+ }
+ const P=new Float32Array(nV*3);
+ for(let n=0;n<nV;n++)P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],L.D[n]),n*3);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g;
 }
 
 /* 겹침·가장자리 검사 (펼친 표면에서 윤곽끼리 비교) */
