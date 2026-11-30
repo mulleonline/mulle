@@ -108,7 +108,11 @@ main.deco{grid-template-rows:46vh auto}
 main.deco #e2{display:none}
 main.deco #v3{position:sticky;top:0;z-index:2}
 @media (min-width:820px){main:not(.deco){grid-template-rows:minmax(0,1fr) auto}main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) #v3{grid-column:2;grid-row:1}main:not(.deco) .panel{grid-row:2}main:not(.deco) .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:1;grid-row:1/span 2}main:not(.deco) #colBox{grid-column:2;grid-row:1}main:not(.deco) #bodyA{grid-column:2;grid-row:2}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
+#dialRow{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}#dialRow #sizeBox{margin:0}
+#dsl .row{margin:0;width:34px;height:150px;position:relative}#dsl .row label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#dsl .row input{position:absolute;left:50%;top:50%;width:150px;height:30px;margin:0;transform:translate(-50%,-50%) rotate(-90deg)}
 @media (max-width:819px){
+#dialRow{flex-direction:column;gap:8px}#dialRow #sizeBox{width:100%}#dsl .row{width:100%;height:auto;position:static}#dsl .row label{position:static;width:auto;height:auto;overflow:visible;clip:auto}#dsl .row input{position:static;width:100%;height:auto;transform:none}
 header{padding:8px 10px;gap:6px}
 header .acts{gap:5px;width:100%}
 header .btn{min-height:36px;padding:0 8px;font-size:11px;letter-spacing:0}
@@ -155,10 +159,9 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <div>
 <div id="bodyA"><h2 id="smpH"></h2><div class="pre" id="vars"></div></div>
 <div id="resA" hidden><div id="soilBox"><h2>02 / Filling</h2><div class="pre" id="soilPick"></div></div><div id="plantBox"><h2>03 / Plant</h2><div class="pre" id="plantPick"></div><div class="pre" style="margin-top:10px"><button class="btn" id="reroll">Shuffle</button></div></div></div>
-<div id="decoA" hidden><h2 id="decoH">03 / Decoration</h2><div class="pre" id="tools" role="group" aria-label="Decor tools" style="margin-bottom:10px"></div>
-<div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas></div>
+<div id="decoA" hidden><h2 id="decoH">03 / Decoration</h2><div id="dialRow"><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas><div id="sizeBox"><div id="dsl"></div></div></div><div class="pre" id="tools" role="group" aria-label="Decor tools" style="margin-bottom:10px"></div>
+<div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div></div>
 </div>
-<div id="sizeBox"><div id="dsl"></div></div>
 <p class="note" id="ptNote">Relief height is fixed at 1.2mm.</p>
 <p class="note" id="eraseNote" hidden>Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)</p>
 </div>
@@ -691,7 +694,7 @@ function setTool(t){
  tool=t;pv=null;pvPending=false;eraseId=null;
  if(t!=='erase'){dsize=tsz[t];const el=$('s_dsize');el.max=t==='text'?30:40;el.value=dsize;$('o_dsize').textContent=dsize+'mm';$('dsl').querySelector('label').firstChild.nodeValue=Tr(t==='text'?'글자 크기':'모양 크기',t==='text'?'Letter size':'Shape size')}
  [...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
- $('placeTools').hidden=t==='erase';$('ptNote').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('eraseNote').hidden=t!=='erase';
+ $('placeTools').hidden=t==='erase';$('ptNote').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('dialRow').hidden=t==='erase';$('eraseNote').hidden=t!=='erase';
  $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';
  $('ptTitle').hidden=t==='place';$('ptTitle').textContent=Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
  $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.2mm로 고정이에요.','Relief height is fixed at 1.2mm.');
@@ -1014,22 +1017,22 @@ function orderText(f){
   '- 배수구멍: '+(hi.hr>=.5?hi.n+'개 · 지름 '+Math.round(hi.hr*2)+'mm':'없음'),
   '- 구연부 라운딩: '+Math.min(S.rim,RD.rimMax).toFixed(1)+'mm / 굽 라운딩: '+Math.min(S.foot,RD.footMax).toFixed(1)+'mm','- 색상: '+cn,'- 표면 거칠기: '+rough+' / 100'+({42:' (무광)',33:' (유광)'}[rough]||''),
   '- 장식(양각): '+(dn.length?dn.length+'개 — '+dn.join(', '):'없음'),'',
-  '■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'',
+  '■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),'',
   ''].join('\n')}
 function ordClose(){$('ord').hidden=true}
 function openOrder(){
  const ob=$('ordBox'),keep=window.__of||{};
- ob.innerHTML='<h3></h3><p class="st" id="ordS1"></p><div class="ocol"><span class="ochip" id="ochip"></span><span id="ocolT"></span></div><label class="fld"><span id="oL1"></span><input id="o_name" autocomplete="name"></label><label class="fld"><span id="oL2"></span><input id="o_contact" autocomplete="tel"></label><label class="fld"><span id="oL3"></span><input id="o_addr" autocomplete="street-address"></label><p class="onote" id="ordN"></p><p class="st" id="ordS2"></p><div class="acts"><button class="btn" id="o_close"></button><button class="btn" id="o_copy"></button><button class="btn primary" id="o_mail"></button></div>';
+ ob.innerHTML='<h3></h3><p class="st" id="ordS1"></p><div class="ocol"><span class="ochip" id="ochip"></span><span id="ocolT"></span></div><label class="fld"><span id="oL1"></span><input id="o_name" autocomplete="name"></label><label class="fld"><span id="oL2"></span><input id="o_contact" autocomplete="tel"></label><label class="fld"><span id="oL3"></span><input id="o_addr" autocomplete="street-address"></label><label class="fld"><span id="oL4"></span><textarea id="o_note" maxlength="500" rows="3"></textarea></label><p class="onote" id="ordN"></p><p class="st" id="ordS2"></p><div class="acts"><button class="btn" id="o_close"></button><button class="btn" id="o_copy"></button><button class="btn primary" id="o_mail"></button></div>';
  ob.querySelector('h3').textContent=Tr('제작 요청하기','Request this pot');
  $('ordS1').textContent=Tr('주문서를 메일로 보내 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Send the order by email. After we confirm it we will give payment details, and we make and ship the pot once payment is received.');
  {const col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col);$('ochip').style.background=col;$('ocolT').textContent=Tr('선택한 색상: ','Selected color: ')+(sw?Tr(sw.dataset.sk,sw.dataset.sn)+' · ':'')+col.toUpperCase()}
  $('ordN').textContent=Tr('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.');
- $('oL1').textContent=Tr('이름 *','Name *');$('oL2').textContent=Tr('연락처 (전화번호) *','Phone *');$('oL3').textContent=Tr('배송지 (상세주소까지 적어 주세요) *','Shipping address (include apartment / unit number) *');$('o_addr').placeholder=Tr('도로명 주소, 동·호수까지','Street address, apt / unit no.');
+ $('oL1').textContent=Tr('이름 *','Name *');$('oL2').textContent=Tr('연락처 (전화번호) *','Phone *');$('oL3').textContent=Tr('배송지 (상세주소까지 적어 주세요) *','Shipping address (include apartment / unit number) *');$('o_addr').placeholder=Tr('도로명 주소, 동·호수까지','Street address, apt / unit no.');$('oL4').textContent=Tr('요청사항 (선택)','Notes (optional)');$('o_note').placeholder=Tr('제작 시 참고할 내용이 있으면 적어 주세요','Anything we should know when making your pot');
  $('ordS2').textContent=ORDER_URL?Tr('「메일 보내기」를 누르면 주문서가 바로 접수돼요.','Press Send email to submit your order.'):Tr('「메일 보내기」를 눌러 열린 메일을 그대로 보내 주세요. 받는 사람: ','Press Send email and send the message as is. To: ')+ORDER_MAIL;
  $('o_copy').hidden=!!ORDER_URL;
  $('o_close').textContent=Tr('닫기','Close');$('o_copy').textContent=Tr('주문서 복사','Copy order');$('o_mail').textContent=Tr('메일 보내기','Send email');
- ['name','contact','addr'].forEach(k=>{$('o_'+k).value=keep[k]||''});
- const rd=()=>{const f={name:$('o_name').value.trim(),contact:$('o_contact').value.trim(),addr:$('o_addr').value.trim(),note:''};window.__of=f;return f};
+ ['name','contact','addr','note'].forEach(k=>{$('o_'+k).value=keep[k]||''});
+ const rd=()=>{const f={name:$('o_name').value.trim(),contact:$('o_contact').value.trim(),addr:$('o_addr').value.trim(),note:$('o_note').value.trim()};window.__of=f;return f};
  const need=f=>{if(f.name&&f.contact&&f.addr)return true;$('ordS2').textContent=Tr('이름, 연락처, 배송지를 모두 입력해 주세요.','Please fill in your name, phone and shipping address.');return false};
  $('o_close').onclick=()=>{rd();ordClose()};
  $('o_mail').onclick=async()=>{const f=rd();if(!need(f))return;
