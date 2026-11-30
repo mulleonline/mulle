@@ -1310,15 +1310,16 @@ function openAdmin(){
    const ni=E('input');ni.type='number';ni.min='0';ni.max='9999';ni.step='1';ni.placeholder='제한 없음';ni.setAttribute('aria-label','남은 주문 수량');ni.style.cssText='width:110px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';
    const mi=E('button','−'),pl=E('button','+'),ap=E('button','적용');[mi,pl,ap].forEach(x=>{x.className='btn'});
    r2.append(E('span','남은 주문 수량'),mi,ni,pl,ap);
-   const hint=E('p','주문이 접수될 때마다 1씩 줄고, 0이 되면 자동으로 닫혀요. 숫자를 바꾸고 「적용」을 누르면 늘리거나 줄일 수 있어요. 칸을 비우고 적용하면 수량 제한 없이 받아요.');hint.className='st';hint.style.margin='8px 0 0';
+   const hint=E('p','주문이 접수될 때마다 1씩 줄고, 0이 되면 자동으로 닫혀요. 숫자를 바꾸고 「적용」을 누르면 그 수량으로 주문이 열려요(0이면 닫혀요). 칸을 비우고 적용하면 수량 제한 없이 열려요.');hint.className='st';hint.style.margin='8px 0 0';
    bar.append(r1,r2,hint);PO.appendChild(bar);
-   let manual=false,armed=0;
-   window.__setState=j=>{manual=!!j.manual;const auto=!!j.closed&&!manual,rem=(j.remain===null||j.remain===undefined)?null:j.remain;
+   let manual=false,autoC=false,armed=0;
+   window.__setState=j=>{manual=!!j.manual;const auto=!!j.closed&&!manual;autoC=auto;const rem=(j.remain===null||j.remain===undefined)?null:j.remain;
     dot.style.background=j.closed?'#d33':'#2e9e5b';
     tx.textContent=manual?'주문이 닫혀 있어요 (직접 닫음 · 손님이 주문할 수 없어요)':auto?'수량이 모두 찼어요 · 주문이 자동으로 닫혔어요':'주문 접수 중'+(rem!==null?' · 남은 수량 '+rem+'건':' · 수량 제한 없음');
-    tg.textContent=manual?'주문 다시 열기':'주문 닫기';tg.disabled=auto;tg.title=auto?'수량을 늘리면 다시 열려요':'';
+    tg.textContent=j.closed?'주문 다시 열기':'주문 닫기';
     if(document.activeElement!==ni)ni.value=rem===null?'':String(rem)};
-   tg.onclick=async()=>{if(!manual&&!armed){armed=setTimeout(()=>{armed=0;tg.textContent='주문 닫기'},4000);tg.textContent='정말 닫을까요? 한 번 더 누르세요';return}
+   tg.onclick=async()=>{if(!manual&&autoC){if(!(parseInt(ni.value,10)>0))ni.value='1';ni.focus();tx.textContent='수량이 0이라 닫혀 있어요. 열 수량을 정한 뒤 「적용」을 눌러 주세요.';return}
+    if(!manual&&!armed){armed=setTimeout(()=>{armed=0;tg.textContent='주문 닫기'},4000);tg.textContent='정말 닫을까요? 한 번 더 누르세요';return}
     clearTimeout(armed);armed=0;tg.disabled=true;try{const j=await call({action:'setClosed',token,closed:!manual});if(j.ok)window.__setState(j);else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}tg.disabled=false};
    mi.onclick=()=>{ni.value=String(Math.max(0,(parseInt(ni.value,10)||0)-1))};pl.onclick=()=>{ni.value=String(Math.min(9999,(parseInt(ni.value,10)||0)+1))};
    ap.onclick=async()=>{const v=ni.value.trim();if(v!==''&&!(+v>=0&&isFinite(+v))){tx.textContent='수량은 0 이상의 숫자로 적어 주세요.';return}
