@@ -191,7 +191,7 @@ const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,
 const CORNER_OK=5; /* 사각 화분: 모서리 반지름이 이 값 이상이면 모서리에도 장식 가능 */
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
 const LIM={pot:{H:[30,50],W:[40,60]}};
-const S={prof:[],H:120,W:90,wall:4,floor:6,hole:0,holes:1,rim:.8,foot:1.5,shape:'round',corner:6}; /* rim·foot: 구연부·굽 라운딩 반지름(mm) */
+const S={prof:[],H:120,W:90,wall:4,floor:6,hole:0,holes:1,rim:.8,foot:1.5,shape:'round',corner:6,ex:0,ez:0}; /* ex·ez: 가로·세로로 늘린 길이의 절반(mm) → 가로 X=W+2ex, 세로 Y=W+2ez. rim·foot: 구연부·굽 라운딩 반지름(mm) */
 const hist=[];
 let forceDraw=false,hit=false,blank=false;
 const lin=f=>Array.from({length:N},(_,i)=>f(i/(N-1)));
@@ -204,7 +204,7 @@ const PRE=[
 let cur='pot1',cat='pot';
 const INTRO=()=>MQ.matches?Tr('화분 형태를 자유롭게 만들어 보세요. 주황색 선을 손으로 움직여 모양을 만들 수 있어요.','Shape your pot freely. Move the orange line with your finger to change its form.'):Tr('화분 형태를 자유롭게 만들어 보세요. 마우스로 주황색 선을 움직여 모양을 만들 수 있어요.','Shape your pot freely. Move the orange line with your mouse to change its form.');
 let msgN=0;const msg=(t,w)=>{msgN++;$('msg').textContent=(w?Tr('주의: ','Warning: '):'')+t};
-const push=()=>{hist.push({prof:S.prof.slice(),H:S.H,W:S.W,wall:S.wall,floor:S.floor,hole:S.hole,holes:S.holes,shape:S.shape,corner:S.corner,cat:cat,cur:cur});if(hist.length>40)hist.shift()};
+const push=()=>{hist.push({prof:S.prof.slice(),H:S.H,W:S.W,wall:S.wall,floor:S.floor,hole:S.hole,holes:S.holes,shape:S.shape,corner:S.corner,ex:S.ex,ez:S.ez,cat:cat,cur:cur});if(hist.length>40)hist.shift()};
 const smooth=(p,n)=>{for(let k=0;k<n;k++){const q=p;p=q.map((v,i)=>i==0||i==N-1?v:(q[i-1]+2*v+q[i+1])/4)}return p};
 /* 벽 두께를 지키기 위한 바깥 반지름 최소값(mm) — 이보다 좁아지면 안쪽 공간이 사라져 벽이 얇아진다 */
 const minR=()=>S.wall+MINI;
@@ -287,10 +287,13 @@ function rounded(g,hi){
  }else innerP=inn.slice();
  return{outer,inner:innerP,cxB,cxT,cxI,yb,yt,rimMax,footMax}}
 const isSq=()=>S.shape==='sq'&&cat==='pot';
-const SQK=10,SQ_N=4*(SQK+1);
+const exz=()=>cat==='pot'?[S.ex||0,S.ez||0]:[0,0];
+const isStretch=()=>{const e=exz();return e[0]>1e-6||e[1]>1e-6};
+const isRect=()=>cat==='pot'&&(S.shape==='sq'||isStretch()); /* 사각형이거나 가로·세로를 늘린 원형(양 끝이 둥근 길쭉한 모양)은 같은 '둥근 직사각형' 방식으로 만든다 */
+let SQK=10,SQ_N=44;const setSQ=()=>{SQK=S.shape==='sq'?10:18;SQ_N=4*(SQK+1)};
 /* 둥근 사각형 단면: 한 변 절반 h, 모서리 반지름 cr. 모든 단면이 같은 점 수라서 층과 층이 어긋남 없이 이어진다 */
-function sqRing(h,cr){cr=clamp(cr,.3,h);const c=h-cr,P=[];for(let q=0;q<4;q++){const sx=(q===0||q===3)?1:-1,sz=q<2?1:-1;for(let k=0;k<=SQK;k++){const a=(q+k/SQK)*Math.PI/2;P.push([sx*c+cr*Math.cos(a),sz*c+cr*Math.sin(a)])}}return P}
-const crO=h=>clamp(S.corner,.3,h);
+function sqRing(h,cr){cr=clamp(cr,.3,h);const c=h-cr,e=exz(),cx=c+e[0],cz=c+e[1],P=[];for(let q=0;q<4;q++){const sx=(q===0||q===3)?1:-1,sz=q<2?1:-1;for(let k=0;k<=SQK;k++){const a=(q+k/SQK)*Math.PI/2;P.push([sx*cx+cr*Math.cos(a),sz*cz+cr*Math.sin(a)])}}return P}
+const crO=h=>S.shape==='sq'?clamp(S.corner,.3,h):h;
 function crI(y,h){const ho=xAtY(G.dense,clamp(y,0,S.H)),d=Math.max(0,ho-h);return clamp(crO(ho)-d,.3,h)}
 function sqSurf(pts,rev){const n=SQ_N,m=pts.length,P=new Float32Array(m*n*3),I=[];
  pts.forEach(([h,y,cr],i)=>{sqRing(h,cr).forEach(([x,z],j)=>{const o=(i*n+j)*3;P[o]=x;P[o+1]=y;P[o+2]=z})});
@@ -299,13 +302,13 @@ function sqSurf(pts,rev){const n=SQ_N,m=pts.length,P=new Float32Array(m*n*3),I=[
 const sqShape=(h,cr)=>new THREE.Shape(sqRing(h,cr).map(([x,z])=>new THREE.Vector2(x,-z)));
 const flipG=g=>{const ix=g.index;for(let i=0;i<ix.count;i+=3){const t=ix.getX(i+1);ix.setX(i+1,ix.getX(i+2));ix.setX(i+2,t)}ix.needsUpdate=true;const N=g.attributes.normal;if(N){for(let i=0;i<N.count;i++)N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i));N.needsUpdate=true}return g};
 function build(){
- grp.children.forEach(c=>c.geometry.dispose());grp.clear();
+ grp.children.forEach(c=>c.geometry.dispose());grp.clear();setSQ();
  const hw=S.W/2,H=S.H,{out,inn,fl,bad}=geom();
  const V=a=>a.map(p=>new THREE.Vector2(p[0],p[1]));
  const add=(g,m)=>{grp.add(new THREE.Mesh(g,m||mat))};
  const hi=holeInfo(G),rd=rounded(G,hi),{n,hr,d}=hi;
  RD=rd;RND={lo:Math.max(EDGE_M,rd.yb+1.2),hi:Math.min(H-EDGE_M,rd.yt-1.2)};
- if(isSq()){
+ if(isRect()){
   add(sqSurf(rd.outer.map(q=>[q[0],q[1],crO(q[0])]),true));outerMesh=grp.children[grp.children.length-1];
   add(sqSurf(rd.inner.map(q=>[q[0],q[1],crI(q[1],q[0])]),false));
   if(rd.cxT-rd.cxI>1e-3)add(sqSurf([[rd.cxT,H,crO(rd.cxT)],[rd.cxI,H,crI(H,rd.cxI)]],true));
@@ -327,9 +330,9 @@ function build(){
   const flo=new THREE.CircleGeometry(inn[0][0],72);flo.rotateX(-Math.PI/2);flo.translate(0,fl,0);add(flo);
  }
  }
- if(baseShape!=='none'){const wr=Math.max(70,hw+18),wh=baseShape==='square'?new THREE.BoxGeometry(2*wr,6,2*wr):new THREE.CylinderGeometry(wr,wr,6,64);wh.translate(0,-3.01,0);add(wh,wmat)}
+ if(baseShape!=='none'){const wr=Math.max(70,hw+Math.max(S.ex||0,S.ez||0)+18),wh=baseShape==='square'?new THREE.BoxGeometry(2*wr,6,2*wr):new THREE.CylinderGeometry(wr,wr,6,64);wh.translate(0,-3.01,0);add(wh,wmat)}
  const maxD=Math.round(Math.max(...out.map(p=>p[0]))*2);
- dimsMsg=Tr(`높이 ${H}mm · ${isSq()?'최대 너비':'최대 지름'} ${maxD}mm · 벽 ${S.wall}mm · 바닥 ${S.floor}mm`+(bad?' — 주의: 이 두께로는 안쪽 공간이 좁아지는 부분이 있어요. 벽을 얇게 하거나 모양을 넓혀 주세요.':''),`Height ${H}mm · ${isSq()?'Max width':'Max dia.'} ${maxD}mm · Wall ${S.wall}mm · Floor ${S.floor}mm`+(bad?' — Warning: inner space is too narrow in places. Thin the wall or widen the shape.':''));setSum();
+ dimsMsg=Tr(`높이 ${H}mm · ${isStretch()?'가로 '+(maxD+2*S.ex)+'mm × 세로 '+(maxD+2*S.ez)+'mm':(isSq()?'최대 너비':'최대 지름')+' '+maxD+'mm'} · 벽 ${S.wall}mm · 바닥 ${S.floor}mm`+(bad?' — 주의: 이 두께로는 안쪽 공간이 좁아지는 부분이 있어요. 벽을 얇게 하거나 모양을 넓혀 주세요.':''),`Height ${H}mm · ${isStretch()?'Width '+(maxD+2*S.ex)+'mm × Depth '+(maxD+2*S.ez)+'mm':(isSq()?'Max width':'Max dia.')+' '+maxD+'mm'} · Wall ${S.wall}mm · Floor ${S.floor}mm`+(bad?' — Warning: inner space is too narrow in places. Thin the wall or widen the shape.':''));setSum();
 }
 
 let yaw=.6,pitch=.35,zoom=1,extraH=0,spin=false,lastT=0;const ptrs=new Map();
@@ -352,7 +355,7 @@ if(R){
 
   {const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;if(spin&&stage==='result'&&!ptrs.size)yaw-=dt*.6} /* 위에서 내려다봤을 때 시계방향 */
   pot.rotation.y=yaw;
-  const t=.6306,TH=S.H+extraH,d=Math.max(TH*1.6/t,(S.W+40)*1.2/(t*cam.aspect))*zoom*(baseShape==='square'?1.2:1);
+  const t=.6306,TH=S.H+extraH,d=Math.max(TH*1.6/t,(S.W+2*Math.max(S.ex||0,S.ez||0)+40)*1.2/(t*cam.aspect))*zoom*(baseShape==='square'?1.2:1);
   cam.position.set(0,TH/2+Math.sin(pitch)*d,Math.cos(pitch)*d);cam.lookAt(0,TH/2,0);
   R.render(scene,cam)})();
 }
@@ -461,6 +464,15 @@ SL.forEach(([k,t,a,b,s])=>{
  $('sl').appendChild(d);
  $('s_'+k).addEventListener('input',e=>{S[k]=+e.target.value;sync()});
 });
+/* 가로(X)·세로(Y) 크기: 숫자로 보이고, 최소~최대 범위도 함께 적어 둔다. 작은 쪽이 화분 단면(W)이 되고 큰 쪽은 평평한 부분을 늘려서 만든다 */
+[['X','Width (X)','가로 (X)'],['Y','Depth (Y)','세로 (Y)']].forEach(([k,en,ko])=>{
+ const d=document.createElement('div');d.className='row';d.id='row_'+k;
+ d.innerHTML=`<label for="s_${k}" data-en="${en}" data-ko="${ko}">${Tr(ko,en)}<output id="o_${k}"></output></label><input id="s_${k}" type="range" min="40" max="60" step="1">`;
+ (k==='X'?$('s_W').parentElement:$('row_X')).after(d);
+});
+function setXY(X,Y){const L=LIM[cat],lo=+$('s_X').min||L.W[0];X=clamp(Math.round(X),lo,L.W[1]);Y=clamp(Math.round(Y),lo,L.W[1]);const W=Math.min(X,Y);S.W=W;S.ex=(X-W)/2;S.ez=(Y-W)/2;sync()}
+$('s_X').addEventListener('input',e=>setXY(+e.target.value,S.W+2*(S.ez||0)));
+$('s_Y').addEventListener('input',e=>setXY(S.W+2*(S.ex||0),+e.target.value));
 function syncShapeUI(){
  const sq=isSq(),pot=cat==='pot';$('shapeBox').hidden=stage!=='body';$('shapeBtns').hidden=!pot;$('cornerRow').hidden=!sq;$('cornerNote').hidden=!sq;if(sq)$('cornerNote').textContent=S.corner>=CORNER_OK?Tr('모서리에도 장식을 달 수 있어요.','Decorations can go on the corners too.'):Tr('모서리가 각져서 장식은 평평한 면에만 달 수 있어요 (평평한 폭 약 '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). '+CORNER_OK+'mm 이상이면 모서리에도 달 수 있어요.','Decorations only fit on the flat sides (flat width about '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). With '+CORNER_OK+'mm or more they fit on corners too.');
  [...$('shapeBtns').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(sq?'sq':'round'))));
@@ -481,11 +493,45 @@ function sync(){
   if(ok(L.W[1],S.wall)){let lo=L.W[0],hi=L.W[1];while(lo<hi){const m=(lo+hi)>>1;if(ok(m,S.wall))hi=m;else lo=m+1}wmin=lo}
  }
  $('s_W').min=wmin;S.W=clamp(S.W,wmin,L.W[1]);
+ {const mxv=L.W[1],lim=Math.max(0,(mxv-S.W)/2);S.ex=cat==='pot'?Math.round(clamp(+S.ex||0,0,lim)*2)/2:0;S.ez=cat==='pot'?Math.round(clamp(+S.ez||0,0,lim)*2)/2:0;
+  const potC=cat==='pot';['X','Y'].forEach(k=>{const el=$('s_'+k),v=S.W+2*(k==='X'?S.ex:S.ez);$('row_'+k).style.display=potC?'':'none';el.min=Math.ceil(wmin);el.max=mxv;el.value=v;$('o_'+k).textContent=v+'mm · '+Tr('범위 ','range ')+Math.ceil(wmin)+'~'+mxv+'mm'});
+  $('s_W').parentElement.style.display=potC?'none':''}
  if(S.wall<Wl0)msg(Tr('이 모양은 벽이 더 두꺼우면 안쪽이 막혀서 벽 두께를 '+S.wall+'mm로 줄였어요.','Wall reduced to '+S.wall+'mm; thicker would close the inside.'),1);
  else if(S.W>W0)msg(Tr('벽 두께를 지키려고 최대 지름을 '+S.W+'mm로 맞췄어요.','Max diameter set to '+S.W+'mm to keep the wall.'),1);
  SL.forEach(([k])=>{$('s_'+k).value=S[k];$('o_'+k).textContent=S[k]+(k==='holes'?Tr('개',''):'mm')});
- $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();draw();
+ $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();draw();drawTop();
 }
+/* 탑뷰: 형태잡기 영역 오른쪽 위(컴퓨터 화면에서만). 손잡이를 끌어 가로·세로를 바꾸고, 숫자와 범위가 함께 보인다 */
+const TVW=164;
+const TV=document.createElement('canvas');TV.id='topv';TV.setAttribute('role','img');TV.setAttribute('aria-label','Top view');
+TV.style.cssText='position:absolute;inset:auto;top:8px;right:8px;left:auto;bottom:auto;width:'+TVW+'px;height:'+TVW+'px;z-index:3;touch-action:none;background:var(--panel);border:1px solid var(--line);opacity:.96';$('e2').appendChild(TV);
+const tvSt=document.createElement('style');tvSt.textContent='@media (max-width:819px){#topv{display:none!important}}';document.head.appendChild(tvSt);
+function tvGeo(){const L=LIM[cat],sc=(TVW-44)/L.W[1],cx=TVW/2,cy=TVW/2-6,hm=Math.max(...G.out.map(q=>q[0]));return{L,sc,cx,cy,hx:hm+(S.ex||0),hz:hm+(S.ez||0)}}
+function drawTop(){
+ const c=$('topv');if(!c||!c.offsetParent||!G.out||!G.out.length||cat!=='pot')return;
+ const dpr=Math.min(devicePixelRatio||1,2);if(c.width!==TVW*dpr){c.width=TVW*dpr;c.height=TVW*dpr}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,TVW,TVW);
+ const{L,sc,cx,cy,hx,hz}=tvGeo(),INK=css('--ink'),ACC=css('--acc'),MUT=css('--mute'),LN=css('--line'),mn=+$('s_X').min||L.W[0],mxv=L.W[1];
+ const sq=(w,dash,col,al)=>{g.save();g.setLineDash(dash);g.strokeStyle=col;g.globalAlpha=al;g.lineWidth=1;g.strokeRect(cx-w/2*sc,cy-w/2*sc,w*sc,w*sc);g.restore()};
+ sq(mxv,[4,3],MUT,.7);sq(mn,[1,3],ACC,.8);
+ const path=pts=>{g.beginPath();pts.forEach(([x,z],i)=>{const X=cx+x*sc,Y=cy+z*sc;if(i)g.lineTo(X,Y);else g.moveTo(X,Y)});g.closePath()};
+ const hm=Math.max(...G.out.map(q=>q[0]));
+ path(sqRing(hm,crO(hm)));g.fillStyle=INK;g.globalAlpha=.08;g.fill();g.globalAlpha=1;g.strokeStyle=INK;g.lineWidth=1.6;g.stroke();
+ const ci=RD.cxI;if(ci>0){path(sqRing(ci,crI(S.H,ci)));g.strokeStyle=INK;g.globalAlpha=.55;g.lineWidth=1;g.stroke();g.globalAlpha=1}
+ const hi=holeInfo(G);if(hi.hr>=.5){g.strokeStyle=ACC;g.lineWidth=1;for(let k=0;k<hi.n;k++){const a=2*Math.PI*k/hi.n;g.beginPath();g.arc(cx+hi.d*Math.cos(a)*sc,cy-hi.d*Math.sin(a)*sc,hi.hr*sc,0,7);g.stroke()}}
+ g.fillStyle=ACC;[[cx+hx*sc,cy],[cx,cy+hz*sc]].forEach(([x,y])=>g.fillRect(x-4,y-4,8,8));
+ const X=Math.round(S.W+2*S.ex),Y=Math.round(S.W+2*S.ez);
+ g.font='11px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillStyle=INK;g.fillText('X '+X+'  ×  Y '+Y+' mm',TVW/2,TVW-17);g.fillStyle=MUT;g.fillText(Tr('범위 ','range ')+Math.ceil(mn)+' ~ '+mxv+' mm',TVW/2,TVW-5);
+}
+{let drag=null;const pos=e=>{const r=TV.getBoundingClientRect();return[(e.clientX-r.left)*TVW/r.width,(e.clientY-r.top)*TVW/r.height]};
+ const near=e=>{const{sc,cx,cy,hx,hz}=tvGeo(),[px,py]=pos(e),dX=Math.hypot(px-(cx+hx*sc),py-cy),dY=Math.hypot(px-cx,py-(cy+hz*sc));return dX<=14&&dX<=dY?'x':dY<=14?'y':null};
+ TV.addEventListener('pointerdown',e=>{const k=near(e);if(!k)return;push();drag=k;TV.setPointerCapture(e.pointerId);e.preventDefault()});
+ TV.addEventListener('pointermove',e=>{const{sc,cx,cy}=tvGeo();
+  if(!drag){const k=near(e);TV.style.cursor=k==='x'?'ew-resize':k==='y'?'ns-resize':'default';return}
+  const[px,py]=pos(e);
+  if(drag==='x')setXY(2*Math.abs(px-cx)/sc-(S.W-2*Math.max(...G.out.map(q=>q[0]))),S.W+2*(S.ez||0));
+  else setXY(S.W+2*(S.ex||0),2*Math.abs(py-cy)/sc-(S.W-2*Math.max(...G.out.map(q=>q[0]))))});
+ const end=()=>{drag=null};TV.addEventListener('pointerup',end);TV.addEventListener('pointercancel',end)}
 let HIDE={colors:[],samples:[]};
 const smpId=(p,sq)=>p.id+(sq?'_sq':''); /* 샘플 보관 이름: 원형은 pot1, 사각형은 pot1_sq */
 const smpHidden=p=>HIDE.samples.includes(smpId(p,isSq()));
@@ -495,7 +541,7 @@ function renderPre(){
 }
 function preset(id){
  const p=PRE.find(x=>x.id===id);if(S.prof.length)push();cur=id;cat=p.cat;
- Object.assign(S,{H:p.H,W:p.W,wall:p.wall,floor:p.floor,hole:p.hole||0,holes:p.holes||0});
+ Object.assign(S,{H:p.H,W:p.W,ex:0,ez:0,wall:p.wall,floor:p.floor,hole:p.hole||0,holes:p.holes||0});
  /* 가장 넓은 곳이 '최대 지름'이 되도록 맞추고, 벽 두께를 지킬 수 있는 최소 반지름 이하로는 내려가지 않게 한다 */
  const v=lin(y=>Math.max(0,p.f(y))),mv=Math.max(...v),hw=S.W/2;
  S.prof=v.map(x=>Math.min(1,Math.max(x/mv,minR()/hw)));blank=false;
@@ -560,32 +606,36 @@ function atArc(sv){
 function sOfY(yv){yv=clamp(yv,0,SF.H);const f=yv/SF.H*(SF.n-1),i=Math.min(SF.n-2,Math.floor(f)),t=f-i;return SF.s[i]+(SF.s[i+1]-SF.s[i])*t}
 /* 장식 평면 좌표(u: 둘레 방향, v: 위쪽, d: 벽에서 바깥으로 떨어진 거리) → 3D 좌표 */
 /* 사각 화분: 둘레를 따라 잰 거리 σ(+z 면 가운데에서 +x 쪽으로 잼)와 바깥 방향. 한 변의 평평한 길이 2c, 모서리 호 길이 πcr/2 */
-function sqGeo(h){const cr=crO(h),c=h-cr,Q=2*c+Math.PI*cr/2;return{h,cr,c,Q,P:4*Q}}
+function sqGeo(h){const cr=crO(h),e=exz(),c=h-cr,cx=c+e[0],cz=c+e[1],A=Math.PI*cr/2,Q=cx+cz+A;return{h,cr,cx,cz,A,Q,P:4*Q}}
 function sqAt(g,sg){
- const{h,cr,c,Q,P}=g,w=((sg+c)%P+P)%P,k=Math.floor(w/Q)%4,r=w-k*Q,a0=k*Math.PI/2,sn=Math.sin(a0),cs=Math.cos(a0);
- if(r<=2*c){const a=r-c;return[h*sn+a*cs,h*cs-a*sn,sn,cs]}
- const A=a0+(r-2*c)/cr,nx=Math.sin(A),nz=Math.cos(A),a1=a0+Math.PI/2;
- return[c*(sn+Math.sin(a1))+cr*nx,c*(cs+Math.cos(a1))+cr*nz,nx,nz]}
+ const{cr,cx,cz,A,P}=g;let w=((sg+cx)%P+P)%P,k=0;
+ for(;k<3;k++){const L=2*(k%2?cz:cx)+A;if(w<L)break;w-=L}
+ const f=k%2?cz:cx,hk=k%2?cx+cr:cz+cr,a0=k*Math.PI/2,sn=Math.sin(a0),cs=Math.cos(a0);
+ if(w<=2*f){const a=w-f;return[hk*sn+a*cs,hk*cs-a*sn,sn,cs]}
+ const an=a0+(w-2*f)/cr,nx=Math.sin(an),nz=Math.cos(an),a1=a0+Math.PI/2;
+ return[cx*(sn+Math.sin(a1))+cr*nx,cz*(cs+Math.cos(a1))+cr*nz,nx,nz]}
 function sqSig(g,th){
- const dx=Math.sin(th),dz=Math.cos(th),{h,cr,c,Q}=g;
- for(let k=0;k<4;k++){const a0=k*Math.PI/2,sn=Math.sin(a0),cs=Math.cos(a0),nd=sn*dx+cs*dz;if(nd<=1e-9)continue;const t=h/nd,a=t*dx*cs-t*dz*sn;if(Math.abs(a)<=c+1e-9)return k*Q+a}
+ const dx=Math.sin(th),dz=Math.cos(th),{cr,cx,cz,Q}=g;
+ for(let k=0;k<4;k++){const f=k%2?cz:cx,hk=k%2?cx+cr:cz+cr,a0=k*Math.PI/2,sn=Math.sin(a0),cs=Math.cos(a0),nd=sn*dx+cs*dz;if(nd<=1e-9)continue;const t=hk/nd,a=t*dx*cs-t*dz*sn;if(Math.abs(a)<=f+1e-9)return k*Q+a}
  for(let k=0;k<4;k++){const a0=k*Math.PI/2,a1=a0+Math.PI/2,sn=Math.sin(a0),cs=Math.cos(a0),s1=Math.sin(a1),c1=Math.cos(a1);
   if(sn*dx+cs*dz>=-1e-9&&s1*dx+c1*dz>=-1e-9){
-   const Cx=c*(sn+s1),Cz=c*(cs+c1),b=dx*Cx+dz*Cz,t=b+Math.sqrt(Math.max(0,b*b-(Cx*Cx+Cz*Cz)+cr*cr));
+   const Cx=cx*(sn+s1),Cz=cz*(cs+c1),b=dx*Cx+dz*Cz,t=b+Math.sqrt(Math.max(0,b*b-(Cx*Cx+Cz*Cz)+cr*cr));
    let f=Math.atan2(t*dx-Cx,t*dz-Cz)-a0;f=((f%(2*Math.PI))+2*Math.PI)%(2*Math.PI);if(f>Math.PI/2)f=f>Math.PI*1.75?0:Math.PI/2;
-   return k*Q+c+cr*f}}
+   return k*Q+(k%2?cz:cx)+cr*f}}
  return 0}
-/* 위치는 (가장 가까운 면 번호 k, 그 면 가운데에서 잰 거리 a)로 기억한다 → 높이마다 둘레가 달라져도 평평한 면 위에서는 수직 그대로 */
-/* 기준점: 평평한 면 가운데에 가까우면 그 면 가운데, 모서리에 가까우면 모서리 호의 한가운데(대각선)를 기준으로 삼는다 → 모서리에 단 장식도 높이가 달라져도 옆으로 밀리지 않고 기울지 않는다 */
-function sqAnchor(g,th){const sg=sqSig(g,th),kf=Math.round(sg/g.Q),af=sg-kf*g.Q,kc=Math.floor(sg/g.Q),ac=sg-(kc+.5)*g.Q;
- return Math.abs(af)<=Math.abs(ac)?{k:kf,a:af,mid:0}:{k:kc,a:ac,mid:1}}
-const sqSg=(an,g)=>(an.k+(an.mid?.5:0))*g.Q+an.a;
-let SQC={th:NaN,s0:NaN,an:null};
+/* 기준점: 평평한 면 가운데 또는 모서리 호의 한가운데 중 가장 가까운 곳 → 모서리에 단 장식도 높이가 달라져도 옆으로 밀리지 않고 기울지 않는다 */
+function sqAnchor(g,th){const sg=sqSig(g,th),{Q,P,A,cx,cz}=g,per=d=>((d+P/2)%P+P)%P-P/2;let best=null;
+ for(let k=0;k<4;k++){const f=k%2?cz:cx,da=per(sg-k*Q),dm=per(sg-(k*Q+f+A/2));
+  if(!best||Math.abs(da)<Math.abs(best.a))best={k,a:da,mid:0};
+  if(Math.abs(dm)<Math.abs(best.a))best={k,a:dm,mid:1}}
+ return best}
+const sqSg=(an,g)=>an.k*g.Q+(an.mid?(an.k%2?g.cz:g.cx)+g.A/2:0)+an.a;
+let SQC={th:NaN,s0:NaN,key:'',an:null};
 /* 장식 평면 좌표(u: 둘레 방향, v: 위쪽, d: 벽에서 바깥으로 떨어진 거리) → 3D 좌표 */
 function mapPt(th0,s0,u,v,d){
  const a=atArc(s0+v),k=1/Math.sqrt(1+a.sl*a.sl),nr=k,ny=-a.sl*k;
- if(isSq()){
-  if(SQC.th!==th0||SQC.s0!==s0)SQC={th:th0,s0,an:sqAnchor(sqGeo(atArc(s0).r),th0)};
+ if(isRect()){
+  const key=S.W+'|'+S.ex+'|'+S.ez+'|'+S.shape+'|'+S.corner;if(SQC.th!==th0||SQC.s0!==s0||SQC.key!==key)SQC={th:th0,s0,key,an:sqAnchor(sqGeo(atArc(s0).r),th0)};
   const g=sqGeo(a.r),q=sqAt(g,sqSg(SQC.an,g)+u);return[q[0]+nr*d*q[2],a.y+ny*d,q[1]+nr*d*q[3]];
  }
  const th=th0+u/a.r,st=Math.sin(th),ct=Math.cos(th);
@@ -712,15 +762,15 @@ function check(c){
  const Lc=LR(c),P=Lc.loc,sLo=sOfY(RND.lo),sHi=sOfY(RND.hi);
  for(const[u,v]of P){const sv=c.s0+v;
   if(sv<sLo||sv>sHi)return Tr('화분 위·아래 끝(둥글게 마감한 부분 포함)에서 더 떨어진 곳에 놓아 주세요.','Too close to the top or bottom edge (rounded edges included).');
-  if(!isSq()&&Math.abs(u)>atArc(sv).r*1.2)return Tr('이 위치는 지름이 좁아서 이 크기가 들어가지 않아요.','Too narrow here for this size.')}
+  if(!isRect()&&Math.abs(u)>atArc(sv).r*1.2)return Tr('이 위치는 지름이 좁아서 이 크기가 들어가지 않아요.','Too narrow here for this size.')}
  if(isSq()&&S.corner<CORNER_OK){ /* 모서리가 각지면 평평한 면 안에만 */
   const an0=sqAnchor(sqGeo(atArc(c.s0).r),c.th),M=.8;
-  for(const[u,v]of Lc.bpts){const g=sqGeo(atArc(c.s0+v).r),w=((sqSg(an0,g)+u+g.c)%g.P+g.P)%g.P,r=w%g.Q;if(r>2*g.c-M||r<M)return Tr('모서리가 각져서 이 부분에는 장식을 달 수 없어요. 평평한 면에 놓거나, 성형에서 모서리 둥글기를 '+CORNER_OK+'mm 이상으로 키워 주세요.','This corner is too sharp for a decoration. Place it on a flat side, or set the corner roundness to '+CORNER_OK+'mm or more.')}
+  for(const[u,v]of Lc.bpts){const g=sqGeo(atArc(c.s0+v).r);let w=((sqSg(an0,g)+u+g.cx)%g.P+g.P)%g.P,k=0;for(;k<3;k++){const L=2*(k%2?g.cz:g.cx)+g.A;if(w<L)break;w-=L}if(w>2*(k%2?g.cz:g.cx)-M||w<M)return Tr('모서리가 각져서 이 부분에는 장식을 달 수 없어요. 평평한 면에 놓거나, 성형에서 모서리 둥글기를 '+CORNER_OK+'mm 이상으로 키워 주세요.','This corner is too sharp for a decoration. Place it on a flat side, or set the corner roundness to '+CORNER_OK+'mm or more.')}
  }
  const Rc=Lc.Rm;
  for(const e of decos){
   const Le=LR(e),Pe=Le.loc,Re=Le.Rm;
-  let dx;if(isSq()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2,ae=sqAnchor(ge,e.th),ac=sqAnchor(gc,c.th);let dd=(ae.k+(ae.mid?.5:0)-ac.k-(ac.mid?.5:0))*(gc.Q+ge.Q)/2+ae.a-ac.a;dx=((dd+PP/2)%PP+PP)%PP-PP/2}
+  let dx;if(isRect()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2,ae=sqAnchor(ge,e.th),ac=sqAnchor(gc,c.th);let dd=sqSg(ae,gc)-sqSg(ac,gc);dx=((dd+PP/2)%PP+PP)%PP-PP/2}
   else{const rm=(atArc(c.s0).r+atArc(e.s0).r)/2;let dth=e.th-c.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));dx=dth*rm}
   const dy=e.s0-c.s0;
   if(Math.hypot(dx,dy)>Rc+Re+GAP)continue;
@@ -943,7 +993,7 @@ function buildWater(yS,rs){
 }
 function buildGravel(rng,yS,rs){
  const sc=clamp(rs/28,.75,1.5),pts=[];
- for(let t=0;t<3000&&pts.length<420;t++){const r=(1.6+rng()*1.9)*sc,a=rng()*Math.PI*2,d=Math.sqrt(rng())*Math.max(0,rs-r*.9);let x=d*Math.sin(a),z=d*Math.cos(a);if(RSQ){x=(rng()*2-1)*rs;z=(rng()*2-1)*rs;const qx=Math.abs(x)-(rs-RSQ.cr),qz=Math.abs(z)-(rs-RSQ.cr);if(Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-RSQ.cr>-r*.9)continue}if(pts.every(q=>Math.hypot(q.x-x,q.z-z)>=(q.r+r)*.82))pts.push({x,z,r})}
+ for(let t=0;t<3000&&pts.length<420;t++){const r=(1.6+rng()*1.9)*sc,a=rng()*Math.PI*2,d=Math.sqrt(rng())*Math.max(0,rs-r*.9);let x=d*Math.sin(a),z=d*Math.cos(a);if(RSQ){const ee=exz();x=(rng()*2-1)*(rs+ee[0]);z=(rng()*2-1)*(rs+ee[1]);const qx=Math.abs(x)-(rs+ee[0]-RSQ.cr),qz=Math.abs(z)-(rs+ee[1]-RSQ.cr);if(Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-RSQ.cr>-r*.9)continue}if(pts.every(q=>Math.hypot(q.x-x,q.z-z)>=(q.r+r)*.82))pts.push({x,z,r})}
  const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85}),pts.length),M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),sv=new THREE.Vector3(),pv3=new THREE.Vector3(),col=new THREE.Color();
  pts.forEach((p,i)=>{e.set(rng()*3,rng()*6,rng()*3);q.setFromEuler(e);sv.set(p.r,p.r*(.6+rng()*.15),p.r*(.8+rng()*.2));pv3.set(p.x,yS+p.r*.3,p.z);M.compose(pv3,q,sv);im.setMatrixAt(i,M);col.setHSL(.1,.07,.85+rng()*.1);im.setColorAt(i,col)});
  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;return im;
@@ -1011,7 +1061,7 @@ function plantFlower(A,rng,yS,rs,g){ /* 꽃 한 송이: 꽃이 시작되는 높�
 function buildResult(){
  clearPlants();
  const H=S.H,yS=G.fl+(H-G.fl)*soilPct/100,rs=Math.max(4,rInAt(yS)-.05),rng=mkRng(seed);
- RSQ=isSq()?{h:rs,cr:crI(yS,rs)}:null;
+ setSQ();RSQ=isRect()?{h:rs,cr:crI(yS,rs)}:null;
  if(soilKind==='water')plantGrp.add(buildWater(yS,rs));else plantGrp.add(buildSoil(rng,yS,rs));
  if(soilKind==='gravel')plantGrp.add(buildGravel(rng,yS,rs));
  extraH=0;
@@ -1094,7 +1144,7 @@ function orderText(f){
  const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(d.kind==='star'?'별':'하트')+' '+d.size+'mm');
  const maxD=Math.round(Math.max(...G.out.map(p=>p[0]))*2);
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
-  '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형'),'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm','- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
+  '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형')+(isStretch()?(isSq()?' · 직사각형으로 늘림':' · 타원형으로 늘림(양 끝이 둥근 길쭉한 모양)'):''),(isStretch()?'- 가로(X) × 세로(Y): '+(maxD+2*S.ex)+' × '+(maxD+2*S.ez)+'mm':'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm'),'- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
   '- 배수구멍: '+(hi.hr>=.5?hi.n+'개 · 지름 '+Math.round(hi.hr*2)+'mm':'없음'),
   '- 구연부 라운딩: '+Math.min(S.rim,RD.rimMax).toFixed(1)+'mm / 굽 라운딩: '+Math.min(S.foot,RD.footMax).toFixed(1)+'mm','- 색상: '+cn,'- 표면 거칠기: '+rough+' / 100'+({42:' (무광)',33:' (유광)'}[rough]||''),
   '- 장식(양각): '+(dn.length?dn.length+'개 — '+dn.join(', '):'없음'),'',
@@ -1206,7 +1256,7 @@ function orderImages(){
  const hid=[],keep={yaw:pot.rotation.y,pv:R.getPixelRatio(),pg:plantGrp.visible};
  try{
   plantGrp.visible=false;pot.traverse(m=>{if(m.isMesh&&m.material===wmat&&m.visible){m.visible=false;hid.push(m)}});
-  const Z=640,t=.6306,TH=S.H,d=Math.max(TH*1.5/t,(S.W+34)*1.12/t);
+  const Z=640,t=.6306,TH=S.H,d=Math.max(TH*1.5/t,(S.W+2*Math.max(S.ex||0,S.ez||0)+34)*1.12/t);
   let sx=0,sz=0;decos.forEach(q=>{sx+=Math.sin(q.th);sz+=Math.cos(q.th)});
   const base=(sx||sz)?-Math.atan2(sx,sz):0; /* 장식이 있으면 장식들의 가운데가 정면 */
   R.setPixelRatio(1);R.setSize(Z,Z,false);cam.aspect=1;cam.updateProjectionMatrix();
@@ -1228,7 +1278,7 @@ const libWrite=a=>{try{localStorage.setItem(LIBK,JSON.stringify(a));return true}
 const postJ=o=>fetch(ORDER_URL,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
 function snap(){
  return{v:1,stage,custom,cat,cur,
-  S:{prof:S.prof.map(rd3),H:S.H,W:S.W,wall:S.wall,floor:S.floor,hole:S.hole,holes:S.holes,rim:S.rim,foot:S.foot,shape:S.shape,corner:S.corner},
+  S:{prof:S.prof.map(rd3),H:S.H,W:S.W,wall:S.wall,floor:S.floor,hole:S.hole,holes:S.holes,rim:S.rim,foot:S.foot,shape:S.shape,corner:S.corner,ex:S.ex,ez:S.ez},
   color:'#'+mat.color.getHexString(),rough,base:{shape:baseShape,color:baseColor},
   decos:decos.map(d=>({kind:d.kind,ch:d.ch,font:d.font,th:rd3(d.th),s0:rd3(d.s0),size:d.size,ang:rd3(d.ang)})),
   res:{soil:soilKind,plant:plantKind,plantPct,soilPct,seed}};
@@ -1243,7 +1293,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
  const q=d.S;
  hist.length=0;clearDecos();
  S.prof=q.prof.map(x=>num(x,0,1,1));
- Object.assign(S,{H:num(q.H,30,50,50),W:num(q.W,40,60,60),wall:num(q.wall,2,5,2.5),floor:num(q.floor,2,5,3),hole:num(q.hole,0,40,0),holes:num(q.holes,0,12,0),rim:num(q.rim,0,10,.8),foot:num(q.foot,0,10,1.5),shape:q.shape==='sq'?'sq':'round',corner:num(q.corner,1,20,6)});
+ Object.assign(S,{H:num(q.H,30,50,50),W:num(q.W,40,60,60),wall:num(q.wall,2,5,2.5),floor:num(q.floor,2,5,3),hole:num(q.hole,0,40,0),holes:num(q.holes,0,12,0),rim:num(q.rim,0,10,.8),foot:num(q.foot,0,10,1.5),shape:q.shape==='sq'?'sq':'round',corner:num(q.corner,1,20,6),ex:num(q.ex,0,30,0),ez:num(q.ez,0,30,0)});
  cat=PRE.some(x=>x.cat===d.cat)?d.cat:'pot';cur=PRE.some(x=>x.id===d.cur)?d.cur:'pot1';
  custom=!!d.custom;blank=false;forceDraw=false;
  if(hexOk(d.color))setColor(d.color);
