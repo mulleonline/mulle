@@ -1020,7 +1020,14 @@ function orderText(f){
   '■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),'',
   ''].join('\n')}
 function ordClose(){$('ord').hidden=true}
-function openOrder(){
+let CLOSED=false;
+function showClosed(){const ob=$('ordBox');ob.innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
+ ob.querySelector('h3').textContent=Tr('지금은 주문을 받지 않아요','Orders are closed');
+ $('ordDone').textContent=Tr('죄송해요, 지금은 주문 접수를 잠시 멈췄어요. 나중에 다시 시도해 주세요.','Sorry, we are not taking orders right now. Please try again later.');
+ $('o_ok').textContent=Tr('확인','OK');$('o_ok').onclick=ordClose;$('ord').hidden=false}
+async function openOrder(){
+ if(ORDER_URL){try{const r=await Promise.race([fetch(ORDER_URL+'?action=config').then(x=>x.json()),new Promise((_,rj)=>setTimeout(rj,4000))]);if(r&&r.ok)CLOSED=!!r.closed}catch(e){}} /* 서버에서도 막으므로 확인에 실패하면 그냥 진행 */
+ if(CLOSED){showClosed();return}
  const ob=$('ordBox'),keep=window.__of||{};
  ob.innerHTML='<h3></h3><p class="st" id="ordS1"></p><div class="ocol"><span class="ochip" id="ochip"></span><span id="ocolT"></span></div><label class="fld"><span id="oL1"></span><input id="o_name" autocomplete="name"></label><label class="fld"><span id="oL2"></span><input id="o_contact" autocomplete="tel"></label><label class="fld"><span id="oL3"></span><input id="o_addr" autocomplete="street-address"></label><label class="fld"><span id="oL4"></span><textarea id="o_note" maxlength="500" rows="3"></textarea></label><p class="onote" id="ordN"></p><p class="st" id="ordS2"></p><div class="acts"><button class="btn" id="o_close"></button><button class="btn" id="o_copy"></button><button class="btn primary" id="o_mail"></button></div>';
  ob.querySelector('h3').textContent=Tr('제작 요청하기','Request this pot');
@@ -1041,7 +1048,7 @@ function openOrder(){
     const blob=stlBlob(),b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
     const hi=holeInfo(G),col='#'+mat.color.getHexString();
     const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 '+S.wall+'mm · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:orderImages()})});
-    const j=await resp.json();if(!j.ok)throw new Error('server');
+    const j=await resp.json();if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
     window.__of=null;orderId=orderId+'x';
     $('ordBox').innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
     $('ordBox').querySelector('h3').textContent=Tr('접수됐어요','Order received');
@@ -1244,7 +1251,7 @@ function applyHide(h){
  renderPre();syncColorUI();glossLabels();
 }
 try{const c=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(c)applyHide(c)}catch(e){}
-if(ORDER_URL)fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}}}).catch(()=>{});
+if(ORDER_URL)fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{if(j&&j.ok)CLOSED=!!j.closed;if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}}}).catch(()=>{});
 if(new URLSearchParams(location.search).has('admin')){
  const gear='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#777" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="9"/><path d="M32 10v7M32 47v7M10 32h7M47 32h7M16.5 16.5l5 5M42.5 42.5l5 5M16.5 47.5l5-5M42.5 21.5l5-5"/></g></svg>';
  document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.remove());
@@ -1295,12 +1302,22 @@ function openAdmin(){
   const PO=E('div'),PS=E('div'),PP=E('div');B.append(PO,PS,PP);
   [['주문',PO],['보관 설정',PS],['비밀번호',PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(i===0));
    b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PO,PS,PP].forEach((x,k)=>{x.hidden=k!==i})};tabs.appendChild(b);el.hidden=i!==0});
+  {const bar=E('div');bar.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line)';
+   const dot=E('span');dot.style.cssText='width:10px;height:10px;border-radius:50%;background:#2e9e5b;flex:none';const tx=E('span','주문 접수 중');tx.style.cssText='font-size:13px;flex:1;min-width:150px';
+   const tg=E('button','주문 닫기');tg.className='btn';bar.append(dot,tx,tg);PO.appendChild(bar);
+   let closed=false,armed=0;
+   window.__setClosedUI=c=>{closed=!!c;dot.style.background=closed?'#d33':'#2e9e5b';tx.textContent=closed?'주문이 닫혀 있어요 (손님이 주문할 수 없어요)':'주문 접수 중';tg.textContent=closed?'주문 다시 열기':'주문 닫기'};
+   tg.onclick=async()=>{if(!closed&&!armed){armed=setTimeout(()=>{armed=0;tg.textContent='주문 닫기'},4000);tg.textContent='정말 닫을까요? 한 번 더 누르세요';return}
+    clearTimeout(armed);armed=0;tg.disabled=true;try{const j=await call({action:'setClosed',token,closed:!closed});if(j.ok)window.__setClosedUI(j.closed);else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}tg.disabled=false}}
   PO.appendChild(E('h3','최근 주문'));
-  const ol=E('div');PO.appendChild(ol);const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
-  call({action:'orders',token}).then(j=>{
+  const sf=E('input');sf.type='search';sf.placeholder='이름으로 검색';sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
+  const ol=E('div');PO.appendChild(ol);let seq=0;
+  const load=q=>{const my=++seq;ol.innerHTML='';const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
+  call({action:'orders',token,q:q||''}).then(j=>{
+   if(my!==seq)return;if(j.ok&&window.__setClosedUI)window.__setClosedUI(j.closed);
    ol.innerHTML='';
    if(!j.ok){if(j.err==='auth'){clearSess();step1();const m0=B.querySelector('.st');if(m0)note(m0,ERR.auth);return}const m=E('p',ERR[j.err]||ERR.fail);m.className='st';ol.appendChild(m);return}
-   if(!j.orders.length){const m=E('p','아직 들어온 주문이 없어요.');m.className='st';ol.appendChild(m);return}
+   if(!j.orders.length){const m=E(q?'p':'p',q?'검색 결과가 없어요.':'아직 들어온 주문이 없어요.');m.className='st';ol.appendChild(m);return}
    j.orders.forEach(o=>{
     const row=E('div');row.style.cssText='padding:9px 0;border-top:1px solid var(--line)';
     const top=E('div');top.style.cssText='display:flex;align-items:center;gap:10px;font-size:13px';
@@ -1324,7 +1341,8 @@ function openAdmin(){
       b.disabled=false}}
     else{const n=E('span','이미지 없음 (이전 주문)');n.className='st';row.appendChild(n)}
     ol.appendChild(row)});
-  }).catch(()=>{ol.innerHTML='';const m=E('p',ERR.fail);m.className='st';ol.appendChild(m)});
+  }).catch(()=>{if(my!==seq)return;ol.innerHTML='';const m=E('p',ERR.fail);m.className='st';ol.appendChild(m)})};
+  load('');let dt=0;sf.addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(()=>load(sf.value.trim()),350)});
   PS.appendChild(E('p','체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).')).className='st';
   const chk={colors:new Set(HIDE.colors),samples:new Set(HIDE.samples)};
   const CL={pot:'화분',vase:'화병',tray:'트레이'},cats=[...new Set(PRE.map(x=>x.cat))]; /* 샘플 종류가 늘면 종류별로 열이 나뉜다 */
