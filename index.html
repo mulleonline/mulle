@@ -1021,10 +1021,11 @@ function orderText(f){
   ''].join('\n')}
 function ordClose(){$('ord').hidden=true}
 let CLOSED=false;
-function showClosed(){const ob=$('ordBox');ob.innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
- ob.querySelector('h3').textContent=Tr('지금은 주문을 받지 않아요','Orders are closed');
- $('ordDone').textContent=Tr('죄송해요, 지금은 주문 접수를 잠시 멈췄어요. 나중에 다시 시도해 주세요.','Sorry, we are not taking orders right now. Please try again later.');
- $('o_ok').textContent=Tr('확인','OK');$('o_ok').onclick=ordClose;$('ord').hidden=false}
+function showClosed(){const ob=$('ordBox');ob.innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn" id="o_ok"></button><button class="btn primary" id="o_sv"></button></div>';
+ ob.querySelector('h3').textContent=Tr('지금은 주문이 어려워요','Orders are unavailable right now');
+ $('ordDone').textContent=Tr('주문이 많아서 지금은 주문을 받을 수 없어요. 작품을 저장해 두시고, 다음 주문을 기다려 주세요. 저장한 작품은 「내 보관함」에서 언제든 다시 불러올 수 있어요.','We have too many orders right now and cannot take more. Please save your design and wait for the next opening. You can reload it any time from "My library".');
+ $('o_ok').textContent=Tr('닫기','Close');$('o_ok').onclick=ordClose;
+ $('o_sv').textContent=Tr('작품 저장하기','Save my design');$('o_sv').onclick=()=>{ordClose();openSave()};$('ord').hidden=false}
 async function openOrder(){
  if(ORDER_URL){try{const r=await Promise.race([fetch(ORDER_URL+'?action=config').then(x=>x.json()),new Promise((_,rj)=>setTimeout(rj,4000))]);if(r&&r.ok)CLOSED=!!r.closed}catch(e){}} /* 서버에서도 막으므로 확인에 실패하면 그냥 진행 */
  if(CLOSED){showClosed();return}
