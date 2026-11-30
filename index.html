@@ -46,7 +46,7 @@ main{flex:1;min-height:0;display:grid;gap:10px;padding:12px;grid-template-column
 #v3{display:flex;flex-direction:column}#v3c{position:relative;flex:1;min-height:0}#v3 .hint{position:static;pointer-events:auto}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;flex:1;min-width:200px;max-width:340px}.lgrid .btn{min-height:40px;padding:0;font-family:"Noto Serif",Georgia,serif;font-weight:700;font-size:16px}
 .panel{display:grid;gap:16px;grid-template-columns:1fr;background:var(--panel);border:1px solid var(--line);padding:14px}
-.pre{display:flex;gap:6px;flex-wrap:wrap}
+.pre{display:flex;gap:6px;flex-wrap:wrap}#shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));max-width:300px}#shapes .btn{padding:0 6px;text-transform:none;letter-spacing:0;min-height:40px}
 .row{margin-bottom:8px}
 .row label{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
 .row output{color:var(--acc);font-weight:600;text-transform:none}
@@ -581,11 +581,27 @@ const setSum=()=>{$('sum').textContent=stage==='body'?dimsMsg:dmsg};
 const refreshUndo=()=>{$('undo').disabled=stage==='body'?!hist.length:stage==='result'||!decos.length};
 
 /* 모양 윤곽(CCW, 중심 기준, 지름 1) */
+/* 추가 모양들: 단순한 윤곽 하나(왼쪽 위에서 시계 반대 방향) — 가는 부분이 없도록 통통하게 */
+const polarU=(f,M)=>{M=M||160;const p=[];for(let i=0;i<M;i++){const a=Math.PI/2+2*Math.PI*i/M,r=f(a);p.push([r*Math.cos(a),r*Math.sin(a)])}return p};
+const fitU=p=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;p.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});const sc=1/Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2;return p.map(q=>[(q[0]-cx)*sc,(q[1]-cy)*sc])};
+const circU=cs=>a=>{const dx=Math.cos(a),dy=Math.sin(a);let r=0;for(const[c,d,q]of cs){const b=c*dx+d*dy,D=b*b-(c*c+d*d)+q*q;if(D>=0){const t=b+Math.sqrt(D);if(t>r)r=t}}return r};
+const roundU=(pts,k)=>{const o=[],n=pts.length;for(let i=0;i<n;i++){const p=pts[i],a=pts[(i+n-1)%n],b=pts[(i+1)%n],P=[p[0]+(a[0]-p[0])*k,p[1]+(a[1]-p[1])*k],Q=[p[0]+(b[0]-p[0])*k,p[1]+(b[1]-p[1])*k];for(let j=0;j<=6;j++){const t=j/6,u=1-t;o.push([u*u*P[0]+2*u*t*p[0]+t*t*Q[0],u*u*P[1]+2*u*t*p[1]+t*t*Q[1]])}}return o};
+const NEWSH={
+ circle:()=>polarU(()=>.5,96),
+ square:()=>fitU(polarU(a=>{const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));return .46/Math.pow(Math.pow(c,6)+Math.pow(s,6),1/6)},120)),
+ tri:()=>fitU(roundU([[-.5,-.4],[.5,-.4],[0,.4]],.16)),
+ dia:()=>fitU(roundU([[0,.5],[-.36,0],[0,-.5],[.36,0]],.14)),
+ sun:()=>fitU(polarU(a=>{const c=Math.cos(8*(a-Math.PI/2)),t=Math.min(1,Math.max(0,(c+.3)/.5)),b=t*t*(3-2*t);return .34+.16*b},320)),
+ flower:()=>{const cs=[[0,0,.16]];for(let k=0;k<5;k++){const a=Math.PI/2+2*Math.PI*k/5;cs.push([.31*Math.cos(a),.31*Math.sin(a),.19])}return fitU(polarU(circU(cs),200))},
+ cloud:()=>{const f=circU([[-.24,-.05,.17],[-.05,.08,.26],[.2,0,.2],[.38,-.08,.12]]);return fitU(polarU(a=>{let r=f(a);const s=Math.sin(a);if(s<-1e-6)r=Math.min(r,-.2/s);return r},240))}
+};
+const SMIN={sun:12,cloud:14,flower:10,tri:8,dia:8};
 const UO={};
 function unitOutline(kind){
  if(UO[kind])return UO[kind];
  let pts;
  if(kind==='star'){pts=[];for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,rr=i%2?.2:.5;pts.push([rr*Math.cos(a),rr*Math.sin(a)])}}
+ else if(NEWSH[kind])pts=NEWSH[kind]();
  else{
   const raw=[],M=72;
   for(let i=0;i<M;i++){const t=-i/M*2*Math.PI;raw.push([16*Math.pow(Math.sin(t),3),13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)])}
@@ -829,7 +845,7 @@ const fontTitle=()=>Tr('글자 ('+(dfont==='sans'?'산세리프체':'세리프�
 function setTool(t){
  if(tool==='place'||tool==='text')tsz[tool]=dsize;
  tool=t;pv=null;pvPending=false;eraseId=null;
- if(t!=='erase'){dsize=tsz[t];const el=$('s_dsize');el.max=t==='text'?30:40;el.value=dsize;$('o_dsize').textContent=dsize+'mm';$('dsl').querySelector('label').firstChild.nodeValue=Tr(t==='text'?'글자 크기':'모양 크기',t==='text'?'Letter size':'Shape size')}
+ if(t!=='erase'){dsize=tsz[t];const el=$('s_dsize');el.min=t==='place'?(SMIN[dk]||6):6;el.max=t==='text'?30:40;dsize=Math.max(+el.min,dsize);el.value=dsize;$('o_dsize').textContent=dsize+'mm';$('dsl').querySelector('label').firstChild.nodeValue=Tr(t==='text'?'글자 크기':'모양 크기',t==='text'?'Letter size':'Shape size')}
  [...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
  $('placeTools').hidden=t==='erase';$('ptNote').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('dialRow').hidden=t==='erase';$('eraseNote').hidden=t!=='erase';
  $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';
@@ -924,9 +940,9 @@ function drawShp(){
  const end=()=>{on=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('keydown',e=>{const m={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(m){e.preventDefault();dang=((dang+m)%360+360)%360;drawShp();renderPreview()}});
 })();
-[['star','Star','별'],['heart','Heart','하트']].forEach(([k,n,ko])=>{
+[['star','Star','★ 별'],['heart','Heart','♥ 하트'],['circle','Circle','● 원'],['square','Square','■ 네모'],['tri','Triangle','▲ 삼각형'],['dia','Diamond','◆ 마름모'],['sun','Sun','☀ 해'],['cloud','Cloud','☁ 구름'],['flower','Flower','✿ 꽃']].forEach(([k,n,ko])=>{
  const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.k=k;b.setAttribute('aria-pressed',String(k===dk));
- b.addEventListener('click',()=>{dk=k;[...$('shapes').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===dk)));drawShp();renderPreview()});
+ b.addEventListener('click',()=>{dk=k;[...$('shapes').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===dk)));const el=$('s_dsize'),mn=SMIN[k]||6;el.min=mn;if(dsize<mn){dsize=mn;el.value=dsize;$('o_dsize').textContent=dsize+'mm'}drawShp();renderPreview()});
  $('shapes').appendChild(b);
 });
 [['dsize','Size',6,40,1,'mm']].forEach(([k,t,a,b,s,u])=>{
@@ -1156,7 +1172,7 @@ function stlBlob(){
 let orderId=(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())})();
 function orderText(f){
  const hi=holeInfo(G),col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col),cn=(sw?sw.dataset.sk+' ('+sw.dataset.sn+')':'직접 선택')+' · 컬러칩 '+col.toUpperCase();
- const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(d.kind==='star'?'별':'하트')+' '+d.size+'mm');
+ const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':({star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'}[d.kind]||'모양')+' '+d.size+'mm');
  const maxD=Math.round(Math.max(...G.out.map(p=>p[0]))*2);
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
   '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형')+(isStretch()?(isSq()?' · 직사각형으로 늘림':' · 타원형으로 늘림(양 끝이 둥근 길쭉한 모양)'):''),(isStretch()?'- 가로(X) × 세로(Y): '+(maxD+2*S.ex)+' × '+(maxD+2*S.ez)+'mm':'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm'),'- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
@@ -1319,7 +1335,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
  if(['basil','succ','pep','till','flower','none'].includes(r.plant))plantKind=r.plant;
  plantPct=num(r.plantPct,60,130,100);soilPct=num(r.soilPct,50,92,80);seed=num(r.seed,1,9999,1);
  renderPre();sync();
- const list=(Array.isArray(d.decos)?d.decos:[]).slice(0,60).filter(x=>x&&['text','star','heart'].includes(x.kind)&&Number.isFinite(+x.th)&&Number.isFinite(+x.s0)&&Number.isFinite(+x.size)&&Number.isFinite(+x.ang));
+ const list=(Array.isArray(d.decos)?d.decos:[]).slice(0,60).filter(x=>x&&['text','star','heart','circle','square','tri','dia','sun','cloud','flower'].includes(x.kind)&&Number.isFinite(+x.th)&&Number.isFinite(+x.s0)&&Number.isFinite(+x.size)&&Number.isFinite(+x.ang));
  const target=['body','decorate','result'].includes(d.stage)?d.stage:'body';
  if(list.length||target!=='body'){
   setStage('decorate');
