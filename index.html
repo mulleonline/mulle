@@ -324,7 +324,7 @@ if(R){
  new ResizeObserver(fit).observe($('v3c'));
  (function loop(){requestAnimationFrame(loop);
 
-  {const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;if(spin&&stage==='result'&&!ptrs.size)yaw+=dt*.6}
+  {const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;if(spin&&stage==='result'&&!ptrs.size)yaw-=dt*.6} /* 위에서 내려다봤을 때 시계방향 */
   pot.rotation.y=yaw;
   const t=.6306,TH=S.H+extraH,d=Math.max(TH*1.6/t,(S.W+40)*1.2/(t*cam.aspect))*zoom*(baseShape==='square'?1.2:1);
   cam.position.set(0,TH/2+Math.sin(pitch)*d,Math.cos(pitch)*d);cam.lookAt(0,TH/2,0);
@@ -1302,7 +1302,7 @@ function openAdmin(){
     const row=E('div');row.style.cssText='padding:9px 0;border-top:1px solid var(--line)';
     const top=E('div');top.style.cssText='display:flex;align-items:center;gap:10px;font-size:13px';
     if(/^#[0-9a-fA-F]{6}$/.test(o.color)){const ch=E('span');ch.className='ochip';ch.style.background=o.color;ch.style.width=ch.style.height='18px';top.appendChild(ch)}
-    const id=E('b',o.id);id.style.fontFamily='monospace';top.appendChild(id);
+    const id=E('b',o.id);id.style.fontFamily='monospace';top.appendChild(id);if(o.name){const nm=E('span',o.name);nm.style.cssText='font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';top.appendChild(nm)}
     const st=E('span',o.status||'');st.style.cssText='margin-left:auto;font-size:11.5px';top.appendChild(st);row.appendChild(top);
     const sub=E('div',o.t+(o.summary?' · '+o.summary:''));sub.className='st';sub.style.margin='3px 0 6px';row.appendChild(sub);
     if(o.img){const b=E('button','작품 이미지 보기');b.className='btn';row.appendChild(b);let shown=null;
@@ -1324,16 +1324,19 @@ function openAdmin(){
   }).catch(()=>{ol.innerHTML='';const m=E('p',ERR.fail);m.className='st';ol.appendChild(m)});
   PS.appendChild(E('p','체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).')).className='st';
   const chk={colors:new Set(HIDE.colors),samples:new Set(HIDE.samples)};
-  const sec=(title,items,key,idOf,labelOf,colorOf)=>{PS.appendChild(E('h3',title)).style.marginTop='14px';
-   items.forEach(it=>{const l=E('label');l.style.cssText='display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px';const c=E('input');c.type='checkbox';c.checked=!chk[key].has(idOf(it));
-    c.onchange=()=>{if(c.checked)chk[key].delete(idOf(it));else chk[key].add(idOf(it))};l.appendChild(c);
-    if(colorOf){const s=E('span');s.className='ochip';s.style.background=colorOf(it);l.appendChild(s)}l.appendChild(E('span',labelOf(it)));PS.appendChild(l)})};
-  sec('색상',COLORS_ALL,'colors',x=>x.n,x=>x.k+' ('+x.n+') · '+(x.g===33?'유광':'무광'),x=>x.c);
-  sec('샘플',PRE.filter(x=>x.cat==='pot'),'samples',x=>x.id,x=>x.k);
+  const CL={pot:'화분',vase:'화병',tray:'트레이'},cats=[...new Set(PRE.map(x=>x.cat))]; /* 샘플 종류가 늘면 종류별로 열이 나뉜다 */
+  const sec=(title,groups,key,idOf,labelOf,colorOf)=>{PS.appendChild(E('h3',title)).style.marginTop='16px';
+   const row=E('div');row.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;align-items:start';PS.appendChild(row); /* 분류마다 열 하나 */
+   groups.forEach(gp=>{const col=E('div');row.appendChild(col);const gh=E('div',gp.name);gh.style.cssText='margin:10px 0 2px;padding-bottom:4px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line)';col.appendChild(gh);
+    gp.items.forEach(it=>{const l=E('label');l.style.cssText='display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px';const c=E('input');c.type='checkbox';c.checked=!chk[key].has(idOf(it));
+     c.onchange=()=>{if(c.checked)chk[key].delete(idOf(it));else chk[key].add(idOf(it))};l.appendChild(c);
+     if(colorOf){const s=E('span');s.className='ochip';s.style.background=colorOf(it);l.appendChild(s)}l.appendChild(E('span',labelOf(it)));col.appendChild(l)})})};
+  sec('색상',[['유광',33],['무광',42]].map(([n,g])=>({name:n,items:COLORS_ALL.filter(x=>x.g===g)})).filter(x=>x.items.length),'colors',x=>x.n,x=>x.k+' ('+x.n+')',x=>x.c);
+  sec('샘플',cats.map(c=>({name:CL[c]||c,items:PRE.filter(x=>x.cat===c)})),'samples',x=>x.id,x=>x.k);
   const m1=E('p');m1.className='st';m1.style.marginTop='10px';PS.appendChild(m1);
   const sv=E('button','보관 설정 저장');sv.className='btn primary';PS.appendChild(sv);
   sv.onclick=async()=>{const h={colors:[...chk.colors],samples:[...chk.samples]};
-   if(COLORS_ALL.every(x=>chk.colors.has(x.n))||PRE.filter(x=>x.cat==='pot').every(x=>chk.samples.has(x.id))){note(m1,ERR.keep);return}
+   if(COLORS_ALL.every(x=>chk.colors.has(x.n))||cats.some(c=>PRE.filter(x=>x.cat===c).every(x=>chk.samples.has(x.id)))){note(m1,ERR.keep);return}
    sv.disabled=true;note(m1,'저장하는 중이에요…');try{const j=await call({action:'saveConfig',token,hidden:h});if(j.ok){applyHide(h);try{localStorage.setItem('mulle_cfg',JSON.stringify(h))}catch(e){}note(m1,'저장했어요. 손님 화면에 바로 반영돼요.',1)}else{if(j.err==='auth'){clearSess();step1();return}note(m1,ERR[j.err]||ERR.fail)}}catch(e){note(m1,ERR.fail)}sv.disabled=false};
   PP.appendChild(E('h3','비밀번호 변경')).style.marginTop='22px';
   const f=(t,ac)=>{const l=E('label');l.className='fld';l.appendChild(E('span',t));const i=E('input');i.type='password';i.autocomplete=ac;l.appendChild(i);PP.appendChild(l);return i};
