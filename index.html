@@ -506,7 +506,7 @@ $('smooth').addEventListener('click',()=>{if(blank)return;push();hit=false;smoot
 $('fresh2').addEventListener('click',()=>$('fresh').click());$('smooth2').addEventListener('click',()=>$('smooth').click());
 $('fresh').addEventListener('click',()=>{push();forceDraw=true;blank=true;draw();refreshUndo();msg(Tr('직접 그려서 화분을 만들어 보세요. 아래에서 위로 선을 그으면 새 화분이 만들어져요.','Draw your own pot. Sketch a line from bottom to top to create a new pot.'))});
 
-[['Porcelain','#f2efe6','백자',33],['Black','#2b2724','흑유',33],['Mint Green','#a6d9c3','민트 그린',42]].forEach(([n,c,kn,g])=>{
+[['Porcelain','#f2efe6','백자',33],['Black','#2b2724','흑유',33],['Mint Green','#a6d9c3','민트 그린',42],['Light Blue','#9cc8e6','라이트 블루',42],['Peach Pink','#f2b5a7','피치 핑크',42]].forEach(([n,c,kn,g])=>{
  const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.c=c;b.dataset.sn=n;b.dataset.sk=kn;b.dataset.g=g;b.title=Tr(kn,n);b.setAttribute('aria-label',Tr(kn+' 색상',n+' color'));
  b.addEventListener('click',()=>{setColor(c);setRough(g)});$(g===33?'swG':'swM').appendChild(b);
 });
