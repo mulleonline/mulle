@@ -712,7 +712,11 @@ function glyphRaster(ch,size,f){
  for(let i=0;i<n;i++)raw[i]=(Math.sqrt(gI[i])-Math.sqrt(gO[i]))/PXMM+EMB;
  const blur=(A,B)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){let t=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h){t+=A[yy*w+xx];c++}}B[y*w+x]=t/c}};
  blur(raw,sd);blur(sd,raw);sd.set(raw);
- const R={w,h,sd,cxp:pad+(m.left+m.right)/2,cyp:pad+(m.asc+m.desc)/2,bw:(m.left+m.right)/PXMM,bh:(m.asc+m.desc)/PXMM};
+ /* 주변 반경 안에서 가장 깊은 값 = 그 자리의 '반 굵기' → 가는 획은 둥글게 줄여 평평한 윗면을 남긴다 */
+ const rr=Math.ceil(PXMM*.9),wl=new Float32Array(n),tmp=new Float32Array(n);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let k=Math.max(0,x-rr),e=Math.min(w-1,x+rr);k<=e;k++){const v=sd[y*w+k];if(v>m)m=v}tmp[y*w+x]=m}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let k=Math.max(0,y-rr),e=Math.min(h-1,y+rr);k<=e;k++){const v=tmp[k*w+x];if(v>m)m=v}wl[y*w+x]=m}
+ const R={w,h,sd,wl,cxp:pad+(m.left+m.right)/2,cyp:pad+(m.asc+m.desc)/2,bw:(m.left+m.right)/PXMM,bh:(m.asc+m.desc)/PXMM};
  GLC.set(key,R);if(GLC.size>8)GLC.delete(GLC.keys().next().value);return R}
 function sdSample(R,px,py){
  if(px<0||py<0||px>R.w-1||py>R.h-1)return-(Math.hypot(Math.max(0,-px,px-(R.w-1)),Math.max(0,-py,py-(R.h-1)))/PXMM)-1.5;
@@ -723,9 +727,9 @@ function textRelief(ch,size,ang,f){
  const hw=Math.max(R.cxp,R.w-R.cxp)/PXMM,hh=Math.max(R.cyp,R.h-R.cyp)/PXMM,ux=Math.abs(hw*cs)+Math.abs(hh*sn),vy=Math.abs(hw*sn)+Math.abs(hh*cs);
  const g=clamp(size/90,.12,.2),nu=Math.ceil(2*ux/g)+1,nv=Math.ceil(2*vy/g)+1,nV=nu*nv;
  const U=new Float32Array(nV),V=new Float32Array(nV),D=new Float32Array(nV),SD=new Float32Array(nV),bpts=[];
- const hOf=t=>{const u=Math.min(1,Math.max(0,(t+.3)/(RO+.3)));return -.4+(REL+.4)*u*u*u*(u*(u*6-15)+10)};
- for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const n=j*nu+i,u=-ux+i*g,v=-vy+j*g,xr=u*cs+v*sn,yr=-u*sn+v*cs,t=sdSample(R,R.cxp+xr*PXMM,R.cyp-yr*PXMM);
-  U[n]=u;V[n]=v;SD[n]=t;D[n]=hOf(t);if(t>=0&&t<.45)bpts.push([u,v])}
+ const hOf=(t,w)=>{const ro=Math.min(RO,Math.max(.3,w*.55)),u=Math.min(1,Math.max(0,(t+.3)/(ro+.3)));return -.4+(REL+.4)*u*u*u*(u*(u*6-15)+10)};
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const n=j*nu+i,u=-ux+i*g,v=-vy+j*g,xr=u*cs+v*sn,yr=-u*sn+v*cs,px=R.cxp+xr*PXMM,py=R.cyp-yr*PXMM,t=sdSample(R,px,py),ix=Math.round(px),iy=Math.round(py),w=(ix>=0&&iy>=0&&ix<R.w&&iy<R.h)?R.wl[iy*R.w+ix]:0;
+  U[n]=u;V[n]=v;SD[n]=t;D[n]=hOf(t,w);if(t>=0&&t<.45)bpts.push([u,v])}
  const I=[];
  for(let j=0;j<nv-1;j++)for(let i=0;i<nu-1;i++){const a=j*nu+i,b=a+1,c=a+nu+1,d=a+nu;if(Math.max(SD[a],SD[b],SD[c],SD[d])>-.4)I.push(a,b,c,a,c,d)}
  const hx=R.bw/2,hy=R.bh/2,loc=[[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy]].map(p=>[p[0]*cs-p[1]*sn,p[0]*sn+p[1]*cs]);
