@@ -576,8 +576,10 @@ function sqSig(g,th){
    return k*Q+c+cr*f}}
  return 0}
 /* 위치는 (가장 가까운 면 번호 k, 그 면 가운데에서 잰 거리 a)로 기억한다 → 높이마다 둘레가 달라져도 평평한 면 위에서는 수직 그대로 */
-function sqAnchor(g,th){const sg=sqSig(g,th),k=Math.round(sg/g.Q);return{k,a:sg-k*g.Q}}
-const sqSg=(an,g)=>an.k*g.Q+an.a;
+/* 기준점: 평평한 면 가운데에 가까우면 그 면 가운데, 모서리에 가까우면 모서리 호의 한가운데(대각선)를 기준으로 삼는다 → 모서리에 단 장식도 높이가 달라져도 옆으로 밀리지 않고 기울지 않는다 */
+function sqAnchor(g,th){const sg=sqSig(g,th),kf=Math.round(sg/g.Q),af=sg-kf*g.Q,kc=Math.floor(sg/g.Q),ac=sg-(kc+.5)*g.Q;
+ return Math.abs(af)<=Math.abs(ac)?{k:kf,a:af,mid:0}:{k:kc,a:ac,mid:1}}
+const sqSg=(an,g)=>(an.k+(an.mid?.5:0))*g.Q+an.a;
 let SQC={th:NaN,s0:NaN,an:null};
 /* 장식 평면 좌표(u: 둘레 방향, v: 위쪽, d: 벽에서 바깥으로 떨어진 거리) → 3D 좌표 */
 function mapPt(th0,s0,u,v,d){
@@ -718,7 +720,7 @@ function check(c){
  const Rc=Lc.Rm;
  for(const e of decos){
   const Le=LR(e),Pe=Le.loc,Re=Le.Rm;
-  let dx;if(isSq()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2,ae=sqAnchor(ge,e.th),ac=sqAnchor(gc,c.th);let dd=(ae.k-ac.k)*(gc.Q+ge.Q)/2+ae.a-ac.a;dx=((dd+PP/2)%PP+PP)%PP-PP/2}
+  let dx;if(isSq()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2,ae=sqAnchor(ge,e.th),ac=sqAnchor(gc,c.th);let dd=(ae.k+(ae.mid?.5:0)-ac.k-(ac.mid?.5:0))*(gc.Q+ge.Q)/2+ae.a-ac.a;dx=((dd+PP/2)%PP+PP)%PP-PP/2}
   else{const rm=(atArc(c.s0).r+atArc(e.s0).r)/2;let dth=e.th-c.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));dx=dth*rm}
   const dy=e.s0-c.s0;
   if(Math.hypot(dx,dy)>Rc+Re+GAP)continue;
