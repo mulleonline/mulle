@@ -86,7 +86,7 @@ input[type=range]:disabled{opacity:.4}
 main.deco .panel{display:flex;flex-direction:column;gap:18px}
 main.deco .panel>div,main.deco #decoB{display:contents}
 main.deco #resA{display:contents}
-#shapeBox{order:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 16px}#shapeBox[hidden]{display:none}#shapeBox>h2,#shapeBox>#vars,#shapeBox>#cornerNote{flex-basis:100%}#cornerRow{flex:1;min-width:170px;margin:0}#cornerRow[hidden]{display:none}#bodyA{order:1}#simpleBox{order:2;margin-top:2px}#customBtn{width:100%;min-height:48px;font-size:14px}#colBox{order:1}#roundBox,#soilBox{order:2}#decoA,#plantBox{order:3}#holeBox,#resB{order:4}
+#shapeBox{order:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 16px}#shapeBox[hidden]{display:none}#shapeBox>h2,#shapeBox>#vars,#shapeBox>#cornerNote,#shapeBox>#smpSub{flex-basis:100%}#cornerRow{flex:1;min-width:170px;margin:0}#cornerRow[hidden]{display:none}#bodyA{order:1}#simpleBox{order:2;margin-top:2px}#customBtn{width:100%;min-height:48px;font-size:14px}#colBox{order:1}#roundBox,#soilBox{order:2}#decoA,#plantBox{order:3}#holeBox,#resB{order:4}
 .vorder{position:absolute;right:10px;bottom:52px;z-index:4}#orderBtn{position:absolute;right:10px;bottom:52px;z-index:4;min-height:44px;padding:0 20px;font-size:13px;font-weight:600}
 .ocol{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12px}.ochip{width:28px;height:28px;border:1px solid #888;display:inline-block}.onote{font-size:11.5px;line-height:1.55;margin:0 0 12px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--stage);color:var(--ink)}
 .fld{display:block;margin:0 0 10px;font-size:11px;letter-spacing:.04em;color:var(--mute)}.fld input,.fld textarea{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.fld textarea{min-height:56px;resize:vertical}.fld input:focus,.fld textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
@@ -171,7 +171,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Fill level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
 <div id="decoB" hidden><div id="roundBox"><h2>02 / Edge rounding</h2><div id="rsl"></div><p class="note" id="binfo"></p></div></div>
 </div>
-<div><div id="shapeBox"><h2 id="shpH"></h2><div class="pre" id="shapeBtns"></div><p class="note" id="cornerNote" hidden style="flex-basis:100%;margin:0"></p><div class="row" id="cornerRow" hidden><label for="s_corner" data-ko="모서리 둥글기" data-en="Corner roundness">Corner roundness<output id="o_corner"></output></label><input id="s_corner" type="range" min="1" max="20" step="1"></div><div class="pre" id="vars" style="margin-top:12px"></div></div>
+<div><div id="shapeBox"><h2 id="shpH"></h2><div class="pre" id="shapeBtns"></div><p class="note" id="cornerNote" hidden style="flex-basis:100%;margin:0"></p><div class="row" id="cornerRow" hidden><label for="s_corner" data-ko="모서리 둥글기" data-en="Corner roundness">Corner roundness<output id="o_corner"></output></label><input id="s_corner" type="range" min="1" max="20" step="1"></div><div class="gl" id="smpSub" data-ko="샘플" data-en="Samples" style="margin-top:12px">Samples</div><div class="pre" id="vars"></div></div>
 <div id="colBox"><h2 id="colH">03 / Color</h2><div id="sw"><div class="gl" id="glG"></div><div class="sws" id="swG"></div><div class="gl" id="glM"></div><div class="sws" id="swM"></div></div></div>
 <div id="simpleBox" hidden><button class="btn primary" id="customBtn">Customize</button><p class="note">Freely change the shape and dimensions.</p></div>
 <div id="holeBox" hidden><h2>04 / Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote"></p></div>
@@ -196,10 +196,10 @@ const hist=[];
 let forceDraw=false,hit=false,blank=false;
 const lin=f=>Array.from({length:N},(_,i)=>f(i/(N-1)));
 const PRE=[
- {id:'pot1',cat:'pot',n:'Cone',k:'고깔 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.7+.3*Math.pow(y,.8)},
- {id:'pot2',cat:'pot',n:'Cylinder',k:'원통 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.92+.08*y},
- {id:'pot3',cat:'pot',n:'Round',k:'둥근 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.6+.4*Math.sin(Math.PI*y*.85)},
- {id:'pot4',cat:'pot',n:'Rim',k:'립 화분',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.68+.12*y+.2*Math.pow(y,8)}
+ {id:'pot1',cat:'pot',n:'Tapered',k:'경사형',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.7+.3*Math.pow(y,.8)},
+ {id:'pot2',cat:'pot',n:'Straight',k:'직선형',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.92+.08*y},
+ {id:'pot3',cat:'pot',n:'Bulging',k:'볼록형',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.6+.4*Math.sin(Math.PI*y*.85)},
+ {id:'pot4',cat:'pot',n:'Rim',k:'립형',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.68+.12*y+.2*Math.pow(y,8)}
 ];
 let cur='pot1',cat='pot';
 const INTRO=()=>MQ.matches?Tr('화분 형태를 자유롭게 만들어 보세요. 주황색 선을 손으로 움직여 모양을 만들 수 있어요.','Shape your pot freely. Move the orange line with your finger to change its form.'):Tr('화분 형태를 자유롭게 만들어 보세요. 마우스로 주황색 선을 움직여 모양을 만들 수 있어요.','Shape your pot freely. Move the orange line with your mouse to change its form.');
