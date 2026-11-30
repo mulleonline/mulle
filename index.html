@@ -573,13 +573,16 @@ function sqSig(g,th){
    let f=Math.atan2(t*dx-Cx,t*dz-Cz)-a0;f=((f%(2*Math.PI))+2*Math.PI)%(2*Math.PI);if(f>Math.PI/2)f=f>Math.PI*1.75?0:Math.PI/2;
    return k*Q+c+cr*f}}
  return 0}
-let SQC={th:NaN,s0:NaN,sg:0};
+/* 위치는 (가장 가까운 면 번호 k, 그 면 가운데에서 잰 거리 a)로 기억한다 → 높이마다 둘레가 달라져도 평평한 면 위에서는 수직 그대로 */
+function sqAnchor(g,th){const sg=sqSig(g,th),k=Math.round(sg/g.Q);return{k,a:sg-k*g.Q}}
+const sqSg=(an,g)=>an.k*g.Q+an.a;
+let SQC={th:NaN,s0:NaN,an:null};
 /* 장식 평면 좌표(u: 둘레 방향, v: 위쪽, d: 벽에서 바깥으로 떨어진 거리) → 3D 좌표 */
 function mapPt(th0,s0,u,v,d){
  const a=atArc(s0+v),k=1/Math.sqrt(1+a.sl*a.sl),nr=k,ny=-a.sl*k;
  if(isSq()){
-  if(SQC.th!==th0||SQC.s0!==s0)SQC={th:th0,s0,sg:sqSig(sqGeo(atArc(s0).r),th0)};
-  const q=sqAt(sqGeo(a.r),SQC.sg+u);return[q[0]+nr*d*q[2],a.y+ny*d,q[1]+nr*d*q[3]];
+  if(SQC.th!==th0||SQC.s0!==s0)SQC={th:th0,s0,an:sqAnchor(sqGeo(atArc(s0).r),th0)};
+  const g=sqGeo(a.r),q=sqAt(g,sqSg(SQC.an,g)+u);return[q[0]+nr*d*q[2],a.y+ny*d,q[1]+nr*d*q[3]];
  }
  const th=th0+u/a.r,st=Math.sin(th),ct=Math.cos(th);
  return[(a.r+nr*d)*st,a.y+ny*d,(a.r+nr*d)*ct];
@@ -682,8 +685,8 @@ function reliefGeom(c){
   for(const[key,[u,v]]of ed)if(!ed.has(v+'_'+u))J.push(v,u,u+nV,v,u+nV,v+nV);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(J);g.computeVertexNormals();return g;
  }
- const P=new Float32Array(nV*3);
- for(let n=0;n<nV;n++)P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],L.D[n]),n*3);
+ const P=new Float32Array(nV*6); /* 모양: 윗면 + 벽 속 SINK 깊이의 밑면 */
+ for(let n=0;n<nV;n++){P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],L.D[n]),n*3);P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],-SINK),(nV+n)*3)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g;
 }
 
@@ -707,13 +710,13 @@ function check(c){
   if(sv<sLo||sv>sHi)return Tr('화분 위·아래 끝(둥글게 마감한 부분 포함)에서 더 떨어진 곳에 놓아 주세요.','Too close to the top or bottom edge (rounded edges included).');
   if(!isSq()&&Math.abs(u)>atArc(sv).r*1.2)return Tr('이 위치는 지름이 좁아서 이 크기가 들어가지 않아요.','Too narrow here for this size.')}
  if(isSq()&&S.corner<CORNER_OK){ /* 모서리가 각지면 평평한 면 안에만 */
-  const sg0=sqSig(sqGeo(atArc(c.s0).r),c.th),M=.8;
-  for(const[u,v]of Lc.bpts){const g=sqGeo(atArc(c.s0+v).r),w=((sg0+u+g.c)%g.P+g.P)%g.P,r=w%g.Q;if(r>2*g.c-M||r<M)return Tr('모서리가 각져서 이 부분에는 장식을 달 수 없어요. 평평한 면에 놓거나, 성형에서 모서리 둥글기를 '+CORNER_OK+'mm 이상으로 키워 주세요.','This corner is too sharp for a decoration. Place it on a flat side, or set the corner roundness to '+CORNER_OK+'mm or more.')}
+  const an0=sqAnchor(sqGeo(atArc(c.s0).r),c.th),M=.8;
+  for(const[u,v]of Lc.bpts){const g=sqGeo(atArc(c.s0+v).r),w=((sqSg(an0,g)+u+g.c)%g.P+g.P)%g.P,r=w%g.Q;if(r>2*g.c-M||r<M)return Tr('모서리가 각져서 이 부분에는 장식을 달 수 없어요. 평평한 면에 놓거나, 성형에서 모서리 둥글기를 '+CORNER_OK+'mm 이상으로 키워 주세요.','This corner is too sharp for a decoration. Place it on a flat side, or set the corner roundness to '+CORNER_OK+'mm or more.')}
  }
  const Rc=Lc.Rm;
  for(const e of decos){
   const Le=LR(e),Pe=Le.loc,Re=Le.Rm;
-  let dx;if(isSq()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2;let dd=sqSig(ge,e.th)-sqSig(gc,c.th);dx=((dd+PP/2)%PP+PP)%PP-PP/2}
+  let dx;if(isSq()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2,ae=sqAnchor(ge,e.th),ac=sqAnchor(gc,c.th);let dd=(ae.k-ac.k)*(gc.Q+ge.Q)/2+ae.a-ac.a;dx=((dd+PP/2)%PP+PP)%PP-PP/2}
   else{const rm=(atArc(c.s0).r+atArc(e.s0).r)/2;let dth=e.th-c.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));dx=dth*rm}
   const dy=e.s0-c.s0;
   if(Math.hypot(dx,dy)>Rc+Re+GAP)continue;
