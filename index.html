@@ -86,7 +86,7 @@ input[type=range]:disabled{opacity:.4}
 main.deco .panel{display:flex;flex-direction:column;gap:18px}
 main.deco .panel>div,main.deco #decoB{display:contents}
 main.deco #resA{display:contents}
-#shapeBox{order:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px}#shapeBox[hidden]{display:none}#shapeBox>.gl{flex-basis:100%}#cornerRow{flex:1;min-width:170px;margin:0}#cornerRow[hidden]{display:none}#bodyA{order:0}#simpleBox{order:2;margin-top:2px}#customBtn{width:100%;min-height:48px;font-size:14px}#colBox{order:1}#roundBox,#soilBox{order:2}#decoA,#plantBox{order:3}#holeBox,#resB{order:4}
+#shapeBox{order:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 16px}#shapeBox[hidden]{display:none}#shapeBox>.gl{flex-basis:100%}#cornerRow{flex:1;min-width:170px;margin:0}#cornerRow[hidden]{display:none}#bodyA{order:1}#simpleBox{order:2;margin-top:2px}#customBtn{width:100%;min-height:48px;font-size:14px}#colBox{order:1}#roundBox,#soilBox{order:2}#decoA,#plantBox{order:3}#holeBox,#resB{order:4}
 .vorder{position:absolute;right:10px;bottom:52px;z-index:4}#orderBtn{position:absolute;right:10px;bottom:52px;z-index:4;min-height:44px;padding:0 20px;font-size:13px;font-weight:600}
 .ocol{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12px}.ochip{width:28px;height:28px;border:1px solid #888;display:inline-block}.onote{font-size:11.5px;line-height:1.55;margin:0 0 12px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--stage);color:var(--ink)}
 .fld{display:block;margin:0 0 10px;font-size:11px;letter-spacing:.04em;color:var(--mute)}.fld input,.fld textarea{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.fld textarea{min-height:56px;resize:vertical}.fld input:focus,.fld textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
@@ -107,7 +107,7 @@ header #goDeco,header #goResult{position:fixed;right:34px;bottom:34px;z-index:6;
 main.deco{grid-template-rows:46vh auto}
 main.deco #e2{display:none}
 main.deco #v3{position:sticky;top:0;z-index:2}
-@media (min-width:820px){main:not(.deco){grid-template-rows:minmax(0,1fr) auto}main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) #v3{grid-column:2;grid-row:1}main:not(.deco) .panel{grid-row:2}main:not(.deco) .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:1;grid-row:1/span 3}main:not(.deco) #shapeBox{grid-column:2;grid-row:3;padding-right:190px}main:not(.deco) #colBox{grid-column:2;grid-row:1}main:not(.deco) #bodyA{grid-column:2;grid-row:2}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
+@media (min-width:820px){main:not(.deco){grid-template-rows:minmax(0,1fr) auto}main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) #v3{grid-column:2;grid-row:1}main:not(.deco) .panel{grid-row:2}main:not(.deco) .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:1;grid-row:1/span 3}main:not(.deco) #shapeBox{grid-column:2;grid-row:1}main:not(.deco) #colBox{grid-column:2;grid-row:2}main:not(.deco) #bodyA{grid-column:2;grid-row:3}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
 #dialRow{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}#dialRow #sizeBox{margin:0}
 #dsl .row{margin:0;width:34px;height:150px;position:relative}#dsl .row label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #dsl .row input{position:absolute;left:50%;top:50%;width:150px;height:30px;margin:0;transform:translate(-50%,-50%) rotate(-90deg)}
@@ -288,7 +288,7 @@ function rounded(g,hi){
  return{outer,inner:innerP,cxB,cxT,cxI,yb,yt,rimMax,footMax}}
 const isSq=()=>S.shape==='sq'&&cat==='pot';
 const SQK=10,SQ_N=4*(SQK+1);
-/* 둥근 정사각형 단면: 한 변 절반 h, 모서리 반지름 cr. 모든 단면이 같은 점 수라서 층과 층이 어긋남 없이 이어진다 */
+/* 둥근 사각형 단면: 한 변 절반 h, 모서리 반지름 cr. 모든 단면이 같은 점 수라서 층과 층이 어긋남 없이 이어진다 */
 function sqRing(h,cr){cr=clamp(cr,.3,h);const c=h-cr,P=[];for(let q=0;q<4;q++){const sx=(q===0||q===3)?1:-1,sz=q<2?1:-1;for(let k=0;k<=SQK;k++){const a=(q+k/SQK)*Math.PI/2;P.push([sx*c+cr*Math.cos(a),sz*c+cr*Math.sin(a)])}}return P}
 const crO=h=>clamp(S.corner,.3,h);
 function crI(y,h){const ho=xAtY(G.dense,clamp(y,0,S.H)),d=Math.max(0,ho-h);return clamp(crO(ho)-d,.3,h)}
@@ -467,7 +467,7 @@ function syncShapeUI(){
  S.corner=clamp(Math.round(S.corner),1,20);$('s_corner').value=S.corner;$('o_corner').textContent=S.corner+'mm';
  const l=$('s_W').parentElement.querySelector('label');l.dataset.ko=sq?'최대 너비 (한 변)':'최대 지름';l.dataset.en=sq?'Max width (side)':'Max diameter';l.firstChild.nodeValue=Tr(l.dataset.ko,l.dataset.en);
 }
-[['round','원형','Round'],['sq','정사각형','Square']].forEach(([v,k,e])=>{const b=document.createElement('button');b.className='btn';b.dataset.v=v;tx(b,k,e);b.addEventListener('click',()=>{if(S.shape===v)return;push();S.shape=v;sync();msg(v==='sq'?Tr('정사각형 화분으로 바꿨어요. 모서리 둥글기를 조절해 보세요.','Switched to a square pot. Adjust the corner roundness.'):Tr('원형 화분으로 바꿨어요.','Switched to a round pot.'))});$('shapeBtns').appendChild(b)});
+[['round','원형','Round'],['sq','사각형','Square']].forEach(([v,k,e])=>{const b=document.createElement('button');b.className='btn';b.dataset.v=v;tx(b,k,e);b.addEventListener('click',()=>{if(S.shape===v)return;push();S.shape=v;renderPre();{const cp=PRE.find(p=>p.id===cur);if(cp&&smpHidden(cp)&&!custom){const f=PRE.find(p=>p.cat===cat&&!smpHidden(p));if(f)preset(f.id)}}sync();msg(v==='sq'?Tr('사각형 화분으로 바꿨어요. 모서리 둥글기를 조절해 보세요.','Switched to a square pot. Adjust the corner roundness.'):Tr('원형 화분으로 바꿨어요.','Switched to a round pot.'))});$('shapeBtns').appendChild(b)});
 $('s_corner').addEventListener('input',e=>{S.corner=+e.target.value;sync()});
 function sync(){
  syncShapeUI();
@@ -487,9 +487,11 @@ function sync(){
  $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();draw();
 }
 let HIDE={colors:[],samples:[]};
+const smpId=(p,sq)=>p.id+(sq?'_sq':''); /* 샘플 보관 이름: 원형은 pot1, 사각형은 pot1_sq */
+const smpHidden=p=>HIDE.samples.includes(smpId(p,isSq()));
 function renderPre(){
  const Vr=$('vars');Vr.innerHTML='';
- PRE.filter(p=>p.cat===cat&&!HIDE.samples.includes(p.id)).forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=Tr(p.k,p.n);b.setAttribute('aria-pressed',String(p.id===cur));b.addEventListener('click',()=>preset(p.id));Vr.appendChild(b)});
+ PRE.filter(p=>p.cat===cat&&!smpHidden(p)).forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=Tr(p.k,p.n);b.setAttribute('aria-pressed',String(p.id===cur));b.addEventListener('click',()=>preset(p.id));Vr.appendChild(b)});
 }
 function preset(id){
  const p=PRE.find(x=>x.id===id);if(S.prof.length)push();cur=id;cat=p.cat;
@@ -1090,7 +1092,7 @@ function orderText(f){
  const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(d.kind==='star'?'별':'하트')+' '+d.size+'mm');
  const maxD=Math.round(Math.max(...G.out.map(p=>p[0]))*2);
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
-  '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'정사각형 (모서리 둥글기 '+S.corner+'mm)':'원형'),'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm','- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
+  '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형'),'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm','- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
   '- 배수구멍: '+(hi.hr>=.5?hi.n+'개 · 지름 '+Math.round(hi.hr*2)+'mm':'없음'),
   '- 구연부 라운딩: '+Math.min(S.rim,RD.rimMax).toFixed(1)+'mm / 굽 라운딩: '+Math.min(S.foot,RD.footMax).toFixed(1)+'mm','- 색상: '+cn,'- 표면 거칠기: '+rough+' / 100'+({42:' (무광)',33:' (유광)'}[rough]||''),
   '- 장식(양각): '+(dn.length?dn.length+'개 — '+dn.join(', '):'없음'),'',
@@ -1349,7 +1351,7 @@ function applyHide(h){
  const sw=[...document.querySelectorAll('#sw .sw')];sw.forEach(b=>{b.hidden=HIDE.colors.includes(b.dataset.sn)});
  const vis=sw.filter(b=>!b.hidden),now='#'+mat.color.getHexString();
  if(vis.length&&!vis.some(b=>b.dataset.c.toLowerCase()===now)&&sw.some(b=>b.hidden&&b.dataset.c.toLowerCase()===now))setColor(vis[0].dataset.c),setRough(vis[0].dataset.g);
- if(HIDE.samples.includes(cur)){const f=PRE.find(p=>p.cat===cat&&!HIDE.samples.includes(p.id));if(f&&stage==='body'&&!custom)preset(f.id)}
+ {const cp=PRE.find(p=>p.id===cur);if(cp&&smpHidden(cp)){const f=PRE.find(p=>p.cat===cat&&!smpHidden(p));if(f&&stage==='body'&&!custom)preset(f.id)}}
  renderPre();syncColorUI();glossLabels();
 }
 try{const c=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(c)applyHide(c)}catch(e){}
@@ -1492,6 +1494,7 @@ function openAdmin(){
   PS.appendChild(E('p','체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).')).className='st';
   const chk={colors:new Set(HIDE.colors),samples:new Set(HIDE.samples)};
   const CL={pot:'화분',vase:'화병',tray:'트레이'},cats=[...new Set(PRE.map(x=>x.cat))]; /* 샘플 종류가 늘면 종류별로 열이 나뉜다 */
+  const SGR=[];cats.forEach(c=>[[0,'원형'],[1,'사각형']].forEach(([q,n])=>SGR.push({name:(CL[c]||c)+' · '+n,items:PRE.filter(x=>x.cat===c).map(x=>({id:smpId(x,!!q),k:x.k}))}))); /* 종류 × 모양(원형/사각형)마다 열 하나 */
   const sec=(title,groups,key,idOf,labelOf,colorOf)=>{PS.appendChild(E('h3',title)).style.marginTop='16px';
    const row=E('div');row.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;align-items:start';PS.appendChild(row); /* 분류마다 열 하나 */
    groups.forEach(gp=>{const col=E('div');row.appendChild(col);const gh=E('div',gp.name);gh.style.cssText='margin:10px 0 2px;padding-bottom:4px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line)';col.appendChild(gh);
@@ -1499,11 +1502,11 @@ function openAdmin(){
      c.onchange=()=>{if(c.checked)chk[key].delete(idOf(it));else chk[key].add(idOf(it))};l.appendChild(c);
      if(colorOf){const s=E('span');s.className='ochip';s.style.background=colorOf(it);l.appendChild(s)}l.appendChild(E('span',labelOf(it)));col.appendChild(l)})})};
   sec('색상',[['유광',33],['무광',42]].map(([n,g])=>({name:n,items:COLORS_ALL.filter(x=>x.g===g)})).filter(x=>x.items.length),'colors',x=>x.n,x=>x.k+' ('+x.n+')',x=>x.c);
-  sec('샘플',cats.map(c=>({name:CL[c]||c,items:PRE.filter(x=>x.cat===c)})),'samples',x=>x.id,x=>x.k);
+  sec('샘플',SGR,'samples',x=>x.id,x=>x.k);
   const m1=E('p');m1.className='st';m1.style.marginTop='10px';PS.appendChild(m1);
   const sv=E('button','보관 설정 저장');sv.className='btn primary';PS.appendChild(sv);
   sv.onclick=async()=>{const h={colors:[...chk.colors],samples:[...chk.samples]};
-   if(COLORS_ALL.every(x=>chk.colors.has(x.n))||cats.some(c=>PRE.filter(x=>x.cat===c).every(x=>chk.samples.has(x.id)))){note(m1,ERR.keep);return}
+   if(COLORS_ALL.every(x=>chk.colors.has(x.n))||SGR.some(g=>g.items.every(x=>chk.samples.has(x.id)))){note(m1,ERR.keep);return}
    sv.disabled=true;note(m1,'저장하는 중이에요…');try{const j=await call({action:'saveConfig',token,hidden:h});if(j.ok){applyHide(h);try{localStorage.setItem('mulle_cfg',JSON.stringify(h))}catch(e){}note(m1,'저장했어요. 손님 화면에 바로 반영돼요.',1)}else{if(j.err==='auth'){clearSess();step1();return}note(m1,ERR[j.err]||ERR.fail)}}catch(e){note(m1,ERR.fail)}sv.disabled=false};
   PP.appendChild(E('h3','비밀번호 변경')).style.marginTop='22px';
   const f=(t,ac)=>{const l=E('label');l.className='fld';l.appendChild(E('span',t));const i=E('input');i.type='password';i.autocomplete=ac;l.appendChild(i);PP.appendChild(l);return i};
