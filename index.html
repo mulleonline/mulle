@@ -431,7 +431,7 @@ new ResizeObserver(size).observe(cv);
 
 /* ---------- controls ---------- */
 const SLK={H:'높이',W:'최대 지름',wall:'벽 두께',floor:'바닥 두께',hole:'배수 구멍 지름 (0=없음)',holes:'배수 구멍 개수',dsize:'크기'},RNK={rim:'구연부 라운딩',foot:'굽 라운딩'};
-const SL=[['H','Height',8,220,1],['W','Max diameter',40,260,1],['wall','Wall',2,12,.5],['floor','Floor',2,20,.5],['hole','Drain hole dia. (0 = none)',0,20,1],['holes','Drain holes',0,5,1]];
+const SL=[['H','Height',8,220,1],['W','Max diameter',40,260,1],['wall','Wall',2,5,.5],['floor','Floor',2,5,.5],['holes','Drain holes',0,5,1],['hole','Drain hole dia. (0 = none)',0,20,1]]; /* 벽·바닥 2~5mm, 배수구멍은 개수 → 지름 순서 */
 SL.forEach(([k,t,a,b,s])=>{
  const d=document.createElement('div');d.className='row';
  d.innerHTML=`<label for="s_${k}" data-en="${t}" data-ko="${SLK[k]}">${Tr(SLK[k],t)}<output id="o_${k}"></output></label><input id="s_${k}" type="range" min="${a}" max="${b}" step="${s}">`;
@@ -442,6 +442,7 @@ function sync(){
  const L=LIM[cat];['hole','holes'].forEach(k=>{$('s_'+k).parentElement.style.display=cat==='pot'?'':'none'});
  $('tag2').textContent=Tr('형태잡기 · 틀 최대 ','Form · frame max ')+L.W[1]+'×'+L.H[1]+'mm';
  ['H','W'].forEach(k=>{const el=$('s_'+k);el.min=L[k][0];el.max=L[k][1];S[k]=clamp(S[k],L[k][0],L[k][1])});
+ S.wall=clamp(S.wall,2,5);S.floor=clamp(S.floor,2,5);
  const W0=S.W,Wl0=S.wall;let wmin=L.W[0];
  if(S.prof.length){
   if(!ok(L.W[1],S.wall)){let w=S.wall;while(w>2&&!ok(L.W[1],w))w-=.5;S.wall=Math.max(2,w)}
@@ -1162,7 +1163,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
  const q=d.S;
  hist.length=0;clearDecos();
  S.prof=q.prof.map(x=>num(x,0,1,1));
- Object.assign(S,{H:num(q.H,30,50,50),W:num(q.W,40,60,60),wall:num(q.wall,.5,20,2.5),floor:num(q.floor,.5,30,3),hole:num(q.hole,0,40,0),holes:num(q.holes,0,12,0),rim:num(q.rim,0,10,.8),foot:num(q.foot,0,10,1.5)});
+ Object.assign(S,{H:num(q.H,30,50,50),W:num(q.W,40,60,60),wall:num(q.wall,2,5,2.5),floor:num(q.floor,2,5,3),hole:num(q.hole,0,40,0),holes:num(q.holes,0,12,0),rim:num(q.rim,0,10,.8),foot:num(q.foot,0,10,1.5)});
  cat=PRE.some(x=>x.cat===d.cat)?d.cat:'pot';cur=PRE.some(x=>x.id===d.cur)?d.cur:'pot1';
  custom=!!d.custom;blank=false;forceDraw=false;
  if(hexOk(d.color))setColor(d.color);
