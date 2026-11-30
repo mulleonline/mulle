@@ -86,7 +86,7 @@ input[type=range]:disabled{opacity:.4}
 main.deco .panel{display:flex;flex-direction:column;gap:18px}
 main.deco .panel>div,main.deco #decoB{display:contents}
 main.deco #resA{display:contents}
-#decoA.sq>*{display:none!important}#decoA.sq>#decoH,#decoA.sq>#sqNote{display:block!important}#sqNote{display:none}#shapeBox{order:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px}#shapeBox[hidden]{display:none}#shapeBox>.gl{flex-basis:100%}#cornerRow{flex:1;min-width:170px;margin:0}#cornerRow[hidden]{display:none}#bodyA{order:0}#simpleBox{order:2;margin-top:2px}#customBtn{width:100%;min-height:48px;font-size:14px}#colBox{order:1}#roundBox,#soilBox{order:2}#decoA,#plantBox{order:3}#holeBox,#resB{order:4}
+#shapeBox{order:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px}#shapeBox[hidden]{display:none}#shapeBox>.gl{flex-basis:100%}#cornerRow{flex:1;min-width:170px;margin:0}#cornerRow[hidden]{display:none}#bodyA{order:0}#simpleBox{order:2;margin-top:2px}#customBtn{width:100%;min-height:48px;font-size:14px}#colBox{order:1}#roundBox,#soilBox{order:2}#decoA,#plantBox{order:3}#holeBox,#resB{order:4}
 .vorder{position:absolute;right:10px;bottom:52px;z-index:4}#orderBtn{position:absolute;right:10px;bottom:52px;z-index:4;min-height:44px;padding:0 20px;font-size:13px;font-weight:600}
 .ocol{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12px}.ochip{width:28px;height:28px;border:1px solid #888;display:inline-block}.onote{font-size:11.5px;line-height:1.55;margin:0 0 12px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--stage);color:var(--ink)}
 .fld{display:block;margin:0 0 10px;font-size:11px;letter-spacing:.04em;color:var(--mute)}.fld input,.fld textarea{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.fld textarea{min-height:56px;resize:vertical}.fld input:focus,.fld textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
@@ -163,7 +163,6 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div></div>
 </div>
 <p class="note" id="ptNote">Relief height is fixed at 1.2mm.</p>
-<p class="note" id="sqNote" data-ko="정사각형 화분의 장식은 곧 추가될 예정이에요. 지금은 아래 구연부·굽 라운딩과 배수 구멍을 정한 뒤, 「다음」으로 넘어가 주세요." data-en="Decorations for square pots are coming soon. Set the edge rounding and drain holes, then continue.">Decorations for square pots are coming soon. Set the edge rounding and drain holes, then continue.</p>
 <p class="note" id="eraseNote" hidden>Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)</p>
 </div>
 </div>
@@ -172,7 +171,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 <div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Fill level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
 <div id="decoB" hidden><div id="roundBox"><h2>02 / Edge rounding</h2><div id="rsl"></div><p class="note" id="binfo"></p></div></div>
 </div>
-<div><div id="shapeBox"><div class="gl" id="shpH" data-ko="화분 모양" data-en="Pot shape">Pot shape</div><div class="pre" id="shapeBtns"></div><div class="row" id="cornerRow" hidden><label for="s_corner" data-ko="모서리 둥글기" data-en="Corner roundness">Corner roundness<output id="o_corner"></output></label><input id="s_corner" type="range" min="1" max="20" step="1"></div></div>
+<div><div id="shapeBox"><div class="gl" id="shpH" data-ko="화분 모양" data-en="Pot shape">Pot shape</div><div class="pre" id="shapeBtns"></div><p class="note" id="cornerNote" hidden style="flex-basis:100%;margin:0"></p><div class="row" id="cornerRow" hidden><label for="s_corner" data-ko="모서리 둥글기" data-en="Corner roundness">Corner roundness<output id="o_corner"></output></label><input id="s_corner" type="range" min="1" max="20" step="1"></div></div>
 <div id="colBox"><h2 id="colH">03 / Color</h2><div id="sw"><div class="gl" id="glG"></div><div class="sws" id="swG"></div><div class="gl" id="glM"></div><div class="sws" id="swM"></div></div></div>
 <div id="simpleBox" hidden><button class="btn primary" id="customBtn">Customize</button><p class="note">Freely change the shape and dimensions.</p></div>
 <div id="holeBox" hidden><h2>04 / Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote"></p></div>
@@ -189,6 +188,7 @@ const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.
 const DK={"None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "01 / Dimensions (mm)": "01 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches?x.replace(/^\d\d \/ /,''):x;
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const CORNER_OK=5; /* 사각 화분: 모서리 반지름이 이 값 이상이면 모서리에도 장식 가능 */
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
 const LIM={pot:{H:[30,50],W:[40,60]}};
 const S={prof:[],H:120,W:90,wall:4,floor:6,hole:0,holes:1,rim:.8,foot:1.5,shape:'round',corner:6}; /* rim·foot: 구연부·굽 라운딩 반지름(mm) */
@@ -462,7 +462,7 @@ SL.forEach(([k,t,a,b,s])=>{
  $('s_'+k).addEventListener('input',e=>{S[k]=+e.target.value;sync()});
 });
 function syncShapeUI(){
- const sq=isSq(),pot=cat==='pot';$('shapeBox').hidden=!pot||stage!=='body';$('cornerRow').hidden=!sq;
+ const sq=isSq(),pot=cat==='pot';$('shapeBox').hidden=!pot||stage!=='body';$('cornerRow').hidden=!sq;$('cornerNote').hidden=!sq;if(sq)$('cornerNote').textContent=S.corner>=CORNER_OK?Tr('모서리에도 장식을 달 수 있어요.','Decorations can go on the corners too.'):Tr('모서리가 각져서 장식은 평평한 면에만 달 수 있어요 (평평한 폭 약 '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). '+CORNER_OK+'mm 이상이면 모서리에도 달 수 있어요.','Decorations only fit on the flat sides (flat width about '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). With '+CORNER_OK+'mm or more they fit on corners too.');
  [...$('shapeBtns').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(sq?'sq':'round'))));
  S.corner=clamp(Math.round(S.corner),1,20);$('s_corner').value=S.corner;$('o_corner').textContent=S.corner+'mm';
  const l=$('s_W').parentElement.querySelector('label');l.dataset.ko=sq?'최대 너비 (한 변)':'최대 지름';l.dataset.en=sq?'Max width (side)':'Max diameter';l.firstChild.nodeValue=Tr(l.dataset.ko,l.dataset.en);
@@ -522,7 +522,7 @@ function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()
 
 /* ---------- 장식 단계 (양각: 별·하트) ---------- */
 const REL=1.2,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
-const HINT=()=>isSq()?Tr('정사각형 화분의 장식은 곧 추가될 예정이에요. 구연부·굽 라운딩과 배수 구멍을 정한 뒤 다음으로 넘어가 주세요.','Decorations for square pots are coming soon. Set the edge rounding and drain holes, then continue.'):Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
+const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
 let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
 const setSum=()=>{$('sum').textContent=stage==='body'?dimsMsg:dmsg};
@@ -557,8 +557,31 @@ function atArc(sv){
 }
 function sOfY(yv){yv=clamp(yv,0,SF.H);const f=yv/SF.H*(SF.n-1),i=Math.min(SF.n-2,Math.floor(f)),t=f-i;return SF.s[i]+(SF.s[i+1]-SF.s[i])*t}
 /* 장식 평면 좌표(u: 둘레 방향, v: 위쪽, d: 벽에서 바깥으로 떨어진 거리) → 3D 좌표 */
+/* 사각 화분: 둘레를 따라 잰 거리 σ(+z 면 가운데에서 +x 쪽으로 잼)와 바깥 방향. 한 변의 평평한 길이 2c, 모서리 호 길이 πcr/2 */
+function sqGeo(h){const cr=crO(h),c=h-cr,Q=2*c+Math.PI*cr/2;return{h,cr,c,Q,P:4*Q}}
+function sqAt(g,sg){
+ const{h,cr,c,Q,P}=g,w=((sg+c)%P+P)%P,k=Math.floor(w/Q)%4,r=w-k*Q,a0=k*Math.PI/2,sn=Math.sin(a0),cs=Math.cos(a0);
+ if(r<=2*c){const a=r-c;return[h*sn+a*cs,h*cs-a*sn,sn,cs]}
+ const A=a0+(r-2*c)/cr,nx=Math.sin(A),nz=Math.cos(A),a1=a0+Math.PI/2;
+ return[c*(sn+Math.sin(a1))+cr*nx,c*(cs+Math.cos(a1))+cr*nz,nx,nz]}
+function sqSig(g,th){
+ const dx=Math.sin(th),dz=Math.cos(th),{h,cr,c,Q}=g;
+ for(let k=0;k<4;k++){const a0=k*Math.PI/2,sn=Math.sin(a0),cs=Math.cos(a0),nd=sn*dx+cs*dz;if(nd<=1e-9)continue;const t=h/nd,a=t*dx*cs-t*dz*sn;if(Math.abs(a)<=c+1e-9)return k*Q+a}
+ for(let k=0;k<4;k++){const a0=k*Math.PI/2,a1=a0+Math.PI/2,sn=Math.sin(a0),cs=Math.cos(a0),s1=Math.sin(a1),c1=Math.cos(a1);
+  if(sn*dx+cs*dz>=-1e-9&&s1*dx+c1*dz>=-1e-9){
+   const Cx=c*(sn+s1),Cz=c*(cs+c1),b=dx*Cx+dz*Cz,t=b+Math.sqrt(Math.max(0,b*b-(Cx*Cx+Cz*Cz)+cr*cr));
+   let f=Math.atan2(t*dx-Cx,t*dz-Cz)-a0;f=((f%(2*Math.PI))+2*Math.PI)%(2*Math.PI);if(f>Math.PI/2)f=f>Math.PI*1.75?0:Math.PI/2;
+   return k*Q+c+cr*f}}
+ return 0}
+let SQC={th:NaN,s0:NaN,sg:0};
+/* 장식 평면 좌표(u: 둘레 방향, v: 위쪽, d: 벽에서 바깥으로 떨어진 거리) → 3D 좌표 */
 function mapPt(th0,s0,u,v,d){
- const a=atArc(s0+v),th=th0+u/a.r,k=1/Math.sqrt(1+a.sl*a.sl),nr=k,ny=-a.sl*k,st=Math.sin(th),ct=Math.cos(th);
+ const a=atArc(s0+v),k=1/Math.sqrt(1+a.sl*a.sl),nr=k,ny=-a.sl*k;
+ if(isSq()){
+  if(SQC.th!==th0||SQC.s0!==s0)SQC={th:th0,s0,sg:sqSig(sqGeo(atArc(s0).r),th0)};
+  const q=sqAt(sqGeo(a.r),SQC.sg+u);return[q[0]+nr*d*q[2],a.y+ny*d,q[1]+nr*d*q[3]];
+ }
+ const th=th0+u/a.r,st=Math.sin(th),ct=Math.cos(th);
  return[(a.r+nr*d)*st,a.y+ny*d,(a.r+nr*d)*ct];
 }
 
@@ -682,12 +705,17 @@ function check(c){
  const Lc=LR(c),P=Lc.loc,sLo=sOfY(RND.lo),sHi=sOfY(RND.hi);
  for(const[u,v]of P){const sv=c.s0+v;
   if(sv<sLo||sv>sHi)return Tr('화분 위·아래 끝(둥글게 마감한 부분 포함)에서 더 떨어진 곳에 놓아 주세요.','Too close to the top or bottom edge (rounded edges included).');
-  if(Math.abs(u)>atArc(sv).r*1.2)return Tr('이 위치는 지름이 좁아서 이 크기가 들어가지 않아요.','Too narrow here for this size.')}
+  if(!isSq()&&Math.abs(u)>atArc(sv).r*1.2)return Tr('이 위치는 지름이 좁아서 이 크기가 들어가지 않아요.','Too narrow here for this size.')}
+ if(isSq()&&S.corner<CORNER_OK){ /* 모서리가 각지면 평평한 면 안에만 */
+  const sg0=sqSig(sqGeo(atArc(c.s0).r),c.th),M=.8;
+  for(const[u,v]of Lc.bpts){const g=sqGeo(atArc(c.s0+v).r),w=((sg0+u+g.c)%g.P+g.P)%g.P,r=w%g.Q;if(r>2*g.c-M||r<M)return Tr('모서리가 각져서 이 부분에는 장식을 달 수 없어요. 평평한 면에 놓거나, 성형에서 모서리 둥글기를 '+CORNER_OK+'mm 이상으로 키워 주세요.','This corner is too sharp for a decoration. Place it on a flat side, or set the corner roundness to '+CORNER_OK+'mm or more.')}
+ }
  const Rc=Lc.Rm;
  for(const e of decos){
   const Le=LR(e),Pe=Le.loc,Re=Le.Rm;
-  const rm=(atArc(c.s0).r+atArc(e.s0).r)/2;let dth=e.th-c.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));
-  const dx=dth*rm,dy=e.s0-c.s0;
+  let dx;if(isSq()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2;let dd=sqSig(ge,e.th)-sqSig(gc,c.th);dx=((dd+PP/2)%PP+PP)%PP-PP/2}
+  else{const rm=(atArc(c.s0).r+atArc(e.s0).r)/2;let dth=e.th-c.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));dx=dth*rm}
+  const dy=e.s0-c.s0;
   if(Math.hypot(dx,dy)>Rc+Re+GAP)continue;
   const hit=(c.kind==='text'||e.kind==='text')?(gapHit(Lc,Le,dx,dy)||gapHit(Le,Lc,-dx,-dy)):polysTouch(P,Pe.map(p=>[p[0]+dx,p[1]+dy]),GAP);
   if(hit)return Tr('다른 장식과 겹쳐서 놓을 수 없어요.','Overlaps another decoration.');
@@ -744,8 +772,8 @@ function setTool(t){
  $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.2mm로 고정이에요.','Relief height is fixed at 1.2mm.');
  drawShp();renderPreview();
 }
-function hover(e){if(isSq()){pv=null;return}if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
-function tapAt(e){if(isSq())return;const touch=e.pointerType!=='mouse';pvPending=touch;hover(e);if(!touch)commit()}
+function hover(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
+function tapAt(e){const touch=e.pointerType!=='mouse';pvPending=touch;hover(e);if(!touch)commit()}
 function commit(){
  if(tool==='erase'){if(eraseId!=null){const id=eraseId;eraseId=null;pvPending=false;removeDeco(id);dmsg=Tr('장식을 지웠어요.','Decoration erased.');setSum()}return}
  if(!pv||!pvValid)return;
@@ -777,8 +805,7 @@ function setStage(s){
  $('stageTag').textContent=Tr(s==='body'?'01 / 성형':s==='decorate'?'02 / 시문':'03 / 출요',s==='body'?'01 / Shaping':s==='decorate'?'02 / Decorating':'03 / Kiln Out');
  if(s!=='result'){clearPlants();extraH=0}
  $('capBtn').hidden=s!=='result';$('spinBtn').hidden=s!=='result';if(s!=='result'){spin=false;$('spinBtn').setAttribute('aria-pressed','false')}$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('colH').textContent=colHText();$('smpH').textContent=smpHText();
- $('decoA').classList.toggle('sq',isSq());
- if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();setTool('place');drawShp();if(isSq())dmsg=Tr('정사각형 화분의 장식은 곧 추가될 예정이에요. 구연부·굽 라운딩과 배수 구멍을 정한 뒤 다음으로 넘어가 주세요.','Decorations for square pots are coming soon. Set the edge rounding and drain holes, then continue.')}
+ if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();setTool('place');drawShp()}
  if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 내부 채움과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different fillings and plants.');buildResult();syncResUI()}
  renderPreview();refreshDeco();setSum();syncColorUI();setRough(rough);
 }
