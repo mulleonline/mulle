@@ -1093,6 +1093,7 @@ function buildResult(){
  clearPlants();
  const H=S.H,yS=G.fl+(H-G.fl)*soilPct/100,rs=Math.max(4,rInAt(yS)-.05),rng=mkRng(seed);
  setSQ();RSQ=isRect()?{h:rs,cr:crI(yS,rs)}:null;
+ extraH=0;if(soilKind==='none')return; /* 내부 없음: 흙·식물 모두 없이 빈 화분 */
  if(soilKind==='water')plantGrp.add(buildWater(yS,rs));else plantGrp.add(buildSoil(rng,yS,rs));
  if(soilKind==='gravel')plantGrp.add(buildGravel(rng,yS,rs));
  extraH=0;
@@ -1100,10 +1101,11 @@ function buildResult(){
 }
 function syncResUI(){
  [...$('soilPick').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===soilKind)));
+ {const nf=soilKind==='none';$('plantBox').style.display=nf?'none':'';$('resB').style.display=nf?'none':''}
  [...$('plantPick').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===plantKind)));
  const bs=plantKind==='basil'||plantKind==='pep';const fl=plantKind==='flower';document.querySelector('label[for=s_plant]').firstChild.nodeValue=fl?Tr('줄기 길이','Stem length'):Tr('식물 크기','Plant size');$('s_plant').value=plantPct;$('o_plant').textContent=bs?(Tr(plantPct<80?'새싹':plantPct<105?'자라는 중':'무성하게 자람',plantPct<80?'Sprout':plantPct<105?'Growing':'Full')):plantPct+'%';$('s_soil').value=soilPct;$('o_soil').textContent=Tr('림 아래 '+Math.round((S.H-G.fl)*(100-soilPct)/100)+'mm','Below rim '+Math.round((S.H-G.fl)*(100-soilPct)/100)+'mm');
 }
-[['soilPick',[['fine','Fine soil','고운 흙'],['gravel','White gravel','흰 자갈 흙'],['water','Water','물']],k=>soilKind=k],['plantPick',[['basil','Basil','바질'],['succ','Succulent','다육이'],['pep','Peperomia','페페로미아'],['till','Tillandsia','틸란드시아'],['flower','Flower','꽃'],['none','None','식물 없음']],k=>plantKind=k]].forEach(([id,list,set])=>{
+[['soilPick',[['fine','Fine soil','고운 흙'],['gravel','White gravel','흰 자갈 흙'],['water','Water','물'],['none','Empty','내부 없음']],k=>soilKind=k],['plantPick',[['basil','Basil','바질'],['succ','Succulent','다육이'],['pep','Peperomia','페페로미아'],['till','Tillandsia','틸란드시아'],['flower','Flower','꽃'],['none','None','식물 없음']],k=>plantKind=k]].forEach(([id,list,set])=>{
  list.forEach(([k,n,ko])=>{const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.k=k;b.addEventListener('click',()=>{set(k);buildResult();syncResUI()});$(id).appendChild(b)})});
 $('reroll').addEventListener('click',()=>{seed++;buildResult()});
 $('s_plant').addEventListener('input',e=>{plantPct=+e.target.value;buildResult();syncResUI()});
@@ -1331,7 +1333,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
  setRough(num(d.rough,10,90,33)>37?42:33);
  if(d.base){if(['round','square','none'].includes(d.base.shape))baseShape=d.base.shape;if(hexOk(d.base.color)){baseColor=d.base.color;wmat.color.set(baseColor)}baseUI()}
  const r=d.res||{};
- if(['fine','gravel','water'].includes(r.soil))soilKind=r.soil;
+ if(['fine','gravel','water','none'].includes(r.soil))soilKind=r.soil;
  if(['basil','succ','pep','till','flower','none'].includes(r.plant))plantKind=r.plant;
  plantPct=num(r.plantPct,60,130,100);soilPct=num(r.soilPct,50,92,80);seed=num(r.seed,1,9999,1);
  renderPre();sync();
