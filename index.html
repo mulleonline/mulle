@@ -1029,35 +1029,56 @@ function showClosed(){const ob=$('ordBox');ob.innerHTML='<h3></h3><p class="st" 
 async function openOrder(){
  if(ORDER_URL){try{const r=await Promise.race([fetch(ORDER_URL+'?action=config').then(x=>x.json()),new Promise((_,rj)=>setTimeout(rj,4000))]);if(r&&r.ok)CLOSED=!!r.closed}catch(e){}} /* 서버에서도 막으므로 확인에 실패하면 그냥 진행 */
  if(CLOSED){showClosed();return}
+ orderForm();
+}
+/* 보내기 전에 적은 주문 정보를 한 번 더 보여 준다 */
+function confirmOrder(f){
+ const ob=$('ordBox');
+ ob.innerHTML='<h3></h3><p class="st" id="ordC1"></p><div class="ocol"><span class="ochip" id="ochip2"></span><span id="ocolT2"></span></div><div id="ordL"></div><p class="onote" id="ordN3"></p><p class="st" id="ordS3"></p><div class="acts"><button class="btn" id="o_back"></button><button class="btn primary" id="o_go"></button></div>';
+ ob.querySelector('h3').textContent=Tr('주문 정보를 확인해 주세요','Please check your order');
+ $('ordC1').textContent=Tr('아래 내용이 맞으면 「이대로 요청하기」를 눌러 주세요. 요청한 뒤에는 수정할 수 없어요.','If everything is correct, press "Confirm & request". You cannot edit it after sending.');
+ {const col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col);$('ochip2').style.background=col;$('ocolT2').textContent=Tr('선택한 색상: ','Selected color: ')+(sw?Tr(sw.dataset.sk,sw.dataset.sn)+' · ':'')+col.toUpperCase()}
+ const L=$('ordL');L.style.cssText='border:1px solid var(--line);padding:4px 12px;margin:0 0 12px';
+ [[Tr('이름','Name'),f.name],[Tr('연락처','Phone'),f.contact],[Tr('배송지','Shipping address'),f.addr],[Tr('요청사항','Notes'),f.note||Tr('없음','None')]].forEach(([k,v],i)=>{
+  const r=document.createElement('div');r.style.cssText='padding:9px 0;'+(i?'border-top:1px solid var(--line)':'');
+  const a=document.createElement('div');a.className='st';a.style.margin='0 0 2px';a.textContent=k;const b=document.createElement('div');b.style.cssText='font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word';b.textContent=v;r.append(a,b);L.appendChild(r)});
+ $('ordN3').textContent=Tr('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.');
+ $('o_back').textContent=Tr('수정하기','Edit');$('o_back').onclick=orderForm;
+ $('o_go').textContent=Tr('이대로 요청하기','Confirm & request');$('o_go').onclick=()=>sendOrder(f);
+ $('o_go').focus();
+}
+async function sendOrder(f){
+ const btn=$('o_go'),bk=$('o_back'),msg=$('ordS3');btn.disabled=true;bk.disabled=true;msg.textContent=Tr('주문서를 보내는 중이에요…','Sending your order…');
+ try{
+  const blob=stlBlob(),b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+  const col='#'+mat.color.getHexString();
+  const ims=orderImages(),thumb=await makeThumb(ims[0]);
+  const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({thumb,orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 '+S.wall+'mm · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:ims})});
+  const j=await resp.json();if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
+  window.__of=null;orderId=orderId+'x';
+  $('ordBox').innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
+  $('ordBox').querySelector('h3').textContent=Tr('접수됐어요','Order received');
+  $('ordDone').textContent=Tr('주문서가 접수됐어요. 확인 후 연락처로 입금 안내를 드려요. 입금자명은 주문자 이름과 같아야 해요.','Your order has been received. We will contact you with payment details. The depositor name must match the name on the order.');
+  $('o_ok').textContent=Tr('확인','OK');$('o_ok').onclick=ordClose;
+ }catch(e){btn.disabled=false;bk.disabled=false;msg.textContent=Tr('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')}
+}
+function orderForm(){
  const ob=$('ordBox'),keep=window.__of||{};
  ob.innerHTML='<h3></h3><p class="st" id="ordS1"></p><div class="ocol"><span class="ochip" id="ochip"></span><span id="ocolT"></span></div><label class="fld"><span id="oL1"></span><input id="o_name" autocomplete="name"></label><label class="fld"><span id="oL2"></span><input id="o_contact" autocomplete="tel"></label><label class="fld"><span id="oL3"></span><input id="o_addr" autocomplete="street-address"></label><label class="fld"><span id="oL4"></span><textarea id="o_note" maxlength="500" rows="3"></textarea></label><p class="onote" id="ordN"></p><p class="st" id="ordS2"></p><div class="acts"><button class="btn" id="o_close"></button><button class="btn" id="o_copy"></button><button class="btn primary" id="o_mail"></button></div>';
  ob.querySelector('h3').textContent=Tr('제작 요청하기','Request this pot');
- $('ordS1').textContent=Tr('주문서를 메일로 보내 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Send the order by email. After we confirm it we will give payment details, and we make and ship the pot once payment is received.');
+ $('ordS1').textContent=ORDER_URL?Tr('주문 정보를 적어 요청해 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Fill in your details and request. After we confirm it we will give payment details, and we make and ship the pot once payment is received.'):Tr('주문서를 메일로 보내 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Send the order by email. After we confirm it we will give payment details, and we make and ship the pot once payment is received.');
  {const col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col);$('ochip').style.background=col;$('ocolT').textContent=Tr('선택한 색상: ','Selected color: ')+(sw?Tr(sw.dataset.sk,sw.dataset.sn)+' · ':'')+col.toUpperCase()}
  $('ordN').textContent=Tr('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.');
  $('oL1').textContent=Tr('이름 *','Name *');$('oL2').textContent=Tr('연락처 (전화번호) *','Phone *');$('oL3').textContent=Tr('배송지 (상세주소까지 적어 주세요) *','Shipping address (include apartment / unit number) *');$('o_addr').placeholder=Tr('도로명 주소, 동·호수까지','Street address, apt / unit no.');$('oL4').textContent=Tr('요청사항 (선택)','Notes (optional)');$('o_note').placeholder=Tr('제작 시 참고할 내용이 있으면 적어 주세요','Anything we should know when making your pot');
- $('ordS2').textContent=ORDER_URL?Tr('「메일 보내기」를 누르면 주문서가 바로 접수돼요.','Press Send email to submit your order.'):Tr('「메일 보내기」를 눌러 열린 메일을 그대로 보내 주세요. 받는 사람: ','Press Send email and send the message as is. To: ')+ORDER_MAIL;
+ $('ordS2').textContent=ORDER_URL?Tr('「제작 요청하기」를 누르면 적은 내용을 한 번 더 확인할 수 있어요.','Press Request this pot to review your details once more.'):Tr('「메일 보내기」를 눌러 열린 메일을 그대로 보내 주세요. 받는 사람: ','Press Send email and send the message as is. To: ')+ORDER_MAIL;
  $('o_copy').hidden=!!ORDER_URL;
- $('o_close').textContent=Tr('닫기','Close');$('o_copy').textContent=Tr('주문서 복사','Copy order');$('o_mail').textContent=Tr('메일 보내기','Send email');
+ $('o_close').textContent=Tr('닫기','Close');$('o_copy').textContent=Tr('주문서 복사','Copy order');$('o_mail').textContent=ORDER_URL?Tr('제작 요청하기','Request this pot'):Tr('메일 보내기','Send email');
  ['name','contact','addr','note'].forEach(k=>{$('o_'+k).value=keep[k]||''});
  const rd=()=>{const f={name:$('o_name').value.trim(),contact:$('o_contact').value.trim(),addr:$('o_addr').value.trim(),note:$('o_note').value.trim()};window.__of=f;return f};
  const need=f=>{if(f.name&&f.contact&&f.addr)return true;$('ordS2').textContent=Tr('이름, 연락처, 배송지를 모두 입력해 주세요.','Please fill in your name, phone and shipping address.');return false};
  $('o_close').onclick=()=>{rd();ordClose()};
- $('o_mail').onclick=async()=>{const f=rd();if(!need(f))return;
-  if(ORDER_URL){const btn=$('o_mail');btn.disabled=true;$('ordS2').textContent=Tr('주문서를 보내는 중이에요…','Sending your order…');
-   try{
-    const blob=stlBlob(),b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
-    const hi=holeInfo(G),col='#'+mat.color.getHexString();
-    const ims=orderImages(),thumb=await makeThumb(ims[0]);
-    const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({thumb,orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 '+S.wall+'mm · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:ims})});
-    const j=await resp.json();if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
-    window.__of=null;orderId=orderId+'x';
-    $('ordBox').innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
-    $('ordBox').querySelector('h3').textContent=Tr('접수됐어요','Order received');
-    $('ordDone').textContent=Tr('주문서가 접수됐어요. 확인 후 연락처로 입금 안내를 드려요. 입금자명은 주문자 이름과 같아야 해요.','Your order has been received. We will contact you with payment details. The depositor name must match the name on the order.');
-    $('o_ok').textContent=Tr('확인','OK');$('o_ok').onclick=ordClose;
-   }catch(e){btn.disabled=false;$('ordS2').textContent=Tr('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')}
-   return}
+ $('o_mail').onclick=()=>{const f=rd();if(!need(f))return;
+  if(ORDER_URL){confirmOrder(f);return}
   const a=document.createElement('a');a.href='mailto:'+ORDER_MAIL+'?subject='+encodeURIComponent('[Mulle!] 제작 요청 '+orderId+' — '+f.name)+'&body='+encodeURIComponent(orderText(f));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   $('ordS2').textContent=Tr('메일 앱이 열리지 않으면 「주문서 복사」 후 '+ORDER_MAIL+' 로 보내 주세요.','If no email app opens, press Copy order and send it to '+ORDER_MAIL+'.')};
  $('o_copy').onclick=async()=>{const f=rd();if(!need(f))return;const t=orderText(f);
@@ -1096,7 +1117,7 @@ $('toSample').addEventListener('click',()=>{custom=false;setStage('body')});
 $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
 
-/* ---------- 주문 이미지 5장: 화분만. 기본(살짝 내려다봄) → 정면 → 우 → 후면 → 좌 (수평, 화분을 시계방향으로 90°씩) ---------- */
+/* ---------- 주문 이미지 1장(기본, 살짝 내려다봄): 화분만. 예전에는 5장:  기본(살짝 내려다봄) → 정면 → 우 → 후면 → 좌 (수평, 화분을 시계방향으로 90°씩) ---------- */
 /* 주문 목록용 작은 미리보기(96px) — 첫 번째 사진에서 만든다 */
 function makeThumb(b64,z){z=z||96;return new Promise(res=>{if(!b64)return res('');const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,0,0,z,z);res(c.toDataURL('image/jpeg',.7).split(',')[1])}catch(e){res('')}};im.onerror=()=>res('');im.src=String(b64).indexOf('data:')===0?b64:'data:image/jpeg;base64,'+b64})}
 function orderImages(){
@@ -1114,7 +1135,7 @@ function orderImages(){
    const gr=g.createLinearGradient(0,0,0,Z);gr.addColorStop(0,'#f6f3ec');gr.addColorStop(1,'#e6e1d6');g.fillStyle=gr;g.fillRect(0,0,Z,Z);
    g.drawImage(R.domElement,0,0,Z,Z);return c.toDataURL('image/jpeg',.85).split(',')[1];
   },H=Math.PI/2;
-  return[shot(.42,base),shot(0,base),shot(0,base+3*H),shot(0,base+2*H),shot(0,base+H)];
+  return[shot(.42,base)]; /* 첫 사진 1장만 (예전에는 정면·우·후면·좌까지 5장) */
  }catch(e){return[]}
  finally{hid.forEach(m=>{m.visible=true});plantGrp.visible=keep.pg;pot.rotation.y=keep.yaw;R.setPixelRatio(keep.pv);fit()}
 }
@@ -1328,7 +1349,7 @@ function openAdmin(){
    mi.onclick=()=>{ni.value=String(Math.max(0,(parseInt(ni.value,10)||0)-1))};pl.onclick=()=>{ni.value=String(Math.min(9999,(parseInt(ni.value,10)||0)+1))};
    ap.onclick=async()=>{const v=ni.value.trim();if(v!==''&&!(+v>=0&&isFinite(+v))){tx.textContent='수량은 0 이상의 숫자로 적어 주세요.';return}
     ap.disabled=true;try{const j=await call({action:'setRemain',token,n:v===''?null:Math.floor(+v)});if(j.ok){ni.blur();window.__setState(j)}else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}ap.disabled=false}}
-  {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3','최근 주문');h3.style.margin='0';const rf=E('button','새로고침');rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf;const kh=E('p','');kh.className='st';kh.style.margin='4px 0 0';PO.appendChild(kh);window.__kh=kh}
+  {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3','최근 주문');h3.style.margin='0';const rf=E('button','새로고침');rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf;const kh=E('p','');kh.className='st';kh.style.margin='4px 0 0';PO.appendChild(kh);window.__kh=kh;const kt=E('p','');kt.className='st';kt.style.margin='2px 0 0';PO.appendChild(kt);window.__kt=kt}
   const sf=E('input');sf.type='search';sf.placeholder='이름으로 검색';sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
   const ol=E('div');PO.appendChild(ol);let seq=0;
   let THS={};const TK='mulle_adm_th';
@@ -1339,11 +1360,13 @@ function openAdmin(){
    try{const j=await call({action:'thumbs',token,ids:need});if(my!==seq||!j.ok)return;Object.keys(j.thumbs||{}).forEach(id=>{thPut(id,j.thumbs[id]);thShow(id,j.thumbs[id])});
     const miss=need.filter(id=>!(j.thumbs&&j.thumbs[id]));if(miss.length)genThumbs(miss,my)}catch(e){}};
   /* 미리보기가 저장돼 있지 않은 주문(예전 주문 등): 서버에서 드라이브 썸네일을 5건씩 받아 작게 줄여 보여 주고, 줄인 것을 저장해 둬요 → 다음부터는 바로 떠요 */
-  const genThumbs=async(ids,my)=>{for(let i=0;i<ids.length;i+=5){if(my!==seq)return;const part=ids.slice(i,i+5);let j;try{j=await call({action:'thumbGen',token,ids:part})}catch(e){return}
-    if(!j||!j.ok)return;const put={};
-    for(const id of part){const g=(j.gen||{})[id];if(!g||!/^image\/(png|jpeg|jpg|webp)$/.test(g.ct||'')||!/^[A-Za-z0-9+\/=]+$/.test(g.b||'')){thPut(id,'-');continue}
-     const t=await makeThumb('data:'+g.ct+';base64,'+g.b);if(t){put[id]=t;thPut(id,t);thShow(id,t)}}
-    if(Object.keys(put).length){try{await call({action:'thumbPut',token,thumbs:put})}catch(e){}}}};
+  const genThumbs=async(ids,my)=>{const st=window.__kt;let bad=0,why='';if(st)st.textContent='미리보기를 만드는 중이에요… ('+ids.length+'건)';
+   for(let i=0;i<ids.length;i+=3){if(my!==seq)return;const part=ids.slice(i,i+3);let j;try{j=await call({action:'thumbGen',token,ids:part})}catch(e){bad+=ids.length-i;why='서버에 연결하지 못했어요';break}
+    if(!j||!j.ok){bad+=ids.length-i;why=(j&&j.err)||'서버 응답 오류 (Apps Script를 새 버전으로 배포했는지 확인해 주세요)';break}if(j.dbg&&j.dbg.length)why=String(j.dbg[0]);const put={};
+    for(const id of part){const g=(j.gen||{})[id];if(!g||!/^image\/(png|jpeg|jpg|webp)$/.test(g.ct||'')||!/^[A-Za-z0-9+\/=]+$/.test(g.b||'')){thPut(id,'-');bad++;continue}
+     const t=await makeThumb('data:'+g.ct+';base64,'+g.b);if(t){put[id]=t;thPut(id,t);thShow(id,t)}else bad++}
+    if(Object.keys(put).length){try{await call({action:'thumbPut',token,thumbs:put})}catch(e){}}}
+   if(my===seq&&st)st.textContent=bad?'일부 주문은 미리보기를 만들지 못했어요(사진이 없거나 삭제된 주문일 수 있어요).'+(why?' '+why:''):''};
   const load=q=>{const my=++seq;THS={};ol.innerHTML='';const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
   call({action:'orders',token,q:q||''}).then(j=>{
    if(my!==seq)return;if(j.ok&&window.__setState)window.__setState(j);if(j.ok&&j.keepDays&&window.__kh)window.__kh.textContent='작품 사진은 접수 후 '+j.keepDays+'일이 지나면 자동으로 삭제돼요. (주문 메일에 첨부된 사진은 그대로 남아요.)';
@@ -1369,7 +1392,7 @@ function openAdmin(){
         const tb=E('div');tb.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px';
         const all=E('button','전체 선택');all.className='btn';const sv=E('button','선택한 이미지 저장 (0)');sv.className='btn primary';sv.disabled=true;tb.append(all,sv);
         const gd=E('div');gd.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px';shown.append(tb,gd);
-        const items=[],upd=()=>{const n=items.filter(x=>x.cb.checked).length;sv.textContent='선택한 이미지 저장 ('+n+')';sv.disabled=!n;all.textContent=items.length&&n===items.length?'선택 해제':'전체 선택'};
+        const items=[],upd=()=>{if(items.length===1)return;const n=items.filter(x=>x.cb.checked).length;sv.textContent='선택한 이미지 저장 ('+n+')';sv.disabled=!n;all.textContent=items.length&&n===items.length?'선택 해제':'전체 선택'};
         r.imgs.filter(u=>/^data:image\/jpeg;base64,/.test(u)).forEach((u,k)=>{
          const lb=r.imgs.length===5?NM[k]:String(k+1);
          const f=E('figure');f.style.cssText='margin:0;cursor:zoom-in;position:relative';const im=E('img');im.src=u;im.alt=o.id+' '+(r.imgs.length===5?NM[k]:'');im.style.cssText='display:block;width:100%;border:1px solid var(--line)';f.appendChild(im);
@@ -1377,8 +1400,9 @@ function openAdmin(){
          if(r.imgs.length===5){const cp=E('figcaption',NM[k]);cp.className='st';cp.style.cssText='margin:2px 0 0;text-align:center';f.appendChild(cp)}
          f.onclick=()=>{const big=f.style.gridColumn==='1 / -1';f.style.gridColumn=big?'':'1 / -1';f.style.cursor=big?'zoom-in':'zoom-out'};gd.appendChild(f)});
         if(!thGet()[o.id]&&r.imgs[0])makeThumb(String(r.imgs[0]).split(',')[1]).then(t=>{if(t){thPut(o.id,t);thShow(o.id,t)}}); /* 예전 주문은 사진을 연 김에 미리보기를 만들어 둬요 */
+        if(items.length===1){items[0].cb.checked=true;items[0].cb.style.display='none';all.hidden=true;sv.textContent='이미지 저장';sv.disabled=false}
         all.onclick=()=>{const on=items.some(x=>!x.cb.checked);items.forEach(x=>{x.cb.checked=on});upd()};
-        sv.onclick=async()=>{sv.disabled=true;for(const x of items.filter(x=>x.cb.checked)){const a=E('a');a.href=x.u;a.download=x.fn;document.body.appendChild(a);a.click();a.remove();await new Promise(z=>setTimeout(z,400))}upd()};
+        sv.onclick=async()=>{sv.disabled=true;for(const x of items.filter(x=>x.cb.checked)){const a=E('a');a.href=x.u;a.download=x.fn;document.body.appendChild(a);a.click();a.remove();await new Promise(z=>setTimeout(z,400))}upd();if(items.length===1)sv.disabled=false};
         row.appendChild(shown);b.textContent='이미지 닫기'}
        else b.textContent=ERR[r.err]||'이미지를 불러오지 못했어요'}catch(e){b.textContent='이미지를 불러오지 못했어요'}
       b.disabled=false}}
