@@ -1431,6 +1431,46 @@ function openAdmin(){
   {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3','최근 주문');h3.style.margin='0';const rf=E('button','새로고침');rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf;const kh=E('p','');kh.className='st';kh.style.margin='4px 0 0';PO.appendChild(kh);window.__kh=kh;const kt=E('p','');kt.className='st';kt.style.margin='2px 0 0';PO.appendChild(kt);window.__kt=kt}
   const sf=E('input');sf.type='search';sf.placeholder='이름으로 검색';sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
   const ol=E('div');PO.appendChild(ol);let seq=0;
+  /* 엑셀(.xlsx) 파일 만들기: 외부 라이브러리 없이 직접 묶어요 */
+  const xlsxBlob=(rows,widths)=>{const enc=new TextEncoder(),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',NS='http://schemas.openxmlformats.org/',
+   esc=v=>String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),
+   sd=rows.map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((v,ci)=>'<c r="'+String.fromCharCode(65+ci)+(ri+1)+'" t="inlineStr"'+(ri?'':' s="1"')+'><is><t xml:space="preserve">'+esc(v)+'</t></is></c>').join('')+'</row>').join('');
+   const F=[['[Content_Types].xml',X+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels',X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',X+'<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets><sheet name="주문" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Malgun Gothic"/></font><font><b/><sz val="11"/><name val="Malgun Gothic"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+    ['xl/worksheets/sheet1.xml',X+'<worksheet xmlns="'+NS+'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sd+'</sheetData></worksheet>']];
+   const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+   const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+   const parts=[],cen=[];let off=0;const u16=(v,x)=>v.push(x&255,(x>>8)&255),u32=(v,x)=>v.push(x&255,(x>>8)&255,(x>>16)&255,(x>>>24)&255);
+   F.forEach(([nm,tx])=>{const nb=enc.encode(nm),db=enc.encode(tx),cr=crc(db),h=[];
+    u32(h,0x04034b50);u16(h,20);u16(h,0x0800);u16(h,0);u16(h,0);u16(h,0x21);u32(h,cr);u32(h,db.length);u32(h,db.length);u16(h,nb.length);u16(h,0);
+    parts.push(new Uint8Array(h),nb,db);
+    const c=[];u32(c,0x02014b50);u16(c,20);u16(c,20);u16(c,0x0800);u16(c,0);u16(c,0);u16(c,0x21);u32(c,cr);u32(c,db.length);u32(c,db.length);u16(c,nb.length);u16(c,0);u16(c,0);u16(c,0);u16(c,0);u32(c,0);u32(c,off);
+    cen.push(new Uint8Array(c),nb);off+=h.length+nb.length+db.length});
+   let cs=0;cen.forEach(x=>{cs+=x.length});const e=[];u32(e,0x06054b50);u16(e,0);u16(e,0);u16(e,F.length);u16(e,F.length);u32(e,cs);u32(e,off);u16(e,0);
+   return new Blob(parts.concat(cen,[new Uint8Array(e)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
+  const SO=['주문확인중','제작중','배송준비중','배송중','배송완료'],SC={'주문확인중':'#9a9a9a','제작중':'#e6892b','배송준비중':'#c9a400','배송중':'#2f7fd1','배송완료':'#2e9e5b'},WD=['일','월','화','수','목','금','토'];
+  const ORD=new Map(),SEL=new Set(),REG={};let GS=[]; /* 불러온 주문, 선택한 주문, 주문별 화면 요소 */
+  const bar=E('div');bar.style.cssText='position:sticky;bottom:0;z-index:5;display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;background:var(--bg);border-top:2px solid var(--ink);margin-top:8px';
+  const bc=E('b');bc.style.fontSize='13px';const bs=E('select');bs.setAttribute('aria-label','한꺼번에 바꿀 상태');SO.forEach(x=>{const op=E('option',x);op.value=x;bs.appendChild(op)});
+  bs.style.cssText='font:inherit;font-size:12px;padding:6px;color:var(--ink);background:var(--panel);border:1px solid var(--line)';
+  const ba=E('button','상태 변경');ba.className='btn primary';const bx=E('button','엑셀 받기');bx.className='btn';const bz=E('button','선택 해제');bz.className='btn';
+  const bm=E('span');bm.className='st';bm.style.cssText='margin:0;font-size:11.5px;flex-basis:100%;overflow-wrap:anywhere';bar.append(bc,bs,ba,bx,bz,bm);
+  const refreshBar=()=>{bar.style.display=SEL.size?'flex':'none';bc.textContent=SEL.size+'건 선택';GS.forEach(f=>f())};
+  bz.onclick=()=>{SEL.clear();Object.values(REG).forEach(g=>{g.cb.checked=false});bm.textContent='';refreshBar()};
+  ba.onclick=async()=>{const ids=[...SEL],v=bs.value;if(!ids.length)return;ba.disabled=true;bm.textContent='저장 중…';bm.style.color='';let okN=0,bad=0;
+   try{for(let i=0;i<ids.length;i+=60){const part=ids.slice(i,i+60),r=await call({action:'setStatus',token,orderIds:part,status:v});
+     if(r&&r.ok){const miss=new Set(r.missing||[]);part.forEach(id=>{if(miss.has(id)){bad++;return}okN++;if(REG[id])REG[id].set(v)})}
+     else{if(r&&r.err==='auth'){clearSess();step1();return}bad+=ids.length-i;break}}}catch(e){bad=ids.length-okN}
+   ba.disabled=false;bm.textContent=(okN?okN+'건을 「'+v+'」(으)로 바꿨어요.':'')+(bad?' '+bad+'건은 저장하지 못했어요. (Apps Script를 새 버전으로 배포했는지 확인해 주세요)':'');bm.style.color=bad?'#c0392b':'#2e9e5b'};
+  bx.onclick=()=>{const L=[...SEL].map(id=>ORD.get(id)).filter(Boolean).sort((a,b)=>String(a.t).localeCompare(String(b.t)));if(!L.length)return;
+   const rows=[['주문번호','주문일시','제품명','상태','받는 분','연락처','배송지','요청사항','주문 내용','색상']].concat(L.map(o=>[o.id,o.t,'Mulle!',o.status||SO[0],o.name,o.contact,o.addr,o.note,o.summary,o.color]));
+   const d=new Date(),z=n=>String(n).padStart(2,'0'),fn='mulle-주문-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'.xlsx';
+   const u=URL.createObjectURL(xlsxBlob(rows,[16,17,9,11,10,15,42,28,38,9])),a=E('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+   bm.style.color='#2e9e5b';bm.textContent=L.length+'건을 엑셀 파일로 저장했어요. ('+fn+')'};
+  PO.appendChild(bar);
   let THS={};const TK='mulle_adm_th';
   const thGet=()=>{try{return JSON.parse(sessionStorage.getItem(TK)||'{}')}catch(e){return{}}};
   const thPut=(id,b)=>{try{const m=thGet();m[id]=b;const k=Object.keys(m);if(k.length>150)delete m[k[0]];sessionStorage.setItem(TK,JSON.stringify(m))}catch(e){}};
@@ -1452,15 +1492,38 @@ function openAdmin(){
    ol.innerHTML='';
    if(!j.ok){if(j.err==='auth'){clearSess();step1();const m0=B.querySelector('.st');if(m0)note(m0,ERR.auth);return}const m=E('p',ERR[j.err]||ERR.fail);m.className='st';ol.appendChild(m);return}
    if(!j.orders.length){const m=E(q?'p':'p',q?'검색 결과가 없어요.':'아직 들어온 주문이 없어요.');m.className='st';ol.appendChild(m);return}
-   j.orders.forEach(o=>{
+   GS=[];const G=[];j.orders.forEach(o=>{const dk=String(o.t||'').slice(0,10);let g=G[G.length-1];if(!g||g.d!==dk){g={d:dk,list:[]};G.push(g)}g.list.push(o)}); /* 날짜별로 묶기 (최근 날짜가 위) */
+   G.forEach((g,gi)=>{const det=E('details');det.open=gi<3||!!q;det.style.cssText='margin:0 0 6px';
+    const sum=E('summary');sum.style.cssText='cursor:pointer;padding:9px 0 7px;font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)';det.appendChild(sum);
+    const gcb=E('input');gcb.type='checkbox';gcb.setAttribute('aria-label',g.d+' 전체 선택');gcb.style.cssText='width:18px;height:18px;margin:0 8px -3px 0;cursor:pointer';const gt=E('span');sum.append(gcb,gt);
+    gcb.onclick=ev=>ev.stopPropagation();gcb.onchange=()=>{g.list.forEach(x=>{if(gcb.checked)SEL.add(x.id);else SEL.delete(x.id);if(REG[x.id])REG[x.id].cb.checked=gcb.checked});refreshBar()};
+    GS.push(()=>{const n=g.list.filter(x=>SEL.has(x.id)).length;gcb.checked=n>0&&n===g.list.length;gcb.indeterminate=n>0&&n<g.list.length});
+    const mm=/^(\d{4})\.(\d\d)\.(\d\d)$/.exec(g.d),wd=mm?WD[new Date(+mm[1],+mm[2]-1,+mm[3]).getDay()]:'';
+    const upd=()=>{const act=g.list.filter(x=>(x.status||SO[0])!=='배송완료').length;gt.textContent=g.d+(wd?' ('+wd+')':'')+' · '+g.list.length+'건'+(act?' · 진행 중 '+act+'건':' · 모두 완료')};upd();
+    g.list.forEach(o=>{
+    ORD.set(o.id,o);
+    const cb=E('input');cb.type='checkbox';cb.setAttribute('aria-label',o.id+' 선택');cb.style.cssText='flex:none;width:18px;height:18px;margin:2px 0 0;cursor:pointer';cb.checked=SEL.has(o.id);cb.onchange=()=>{if(cb.checked)SEL.add(o.id);else SEL.delete(o.id);refreshBar()};
     const outer=E('div');outer.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)';
     const th=E('div');th.style.cssText='flex:none;width:64px;height:64px;border:1px solid var(--line);background:var(--stage);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mute);overflow:hidden';th.textContent=o.img?'':'사진 없음';if(o.img)THS[o.id]=th;
     const row=E('div');row.style.cssText='flex:1;min-width:0';
     const top=E('div');top.style.cssText='display:flex;align-items:center;gap:10px;font-size:13px';
     if(/^#[0-9a-fA-F]{6}$/.test(o.color)){const ch=E('span');ch.className='ochip';ch.style.background=o.color;ch.style.width=ch.style.height='18px';top.appendChild(ch)}
     const id=E('b',o.id);id.style.fontFamily='monospace';top.appendChild(id);if(o.name){const nm=E('span',o.name);nm.style.cssText='font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';top.appendChild(nm)}
-    const st=E('span',o.status||'');st.style.cssText='margin-left:auto;font-size:11.5px';top.appendChild(st);row.appendChild(top);
-    const sub=E('div',o.t+(o.summary?' · '+o.summary:''));sub.className='st';sub.style.margin='3px 0 6px';row.appendChild(sub);
+    const cs=o.status||SO[0],sel=E('select');sel.setAttribute('aria-label','진행 상태');(SO.includes(cs)?SO:SO.concat([cs])).forEach(x=>{const op=E('option',x);op.value=x;sel.appendChild(op)});sel.value=cs;
+    const paint=()=>{sel.style.borderLeft='5px solid '+(SC[sel.value]||'#999')};paint();
+    sel.style.cssText+=';font:inherit;font-size:12px;padding:5px 6px;color:var(--ink);background:var(--panel);border:1px solid var(--line)';paint();
+    const fb=E('span');fb.style.cssText='margin:0 0 0 auto;min-width:0;font-size:11px';
+    sel.onchange=async()=>{const prev=o.status||SO[0],nv=sel.value;sel.disabled=true;fb.textContent='저장 중…';fb.style.color='';
+     try{const r=await call({action:'setStatus',token,orderId:o.id,status:nv});
+      if(r&&r.ok){o.status=nv;paint();upd();fb.textContent='저장했어요';fb.style.color='#2e9e5b';setTimeout(()=>{if(fb.textContent==='저장했어요')fb.textContent=''},1600)}
+      else{if(r&&r.err==='auth'){clearSess();step1();return}sel.value=prev;paint();fb.textContent=r&&r.err==='none'?'주문을 시트에서 찾지 못했어요':'저장 실패 · Apps Script 새 버전 배포 확인';fb.style.color='#c0392b'}}
+     catch(e){sel.value=prev;paint();fb.textContent='저장하지 못했어요 (연결 오류)';fb.style.color='#c0392b'}
+     sel.disabled=false};
+    REG[o.id]={cb,set:v=>{o.status=v;sel.value=v;paint();upd()}};
+    top.append(fb,sel);row.appendChild(top);
+    const sub=E('div',o.t+(o.summary?' · '+o.summary:''));sub.className='st';sub.style.margin='3px 0 4px';row.appendChild(sub);
+    [['연락처',o.contact],['배송지',o.addr],['요청사항',o.note]].forEach(([k,v])=>{if(!v)return;const d1=E('div',k+' '+v);d1.className='st';d1.style.cssText='margin:0 0 3px;overflow-wrap:anywhere';row.appendChild(d1)});
+    row.lastChild.style.marginBottom='6px';
     if(o.img){const b=E('button','작품 이미지 보기');b.className='btn';row.appendChild(b);let shown=null;
      const NM=['기본','정면','우','후면','좌'];
      b.onclick=async()=>{if(shown){shown.remove();shown=null;b.textContent='작품 이미지 보기';return}
@@ -1486,7 +1549,7 @@ function openAdmin(){
        else b.textContent=ERR[r.err]||'이미지를 불러오지 못했어요'}catch(e){b.textContent='이미지를 불러오지 못했어요'}
       b.disabled=false}}
     else{const n=E('span','저장된 사진이 없어요 (보관 기간이 지났거나 이전 주문)');n.className='st';row.appendChild(n)}
-    outer.append(th,row);ol.appendChild(outer)});
+    outer.append(cb,th,row);det.appendChild(outer)});ol.appendChild(det)});refreshBar();
    loadThumbs(j.orders.filter(o=>o.img).map(o=>o.id),my);
   }).catch(()=>{if(my!==seq)return;ol.innerHTML='';const m=E('p',ERR.fail);m.className='st';ol.appendChild(m)})};
   window.__rf.onclick=()=>load(sf.value.trim());
