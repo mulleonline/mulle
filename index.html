@@ -107,7 +107,7 @@ header #goDeco,header #goResult{position:fixed;right:34px;bottom:34px;z-index:6;
 main.deco{grid-template-rows:46vh auto}
 main.deco #e2{display:none}
 main.deco #v3{position:sticky;top:0;z-index:2}
-@media (min-width:820px){main:not(.deco){grid-template-rows:minmax(0,1fr) auto}main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) #v3{grid-column:2;grid-row:1}main:not(.deco) .panel{grid-row:2}main:not(.deco) .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:2;grid-row:1/span 3}main:not(.deco) #shapeBox{grid-column:1;grid-row:1}main:not(.deco) #colBox{grid-column:1;grid-row:2}main:not(.deco) #bodyA{grid-column:1;grid-row:3}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
+@media (min-width:820px){main:not(.deco){grid-template-rows:minmax(0,1fr) auto}main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) #v3{grid-column:2;grid-row:1}main:not(.deco) .panel{grid-row:2}main:not(.deco) .panel{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:2;grid-row:1/span 3}main:not(.deco) #shapeBox{grid-column:1;grid-row:1}main:not(.deco) #colBox{grid-column:1;grid-row:2}main:not(.deco) #bodyA{grid-column:1;grid-row:3}main:not(.deco) #rndS{grid-column:3;grid-row:1}main:not(.deco) #holeS{grid-column:3;grid-row:2}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
 #dialRow{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}#dialRow #sizeBox{margin:0}
 #dsl .row{margin:0;width:34px;height:150px;position:relative}#dsl .row label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #dsl .row input{position:absolute;left:50%;top:50%;width:150px;height:30px;margin:0;transform:translate(-50%,-50%) rotate(-90deg)}
@@ -139,10 +139,10 @@ main:not(.deco) #v3{order:0;height:28vh;position:sticky;z-index:2}
 main.deco #v3,main:not(.deco) #v3{top:-8px}
 main:not(.deco) #bodyA{order:1}main:not(.deco) #colBox{order:2}
 main:not(.deco) #e2{order:3;height:40vh;z-index:1}
-main:not(.deco) #bodyB{order:4}
+main:not(.deco) #bodyB{order:4}main:not(.deco) #rndS{order:5}main:not(.deco) #holeS{order:6}
 .mtools{bottom:56px}.mtools .btn{min-height:32px;padding:0 12px;font-size:11px}
 
-main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background:var(--panel);border:1px solid var(--line);padding:12px}
+main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.deco) #rndS,main:not(.deco) #holeS{background:var(--panel);border:1px solid var(--line);padding:12px}
 }
 </style>
 </head>
@@ -168,6 +168,8 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 </div>
 <div>
 <div id="bodyB"><h2>02 / Dimensions (mm)</h2><div id="sl"></div></div>
+<div id="rndS" hidden><h2>04 / Rounding</h2><div id="rsl2"></div><p class="note" id="rndNote" data-ko="구연부(입구)와 굽(바닥) 모서리를 둥글게 깎아요." data-en="Rounds the rim (top edge) and the foot (bottom edge).">Rounds the rim (top edge) and the foot (bottom edge).</p></div>
+<div id="holeS" hidden><h2>05 / Drain holes</h2><div id="hsl"></div></div>
 <div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Fill level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
 <div id="decoB" hidden><div id="roundBox"><h2>02 / Edge rounding</h2><div id="rsl"></div><p class="note" id="binfo"></p></div></div>
 </div>
@@ -185,12 +187,13 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB{background
 (()=>{
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
-const DK={"None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "02 / Dimensions (mm)": "02 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
+const DK={"04 / Rounding": "04 / 마감 라운딩", "05 / Drain holes": "05 / 배수구멍", "None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "02 / Dimensions (mm)": "02 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches?x.replace(/^\d\d \/ /,''):x;
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const CORNER_OK=5; /* 사각 화분: 모서리 반지름이 이 값 이상이면 모서리에도 장식 가능 */
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
 const LIM={pot:{H:[30,50],W:[40,60]}};
+let RNREADY=false;
 const S={prof:[],H:120,W:90,wall:4,floor:6,hole:0,holes:1,rim:.8,foot:1.5,shape:'round',corner:6,ex:0,ez:0}; /* ex·ez: 가로·세로로 늘린 길이의 절반(mm) → 가로 X=W+2ex, 세로 Y=W+2ez. rim·foot: 구연부·굽 라운딩 반지름(mm) */
 const hist=[];
 let forceDraw=false,hit=false,blank=false;
@@ -464,6 +467,7 @@ SL.forEach(([k,t,a,b,s])=>{
  $('sl').appendChild(d);
  $('s_'+k).addEventListener('input',e=>{S[k]=+e.target.value;sync()});
 });
+$('hsl').append($('s_holes').parentElement,$('s_hole').parentElement); /* 배수구멍 슬라이더는 세 번째 열로 옮긴다 */
 /* 가로(X)·세로(Y) 크기: 숫자로 보이고, 최소~최대 범위도 함께 적어 둔다. 작은 쪽이 화분 단면(W)이 되고 큰 쪽은 평평한 부분을 늘려서 만든다 */
 [['X','Width (X)','가로 (X)'],['Y','Depth (Y)','세로 (Y)']].forEach(([k,en,ko])=>{
  const d=document.createElement('div');d.className='row';d.id='row_'+k;
@@ -499,7 +503,7 @@ function sync(){
  if(S.wall<Wl0)msg(Tr('이 모양은 벽이 더 두꺼우면 안쪽이 막혀서 벽 두께를 '+S.wall+'mm로 줄였어요.','Wall reduced to '+S.wall+'mm; thicker would close the inside.'),1);
  else if(S.W>W0)msg(Tr('벽 두께를 지키려고 최대 지름을 '+S.W+'mm로 맞췄어요.','Max diameter set to '+S.W+'mm to keep the wall.'),1);
  SL.forEach(([k])=>{$('s_'+k).value=S[k];$('o_'+k).textContent=S[k]+(k==='holes'?Tr('개',''):'mm')});
- $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();draw();drawTop();
+ $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();if(RNREADY)syncRound();draw();drawTop();
 }
 /* 탑뷰: 형태잡기 영역 오른쪽 위(컴퓨터 화면에서만). 손잡이를 끌어 가로·세로를 바꾸고, 숫자와 범위가 함께 보인다 */
 const TVW=164;
@@ -855,7 +859,7 @@ function refreshDeco(){
 function setStage(s){
  stage=s;pv=null;pvPending=false;blank=false;
  {const mn=document.querySelector('main'),sm=s==='body'&&!custom;mn.classList.toggle('deco',s!=='body'||sm);mn.classList.toggle('simple',sm)}
- [['shapeBox',s==='body'],['bodyA',false],['bodyB',s==='body'&&custom],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
+ [['shapeBox',s==='body'],['bodyA',false],['bodyB',s==='body'&&custom],['rndS',s==='body'&&custom],['holeS',s==='body'&&custom],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
  $('goResult').hidden=s!=='decorate';$('backDeco').hidden=s!=='result';
  ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=s!=='body'});
  $('backBody').hidden=s!=='decorate';{const uh=s==='result'?null:(s==='body'&&custom?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on;$('toSample').hidden=!on;document.querySelector('header .acts').classList.toggle('ts',on)}
@@ -945,7 +949,7 @@ function buildLetters(){
 buildLetters();
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 64px "Noto Serif"','AaBb'),document.fonts.load('600 64px "Noto Sans"','AaBb')]).then(()=>{LRC.clear();GLC.clear();drawShp()}).catch(()=>{});
 const RN=[['rim','Rim'],['foot','Foot']];
-function syncRound(){RN.forEach(([k])=>{const el=$('r_'+k),mx=RD[k+'Max'];S[k]=Math.min(S[k],mx);el.max=mx;el.disabled=mx<=0;el.value=S[k];$('ro_'+k).textContent=mx<=0?Tr('조절 불가','Not adjustable'):Tr(S[k].toFixed(1)+'mm · 최대 ',S[k].toFixed(1)+'mm · max ')+mx.toFixed(1)})}
+function syncRound(){RN.forEach(([k])=>{const mx=RD[k+'Max'];S[k]=Math.min(S[k],mx);const tx=mx<=0?Tr('조절 불가','Not adjustable'):Tr(S[k].toFixed(1)+'mm · 최대 ',S[k].toFixed(1)+'mm · max ')+mx.toFixed(1);['r_','r2_'].forEach(pf=>{const el=$(pf+k);el.max=mx;el.disabled=mx<=0;el.value=S[k];$((pf==='r_'?'ro_':'ro2_')+k).textContent=tx})})}
 const inRange=c=>{const L=LR(c),lo=sOfY(RND.lo),hi=sOfY(RND.hi);return L.loc.every(p=>c.s0+p[1]>=lo&&c.s0+p[1]<=hi)};
 function holeCount(){const h=holeInfo(G);return h.hr>=.5?h.n:0}
 function holeMax(){const o=S.hole;let m=0;for(let v=20;v>=3;v--){S.hole=v;const h=holeInfo(G);if(h.n>=S.holes&&h.hr>=v/2-1e-6){m=v;break}}S.hole=o;return m}
@@ -968,6 +972,13 @@ RN.forEach(([k,t])=>{
  d.innerHTML=`<label for="r_${k}" data-en="${t}" data-ko="${RNK[k]}">${Tr(RNK[k],t)}<output id="ro_${k}"></output></label><input id="r_${k}" type="range" min="0" max="3" step="0.1">`;
  $('rsl').appendChild(d);d.querySelector('input').addEventListener('input',e=>setRound(k,+e.target.value));
 });
+
+RN.forEach(([k,t])=>{ /* 성형 화면에서도 같은 라운딩을 조절한다 */
+ const d=document.createElement('div');d.className='row';
+ d.innerHTML=`<label for="r2_${k}" data-en="${t}" data-ko="${RNK[k]}">${Tr(RNK[k],t)}<output id="ro2_${k}"></output></label><input id="r2_${k}" type="range" min="0" max="3" step="0.1">`;
+ $('rsl2').appendChild(d);d.querySelector('input').addEventListener('input',e=>{S[k]=+e.target.value;sync()});
+});
+RNREADY=true;
 
 /* ---------- ③ 결과 보기: 흙과 식물 시뮬레이션 ---------- */
 let RSQ=null;
