@@ -1325,7 +1325,7 @@ function openAdmin(){
    mi.onclick=()=>{ni.value=String(Math.max(0,(parseInt(ni.value,10)||0)-1))};pl.onclick=()=>{ni.value=String(Math.min(9999,(parseInt(ni.value,10)||0)+1))};
    ap.onclick=async()=>{const v=ni.value.trim();if(v!==''&&!(+v>=0&&isFinite(+v))){tx.textContent='수량은 0 이상의 숫자로 적어 주세요.';return}
     ap.disabled=true;try{const j=await call({action:'setRemain',token,n:v===''?null:Math.floor(+v)});if(j.ok){ni.blur();window.__setState(j)}else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}ap.disabled=false}}
-  PO.appendChild(E('h3','최근 주문'));
+  {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3','최근 주문');h3.style.margin='0';const rf=E('button','새로고침');rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf}
   const sf=E('input');sf.type='search';sf.placeholder='이름으로 검색';sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
   const ol=E('div');PO.appendChild(ol);let seq=0;
   const load=q=>{const my=++seq;ol.innerHTML='';const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
@@ -1347,17 +1347,26 @@ function openAdmin(){
       b.disabled=true;b.textContent='불러오는 중…';
       try{const r=await call({action:'orderImg',token,orderId:o.id});
        if(r.ok&&Array.isArray(r.imgs)&&r.imgs.length){
-        shown=E('div');shown.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px';
+        shown=E('div');shown.style.marginTop='8px';
+        const tb=E('div');tb.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px';
+        const all=E('button','전체 선택');all.className='btn';const sv=E('button','선택한 이미지 저장 (0)');sv.className='btn primary';sv.disabled=true;tb.append(all,sv);
+        const gd=E('div');gd.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px';shown.append(tb,gd);
+        const items=[],upd=()=>{const n=items.filter(x=>x.cb.checked).length;sv.textContent='선택한 이미지 저장 ('+n+')';sv.disabled=!n;all.textContent=items.length&&n===items.length?'선택 해제':'전체 선택'};
         r.imgs.filter(u=>/^data:image\/jpeg;base64,/.test(u)).forEach((u,k)=>{
-         const f=E('figure');f.style.cssText='margin:0;cursor:zoom-in';const im=E('img');im.src=u;im.alt=o.id+' '+(r.imgs.length===5?NM[k]:'');im.style.cssText='display:block;width:100%;border:1px solid var(--line)';f.appendChild(im);
+         const lb=r.imgs.length===5?NM[k]:String(k+1);
+         const f=E('figure');f.style.cssText='margin:0;cursor:zoom-in;position:relative';const im=E('img');im.src=u;im.alt=o.id+' '+(r.imgs.length===5?NM[k]:'');im.style.cssText='display:block;width:100%;border:1px solid var(--line)';f.appendChild(im);
+         const cb=E('input');cb.type='checkbox';cb.setAttribute('aria-label',lb+' 선택');cb.style.cssText='position:absolute;top:6px;left:6px;width:20px;height:20px;margin:0;cursor:pointer';cb.onclick=ev=>ev.stopPropagation();cb.onchange=upd;f.appendChild(cb);items.push({u,fn:'mulle-'+o.id+'_'+(r.imgs.length===5?['base','front','right','back','left'][k]:k+1)+'.jpg',cb});
          if(r.imgs.length===5){const cp=E('figcaption',NM[k]);cp.className='st';cp.style.cssText='margin:2px 0 0;text-align:center';f.appendChild(cp)}
-         f.onclick=()=>{const big=f.style.gridColumn==='1 / -1';f.style.gridColumn=big?'':'1 / -1';f.style.cursor=big?'zoom-in':'zoom-out'};shown.appendChild(f)});
+         f.onclick=()=>{const big=f.style.gridColumn==='1 / -1';f.style.gridColumn=big?'':'1 / -1';f.style.cursor=big?'zoom-in':'zoom-out'};gd.appendChild(f)});
+        all.onclick=()=>{const on=items.some(x=>!x.cb.checked);items.forEach(x=>{x.cb.checked=on});upd()};
+        sv.onclick=async()=>{sv.disabled=true;for(const x of items.filter(x=>x.cb.checked)){const a=E('a');a.href=x.u;a.download=x.fn;document.body.appendChild(a);a.click();a.remove();await new Promise(z=>setTimeout(z,400))}upd()};
         row.appendChild(shown);b.textContent='이미지 닫기'}
        else b.textContent=ERR[r.err]||'이미지를 불러오지 못했어요'}catch(e){b.textContent='이미지를 불러오지 못했어요'}
       b.disabled=false}}
     else{const n=E('span','이미지 없음 (이전 주문)');n.className='st';row.appendChild(n)}
     ol.appendChild(row)});
   }).catch(()=>{if(my!==seq)return;ol.innerHTML='';const m=E('p',ERR.fail);m.className='st';ol.appendChild(m)})};
+  window.__rf.onclick=()=>load(sf.value.trim());
   load('');let dt=0;sf.addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(()=>load(sf.value.trim()),350)});
   PS.appendChild(E('p','체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).')).className='st';
   const chk={colors:new Set(HIDE.colors),samples:new Set(HIDE.samples)};
