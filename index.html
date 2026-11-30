@@ -65,6 +65,7 @@ input[type=range]:disabled{opacity:.4}
 .hl{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .pill{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--accT);border:1px solid var(--acc);padding:4px 10px;background:var(--acc);white-space:nowrap}
 .note{font-size:11.5px;color:var(--mute);line-height:1.55;margin:8px 0 0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;max-width:420px}.kgrid .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;min-height:62px;text-transform:none;letter-spacing:0;font-size:11px}.kgrid canvas{width:76px;height:34px}
 .shrow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}#shapes{flex-direction:column}#shp{width:150px;height:150px;touch-action:none;cursor:grab;border:1px solid var(--line);background:var(--stage)}
 .ovl{position:absolute;right:10px;top:42px;z-index:3}
 .vtools{position:absolute;right:10px;top:6px;z-index:3;display:flex;gap:6px;align-items:flex-start}
@@ -160,7 +161,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.
 <div id="bodyA" hidden><h2 id="smpH" hidden></h2></div>
 <div id="resA" hidden><div id="soilBox"><h2>02 / Filling</h2><div class="pre" id="soilPick"></div></div><div id="plantBox"><h2>03 / Plant</h2><div class="pre" id="plantPick"></div><div class="pre" style="margin-top:10px"><button class="btn" id="reroll">Shuffle</button></div></div></div>
 <div id="decoA" hidden><h2 id="decoH">03 / Decoration</h2><div id="dialRow"><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas><div id="sizeBox"><div id="dsl"></div></div></div><div class="pre" id="tools" role="group" aria-label="Decor tools" style="margin-bottom:10px"></div>
-<div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div></div>
+<div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="kaoPick" hidden style="flex:1;min-width:200px"><div class="kgrid" id="kgrid"></div></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div></div>
 </div>
 <p class="note" id="ptNote">Relief height is fixed at 1.2mm.</p>
 <p class="note" id="eraseNote" hidden>Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)</p>
@@ -575,7 +576,7 @@ function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()
 /* ---------- 장식 단계 (양각: 별·하트) ---------- */
 const REL=1.2,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
 const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
-let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
+let custom=false,stage='body',dk='star',dch='A',dkao='1',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12,kao:30},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
 const setSum=()=>{$('sum').textContent=stage==='body'?dimsMsg:dmsg};
 const refreshUndo=()=>{$('undo').disabled=stage==='body'?!hist.length:stage==='result'||!decos.length};
@@ -698,12 +699,66 @@ function edt(ins,w,h,fv,init){ /* fv인 픽셀까지의 거리² (Felzenszwalb) 
  for(let x=0;x<w;x++)run(h,y=>y*w+x);
  for(let y=0;y<h;y++)run(w,x=>y*w+x);
  return o}
+/* ---------- 이모티콘 장식: 굵은 선으로 그린 얼굴 14종 (글자와 같은 방식으로 입체화) ---------- */
+const KMINSTROKE=1.5; /* 선 굵기 최소(mm) — 이보다 가늘어지는 크기에서는 선을 자동으로 굵게 */
+const KAO=[
+ {n:'방긋',en:'Beaming',W:100,H:56,d:p=>{p.lp(4,56,13);p.rp(96,56,13);p.L(30,25,41,15);p.L(59,15,70,25);p.F([[40,36],[60,36],[50,49]])}},
+ {n:'볼터치 미소',en:'Blush smile',W:100,H:56,d:p=>{p.lp(4,56,13);p.rp(96,56,13);p.D(37,24,5.5);p.D(63,24,5.5);p.D(22,38,4.5);p.D(78,38,4.5);p.A(50,33,7,7,.1,.9)}},
+ {n:'웃는 눈',en:'Happy eyes',W:107,H:56,d:p=>{p.lp(2,56,12);p.rp(105,56,12);p.F([[24,30],[26.5,35.5],[32,38],[26.5,40.5],[24,46],[21.5,40.5],[16,38],[21.5,35.5]]);p.P([[34,30],[42,19],[50,30]]);p.P([[60,30],[68,19],[76,30]]);p.A(50.5,41,4.5,4.5,0,1);p.A(59.5,41,4.5,4.5,0,1)}},
+ {n:'반짝 눈 미소',en:'Sparkle smile',W:108,H:60,d:p=>{p.lp(2,60,12);p.rp(106,60,12);p.D(38,28,6);p.D(70,28,6);p.A(38,28,13,12,1.15,1.85);p.A(70,28,13,12,1.15,1.85);p.A(49.5,43,4.5,4.5,0,1);p.A(58.5,43,4.5,4.5,0,1);p.L(20,49,24,41);p.L(29,49,33,41);p.L(75,49,79,41);p.L(84,49,88,41)}},
+ {n:'고양이',en:'Cat',W:146,H:60,d:p=>{p.lp(2,60,12);p.rp(144,60,12);p.L(14,28,28,28);p.L(14,40,28,40);p.L(118,28,132,28);p.L(118,40,132,40);p.P([[38,40],[44,27],[50,40]]);p.P([[96,40],[102,27],[108,40]]);p.D(59,32,5);p.D(87,32,5);p.A(68.5,44,4.5,4.5,0,1);p.A(77.5,44,4.5,4.5,0,1)}},
+ {n:'큰 눈 고양이',en:'Big-eyed cat',W:130,H:60,d:p=>{p.lp(2,60,12);p.rp(128,60,12);p.R(40,30,11);p.L(40,13,40,47);p.R(90,30,11);p.L(90,13,90,47);p.A(60.5,36,4.5,4.5,0,1);p.A(69.5,36,4.5,4.5,0,1)}},
+ {n:'곰',en:'Bear',W:100,H:70,d:p=>{p.D(20,14,11);p.D(80,14,11);p.O(50,40,34,28);p.D(36,36,5);p.D(64,36,5);p.E(50,44,7,5);p.A(45.5,54,4.5,4.5,0,1);p.A(54.5,54,4.5,4.5,0,1)}},
+ {n:'강아지',en:'Puppy',W:104,H:54,d:p=>{p.L(10,10,10,30);p.A(19,30,9,14,0,1);p.L(28,30,28,10);p.L(76,10,76,30);p.A(85,30,9,14,0,1);p.L(94,30,94,10);p.D(40,24,5);p.D(64,24,5);p.E(52,34,7,5);p.A(47.5,42,4.5,4.5,0,1);p.A(56.5,42,4.5,4.5,0,1)}},
+ {n:'햄스터',en:'Hamster',W:104,H:56,d:p=>{p.lp(2,56,11);p.rp(102,56,11);p.A(22,13,7,7,1,2);p.A(88,13,7,7,1,2);p.D(33,32,4.5);p.D(57,32,4.5);p.A(45,34,5,4,.1,.9);p.F([[66,28],[74,34],[66,40]]);p.F([[82,28],[74,34],[82,40]])}},
+ {n:'당황 만세',en:'Flustered cheer',W:122,H:58,d:p=>{p.L(4,6,16,22);p.lp(24,58,12);p.D(41,20,4);p.L(41,27,38,34);p.P([[51,32],[58,22],[65,32]]);p.R(73,45,6.5);p.P([[81,32],[88,22],[95,32]]);p.L(101,14,110,30);p.rp(120,58,12)}},
+ {n:'파이팅',en:'Fight',W:154,H:62,d:p=>{p.fist(6,0);p.lp(36,62,12);p.L(45,24,60,32);p.L(76,32,91,24);p.D(52,38,5.5);p.D(84,38,5.5);p.L(61,52,75,52);p.rp(100,62,12);p.fist(106,0);p.L(136,10,136,38);p.D(136,50,3.6);p.L(148,10,148,38);p.D(148,50,3.6)}},
+ {n:'어깨 으쓱',en:'Shrug',W:126,H:60,d:p=>{p.P([[4,12],[26,12],[12,44]]);p.lp(36,60,12);p.L(48,18,52,28);p.L(60,16,64,27);p.path(g=>{g.moveTo(77,14);g.bezierCurveTo(76,34,64,46,46,52)});p.rp(88,60,12);p.L(98,12,122,12);p.L(104,12,100,44)}},
+ {n:'찡긋 밈',en:'Meme face',W:110,H:60,d:p=>{p.lp(2,60,12);p.rp(108,60,12);p.R(36,34,6.5,.85);p.R(74,34,6.5,.85);p.A(36,34,14,13,1.12,1.88);p.A(74,34,14,13,1.12,1.88);p.A(55,42,9,8,0,1);p.L(46,42,64,42)}},
+ {n:'물고기',en:'Fish',W:134,H:56,d:p=>{p.P([[22,14],[6,28],[22,42]]);p.D(34,28,4.5);p.rp(52,40,9,28);p.rp(66,40,9,28);p.rp(80,40,9,28);p.P([[88,14],[102,28],[88,42]]);p.P([[116,16],[108,28],[116,40]]);p.P([[128,16],[120,28],[128,40]])}}
+];
+KAO.forEach(k=>{k.min=Math.max(20,Math.round(k.W*.22))});
+const kaoOf=id=>KAO[(parseInt(id,10)||1)-1]||KAO[0];
+/* 붓: 선은 둥근 끝 · 점은 최소 굵기 이상 · lw는 도안 단위의 선 굵기 */
+function kaoBrush(g,lw,minU){
+ const sw=k=>Math.max(lw*(k||1),minU),st=k=>{g.lineWidth=sw(k);g.lineCap='round';g.lineJoin='round';g.stroke()};
+ const o={
+  L:(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);st()},
+  P:pts=>{g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));st()},
+  A:(cx,cy,rx,ry,a0,a1)=>{g.beginPath();g.ellipse(cx,cy,rx,ry,0,a0*Math.PI,a1*Math.PI);st()},
+  O:(cx,cy,rx,ry)=>{g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,2*Math.PI);st()},
+  R:(cx,cy,r,k)=>{g.beginPath();g.arc(cx,cy,r,0,2*Math.PI);st(k)},
+  D:(x,y,r)=>{g.beginPath();g.arc(x,y,Math.max(r,minU/2),0,2*Math.PI);g.fill()},
+  E:(cx,cy,rx,ry)=>{g.beginPath();g.ellipse(cx,cy,Math.max(rx,minU/2),Math.max(ry,minU/2),0,0,2*Math.PI);g.fill()},
+  F:pts=>{g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.lineWidth=sw(.6);g.lineJoin='round';g.stroke()},
+  path:fn=>{g.beginPath();fn(g);st()},
+  lp:(xa,h,dep,yc)=>{yc=yc==null?h/2:yc;const f=.28,rx=dep/(1-Math.cos(f*Math.PI)),ry=h/2/Math.sin(f*Math.PI);g.beginPath();g.ellipse(xa+rx,yc,rx,ry,0,(1-f)*Math.PI,(1+f)*Math.PI);st()},
+  rp:(xb,h,dep,yc)=>{yc=yc==null?h/2:yc;const f=.28,rx=dep/(1-Math.cos(f*Math.PI)),ry=h/2/Math.sin(f*Math.PI);g.beginPath();g.ellipse(xb-rx,yc,rx,ry,0,-f*Math.PI,f*Math.PI);st()},
+  fist:(x0)=>{g.beginPath();g.moveTo(x0,46);g.lineTo(x0,28);g.bezierCurveTo(x0,12,x0+20,12,x0+20,28);g.lineTo(x0+20,38);g.quadraticCurveTo(x0+20,48,x0+28,45);st()}
+ };
+ return o}
+function kaoPaint(g,K,lw,minU){K.d(kaoBrush(g,lw,minU))}
+/* 글자와 같은 방식으로 쓰는 래스터: size = 가로 길이(mm). 선이 KMINSTROKE보다 가늘어지면 굵게 */
+function kaoCanvas(id,size){
+ const K=kaoOf(id),u=size/K.W,pxu=PXMM*u,minU=KMINSTROKE/u,lw=Math.max(5.5,minU),mg=Math.ceil(lw/2+3),pad=Math.ceil(PXMM*1.5);
+ const w=Math.ceil((K.W+2*mg)*pxu)+2*pad,h=Math.ceil((K.H+2*mg)*pxu)+2*pad;
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});
+ g.setTransform(pxu,0,0,pxu,pad+mg*pxu,pad+mg*pxu);g.fillStyle=g.strokeStyle='#000';
+ kaoPaint(g,K,lw,minU);
+ g.setTransform(1,0,0,1,0,0);
+ const a=g.getImageData(0,0,w,h).data;let x0=w,x1=-1,y0=h,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>127){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0){x0=0;x1=w-1;y0=0;y1=h-1}
+ return{cv,g,w,h,cxp:(x0+x1+1)/2,cyp:(y0+y1+1)/2,bw:(x1-x0+1)/PXMM,bh:(y1-y0+1)/PXMM}}
 const GLC=new Map();
 function glyphRaster(ch,size,f){
  const key=f+'|'+ch+'|'+size;if(GLC.has(key)){const v=GLC.get(key);GLC.delete(key);GLC.set(key,v);return v}
- const m=glyphMetrics(ch,size,PXMM,f),pad=Math.ceil(PXMM*1.5),w=Math.ceil(m.left+m.right)+2*pad,h=Math.ceil(m.asc+m.desc)+2*pad;
- const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});
- g.font=fontStr(m.em,f);g.fillStyle='#000';g.fillText(ch,pad+m.left,pad+m.asc);
+ let cv,g,w,h,B;
+ if(f==='kao'){const K=kaoCanvas(ch,size);cv=K.cv;g=K.g;w=K.w;h=K.h;B=K}
+ else{const m=glyphMetrics(ch,size,PXMM,f),pad=Math.ceil(PXMM*1.5);w=Math.ceil(m.left+m.right)+2*pad;h=Math.ceil(m.asc+m.desc)+2*pad;
+  cv=document.createElement('canvas');cv.width=w;cv.height=h;g=cv.getContext('2d',{willReadFrequently:true});
+  g.font=fontStr(m.em,f);g.fillStyle='#000';g.fillText(ch,pad+m.left,pad+m.asc);
+  B={cxp:pad+(m.left+m.right)/2,cyp:pad+(m.asc+m.desc)/2,bw:(m.left+m.right)/PXMM,bh:(m.asc+m.desc)/PXMM}}
  const a=g.getImageData(0,0,w,h).data,n=w*h,gO=new Float64Array(n),gI=new Float64Array(n),INF=1e9;
  /* 안티앨리어싱 농도(알파)로 경계 위치를 픽셀 이하 단위로 보정 → 거리장의 계단/물결 제거 */
  for(let i=0;i<n;i++){const al=a[i*4+3]/255;if(al>=.999){gO[i]=0;gI[i]=INF}else if(al<=.001){gO[i]=INF;gI[i]=0}else{const d=.5-al;gO[i]=d>0?d*d:0;gI[i]=d<0?d*d:0}}
@@ -712,7 +767,7 @@ function glyphRaster(ch,size,f){
  for(let i=0;i<n;i++)raw[i]=(Math.sqrt(gI[i])-Math.sqrt(gO[i]))/PXMM+EMB;
  const blur=(A,B)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){let t=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h){t+=A[yy*w+xx];c++}}B[y*w+x]=t/c}};
  blur(raw,sd);blur(sd,raw);sd.set(raw);
- const R={w,h,sd,cxp:pad+(m.left+m.right)/2,cyp:pad+(m.asc+m.desc)/2,bw:(m.left+m.right)/PXMM,bh:(m.asc+m.desc)/PXMM};
+ const R={w,h,sd,cxp:B.cxp,cyp:B.cyp,bw:B.bw,bh:B.bh};
  GLC.set(key,R);if(GLC.size>8)GLC.delete(GLC.keys().next().value);return R}
 function sdSample(R,px,py){
  if(px<0||py<0||px>R.w-1||py>R.h-1)return-(Math.hypot(Math.max(0,-px,px-(R.w-1)),Math.max(0,-py,py-(R.h-1)))/PXMM)-1.5;
@@ -805,7 +860,7 @@ function renderPreview(){
   dmsg=pvPending?Tr('이 장식을 지울까요? 「지우기」를 눌러 확정하세요.','Erase this decoration? Press Erase to confirm.'):Tr('클릭하면 주황색으로 표시된 이 장식이 지워져요.','Click to erase the highlighted (orange) decoration.');setSum();$('placeBtn').hidden=!pvPending;$('placeBtn').disabled=false;markList();return}
  $('placeBtn').textContent=Tr('여기에 놓기','Place here');
  if(stage!=='decorate'||!pv){pvMesh.visible=false;$('placeBtn').hidden=true;if(stage==='decorate'){dmsg=HINT();setSum()}return}
- const c={kind:curKind(),ch:dch,font:dfont,th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180},why=check(c);
+ const c={kind:curKind(),ch:curCh(),font:curFont(),th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180},why=check(c);
  pvValid=!why;
  pvMesh.geometry.dispose();pvMesh.geometry=reliefGeom(c);pvMesh.material=why?pvBad:pvOk;pvMesh.visible=true;
  dmsg=why?Tr(('주의: '+why),('Warning: '+why)):(pvPending?Tr('여기에 놓을까요? 「여기에 놓기」를 눌러 확정하세요.','Place here? Press Place here to confirm.'):Tr('클릭하면 여기에 놓여요.','Click to place here.'));setSum();
@@ -819,18 +874,19 @@ function pickDeco(e){
  const ho=outerMesh?rc.intersectObject(outerMesh,false):[];if(ho.length&&ho[0].distance<hs[0].distance-.5)return null;
  return hs[0].object.userData.id;
 }
-const curKind=()=>tool==='text'?'text':dk;
+const curKind=()=>tool==='text'||tool==='kao'?'text':dk;
+const curCh=()=>tool==='kao'?dkao:dch,curFont=()=>tool==='kao'?'kao':dfont;
 function markList(){return;[...$('dlist').children].forEach(r=>{if(r.dataset.id)r.dataset.hl=(tool==='erase'&&+r.dataset.id===eraseId)?'1':'0'})}
 const fontTitle=()=>Tr('글자 ('+(dfont==='sans'?'산세리프체':'세리프체')+') · 한 글자씩 놓아요','Letter ('+(dfont==='sans'?'sans-serif':'serif')+') · one at a time');
 function setTool(t){
- if(tool==='place'||tool==='text')tsz[tool]=dsize;
+ if(tool==='place'||tool==='text'||tool==='kao')tsz[tool]=dsize;
  tool=t;pv=null;pvPending=false;eraseId=null;
- if(t!=='erase'){dsize=tsz[t];const el=$('s_dsize');el.max=t==='text'?30:40;el.value=dsize;$('o_dsize').textContent=dsize+'mm';$('dsl').querySelector('label').firstChild.nodeValue=Tr(t==='text'?'글자 크기':'모양 크기',t==='text'?'Letter size':'Shape size')}
+ if(t!=='erase'){const el=$('s_dsize');el.min=t==='kao'?kaoOf(dkao).min:6;el.max=t==='text'?30:t==='kao'?50:40;dsize=clamp(tsz[t],+el.min,+el.max);el.value=dsize;$('o_dsize').textContent=dsize+'mm';$('dsl').querySelector('label').firstChild.nodeValue=t==='kao'?Tr('이모티콘 가로 크기','Emoticon width'):Tr(t==='text'?'글자 크기':'모양 크기',t==='text'?'Letter size':'Shape size')}
  [...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
  $('placeTools').hidden=t==='erase';$('ptNote').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('dialRow').hidden=t==='erase';$('eraseNote').hidden=t!=='erase';
- $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';
- $('ptTitle').hidden=t==='place';$('ptTitle').textContent=Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
- $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.2mm로 고정이에요.','Relief height is fixed at 1.2mm.');
+ $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';$('kaoPick').hidden=t!=='kao';
+ $('ptTitle').hidden=t==='place';$('ptTitle').textContent=t==='kao'?Tr('이모티콘 (양각) · 번호를 고르고 각도는 동그란 손잡이를 돌려요','Emoticon (embossed) · Pick a number · Turn the dial to rotate'):Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
+ $('ptNote').textContent=t==='kao'?Tr('크기는 가로 길이(mm)예요. 가는 선은 출력이 되도록 자동으로 굵게 그려지고, 이모티콘마다 최소 크기가 있어요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Size is the width in mm. Thin lines are drawn bolder so they print, and each emoticon has a minimum size. Green = can place. Red = cannot.'):t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.2mm로 고정이에요.','Relief height is fixed at 1.2mm.');
  drawShp();renderPreview();
 }
 function hover(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
@@ -838,7 +894,7 @@ function tapAt(e){const touch=e.pointerType!=='mouse';pvPending=touch;hover(e);i
 function commit(){
  if(tool==='erase'){if(eraseId!=null){const id=eraseId;eraseId=null;pvPending=false;removeDeco(id);dmsg=Tr('장식을 지웠어요.','Decoration erased.');setSum()}return}
  if(!pv||!pvValid)return;
- const c={id:++did,kind:curKind(),ch:dch,font:dfont,th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180};
+ const c={id:++did,kind:curKind(),ch:curCh(),font:curFont(),th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180};
  decos.push(c);const m=new THREE.Mesh(reliefGeom(c),dmat);m.userData.id=c.id;placedGrp.add(m);
  pv=null;pvPending=false;renderPreview();refreshDeco();dmsg=Tr('장식을 놓았어요. 다른 위치에도 놓을 수 있어요.','Placed. You can add more.');setSum();
 }
@@ -890,7 +946,7 @@ $('goResult').addEventListener('click',()=>setStage('result'));
 $('backDeco').addEventListener('click',()=>{setStage('decorate');requestAnimationFrame(fit)});
 
 /* 장식 도구 UI */
-[['place','Shapes','모양'],['text','Letters','글자'],['erase','Eraser','지우개']].forEach(([t,n,ko])=>{
+[['place','Shapes','모양'],['text','Letters','글자'],['kao','Emoticons','이모티콘'],['erase','Eraser','지우개']].forEach(([t,n,ko])=>{
  const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.t=t;if(t==='erase')b.style.marginLeft='auto';b.setAttribute('aria-pressed',String(t===tool));
  b.addEventListener('click',()=>setTool(t));$('tools').appendChild(b);
 });
@@ -905,6 +961,7 @@ function drawShp(){
  g.beginPath();g.moveTo(C-50,C);g.lineTo(C+50,C);g.moveTo(C,C-50);g.lineTo(C,C+50);g.stroke();
  g.fillStyle=cs.getPropertyValue('--acc');g.globalAlpha=.85;
  if(tool==='text'){const m=glyphMetrics(dch,dsize,k,dfont);g.save();g.translate(C,C);g.rotate(-dang*Math.PI/180);g.font=fontStr(m.em,dfont);g.fillText(dch,-(m.right-m.left)/2,(m.asc-m.desc)/2);g.restore()}
+ else if(tool==='kao'){const K=kaoOf(dkao),u=k*dsize/K.W;g.save();g.translate(C,C);g.rotate(-dang*Math.PI/180);g.scale(u,u);g.translate(-K.W/2,-K.H/2);g.strokeStyle=g.fillStyle;kaoPaint(g,K,5.5,KMINSTROKE*k/u);g.restore()}
  else{const L=localRelief(dk,dsize,dang*Math.PI/180).loc;g.beginPath();L.forEach((p,i)=>{const x=C+p[0]*k,y=C-p[1]*k;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()}
  g.globalAlpha=1;
  const a=(90+dang)*Math.PI/180,kx=C+RR*Math.cos(a),ky=C-RR*Math.sin(a);
@@ -946,6 +1003,14 @@ function buildLetters(){
 [['serif','Serif','세리프'],['sans','Sans','산세리프']].forEach(([k,n,ko])=>{
  const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.k=k;b.style.fontFamily=FAMS[k];b.setAttribute('aria-pressed',String(k===dfont));
  b.addEventListener('click',()=>{dfont=k;[...$('lfont').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===dfont)));buildLetters();$('ptTitle').textContent=fontTitle();drawShp();renderPreview()});$('lfont').appendChild(b)});
+function drawKaoThumbs(){[...$('kgrid').children].forEach(b=>{const cv=b.firstChild,K=kaoOf(b.dataset.k),d=devicePixelRatio||1,cw=76,ch=34;if(cv.width!==cw*d){cv.width=cw*d;cv.height=ch*d}
+ const g=cv.getContext('2d'),u=Math.min((cw-4)/K.W,(ch-2)/K.H);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,cw,ch);g.translate(cw/2,ch/2);g.scale(u,u);g.translate(-K.W/2,-K.H/2);g.fillStyle=g.strokeStyle=getComputedStyle(b).color;kaoPaint(g,K,6,.01)})}
+KAO.forEach((K,i)=>{const b=document.createElement('button');b.className='btn';b.dataset.k=String(i+1);b.setAttribute('aria-pressed',String(String(i+1)===dkao));b.title=(i+1)+'. '+Tr(K.n,K.en);
+ const cv=document.createElement('canvas'),sp=document.createElement('span');sp.textContent=(i+1)+' '+Tr(K.n,K.en);b.append(cv,sp);
+ b.addEventListener('click',()=>{dkao=b.dataset.k;[...$('kgrid').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===dkao)));
+  const el=$('s_dsize');el.min=K.min;if(dsize<K.min){dsize=K.min;el.value=dsize;$('o_dsize').textContent=dsize+'mm'}drawKaoThumbs();drawShp();renderPreview()});
+ $('kgrid').appendChild(b)});
+drawKaoThumbs();
 buildLetters();
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 64px "Noto Serif"','AaBb'),document.fonts.load('600 64px "Noto Sans"','AaBb')]).then(()=>{LRC.clear();GLC.clear();drawShp()}).catch(()=>{});
 const RN=[['rim','Rim'],['foot','Foot']];
@@ -1152,7 +1217,7 @@ function stlBlob(){
 let orderId=(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())})();
 function orderText(f){
  const hi=holeInfo(G),col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col),cn=(sw?sw.dataset.sk+' ('+sw.dataset.sn+')':'직접 선택')+' · 컬러칩 '+col.toUpperCase();
- const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(d.kind==='star'?'별':'하트')+' '+d.size+'mm');
+ const dn=decos.map(d=>d.kind==='text'?(d.font==='kao'?'이모티콘 '+d.ch+'번 '+kaoOf(d.ch).n+' '+d.size+'mm':'글자 '+d.ch+' '+d.size+'mm'):(d.kind==='star'?'별':'하트')+' '+d.size+'mm');
  const maxD=Math.round(Math.max(...G.out.map(p=>p[0]))*2);
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
   '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형')+(isStretch()?(isSq()?' · 직사각형으로 늘림':' · 타원형으로 늘림(양 끝이 둥근 길쭉한 모양)'):''),(isStretch()?'- 가로(X) × 세로(Y): '+(maxD+2*S.ex)+' × '+(maxD+2*S.ez)+'mm':'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm'),'- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
@@ -1319,7 +1384,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
  const target=['body','decorate','result'].includes(d.stage)?d.stage:'body';
  if(list.length||target!=='body'){
   setStage('decorate');
-  list.forEach(x=>{const c={id:++did,kind:x.kind,ch:String(x.ch||'A').slice(0,2),font:(x.font==='sans'?'sans':'serif'),th:+x.th,s0:+x.s0,size:clamp(+x.size,4,60),ang:+x.ang};decos.push(c);const m=new THREE.Mesh(reliefGeom(c),dmat);m.userData.id=c.id;placedGrp.add(m)});
+  list.forEach(x=>{const c={id:++did,kind:x.kind,ch:String(x.ch||'A').slice(0,2),font:(x.font==='kao'?'kao':x.font==='sans'?'sans':'serif'),th:+x.th,s0:+x.s0,size:clamp(+x.size,x.font==='kao'?kaoOf(x.ch).min:4,60),ang:+x.ang};if(c.font==='kao')c.ch=String(clamp(parseInt(x.ch,10)||1,1,KAO.length));decos.push(c);const m=new THREE.Mesh(reliefGeom(c),dmat);m.userData.id=c.id;placedGrp.add(m)});
   refreshDeco();
  }
  setStage(list.length&&target==='body'?'decorate':target);
