@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABoklEQVR4Xu3UMRHAIAAEwRAjeMC/HXxgAIrrdyX8/NzYa35w85uFF+fAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56A683QKeg7KSnQAAAABJRU5ErkJggg==">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif:wght@600&family=Noto+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif:wght@600&family=Noto+Sans:wght@600&display=swap">
 <style>
 :root{--bg:#fff;--panel:#fff;--ink:#111;--mute:#6f6f6f;--acc:#e5321f;--accT:#fff;--line:#d6d6d6;--stage:#fafafa;--bar:#111;--barT:#fff;--grid:rgba(0,0,0,.05);
---mono:"IBM Plex Mono","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--mono:"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e0e;--panel:#151515;--ink:#f1f1f1;--mute:#9a9a9a;--acc:#ff4a36;--line:#343434;--stage:#1a1a1a;--bar:#000;--grid:rgba(255,255,255,.05)}}
 :root[data-theme="dark"]{--bg:#0e0e0e;--panel:#151515;--ink:#f1f1f1;--mute:#9a9a9a;--acc:#ff4a36;--line:#343434;--stage:#1a1a1a;--bar:#000;--grid:rgba(255,255,255,.05)}
@@ -184,6 +184,7 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgText" hidden><div class="box"><p id="dlgText"></p><div class="acts"><button class="btn" id="dlgNo"></button><button class="btn primary" id="dlgYes"></button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+const UIF='"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif';
 (()=>{
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
@@ -389,7 +390,7 @@ function draw(){
  cx.globalAlpha=.6;cx.strokeStyle=A;cx.setLineDash([2,4]);
  [-1,1].forEach(sd=>{cx.beginPath();cx.moveTo(cxm+sd*mr,bt);cx.lineTo(cxm+sd*mr,fy);cx.stroke()});
  cx.setLineDash([]);cx.globalAlpha=1;
- cx.fillStyle=M;cx.font=Tr('11px system-ui',Tr('11px sans-serif','11px ui-monospace,Menlo,Consolas,monospace'));cx.textAlign='right';cx.fillText(Tr(isSq()?'최소 너비 ':'최소 지름 ',isSq()?'Min width ':'Min dia. ')+Math.round(2*minR())+'mm',cxm-mr-4,fy+12);cx.textAlign='left';
+ cx.fillStyle=M;cx.font='11px '+UIF;cx.textAlign='right';cx.fillText(Tr(isSq()?'최소 너비 ':'최소 지름 ',isSq()?'Min width ':'Min dia. ')+Math.round(2*minR())+'mm',cxm-mr-4,fy+12);cx.textAlign='left';
  if(!S.prof.length||blank)return;
  const hw=S.W/2,H=S.H;
  const outer=S.prof.map((r,i)=>[r*hw,i/(N-1)*H]);
@@ -406,7 +407,7 @@ function draw(){
   cx.globalAlpha=sd>0?1:.55;cx.strokeStyle=A;cx.lineWidth=sd>0?3.5:3;cx.stroke();cx.globalAlpha=1;
  });
  if(mode==='draw'&&raw.length>1){cx.beginPath();raw.forEach(([r,y,sd],i)=>{const q=pt(sd,r,y);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.strokeStyle=M;cx.lineWidth=1.5;cx.setLineDash([3,4]);cx.stroke();cx.setLineDash([])}
- cx.fillStyle=M;cx.font=Tr('11px system-ui',Tr('11px sans-serif','11px ui-monospace,Menlo,Consolas,monospace'));cx.fillText(Tr('높이 '+S.H+'mm',Tr('높이 ','Height ')+S.H+'mm'),cxm+6,toPx(0,S.H)[1]-6);
+ cx.fillStyle=M;cx.font='11px '+UIF;cx.fillText(Tr('높이 '+S.H+'mm',Tr('높이 ','Height ')+S.H+'mm'),cxm+6,toPx(0,S.H)[1]-6);
 }
 /* mm 단위 반지름 배열 + 높이로 현재 작품을 갱신: 지름은 그린 모양의 최대 폭에 맞춘다 */
 function setMM(rmm,H){
@@ -525,7 +526,7 @@ function drawTop(){
  const hi=holeInfo(G);if(hi.hr>=.5){g.strokeStyle=ACC;g.lineWidth=1;for(let k=0;k<hi.n;k++){const a=2*Math.PI*k/hi.n;g.beginPath();g.arc(cx+hi.d*Math.cos(a)*sc,cy-hi.d*Math.sin(a)*sc,hi.hr*sc,0,7);g.stroke()}}
  g.fillStyle=ACC;[[cx+hx*sc,cy],[cx,cy+hz*sc]].forEach(([x,y])=>g.fillRect(x-4,y-4,8,8));
  const X=Math.round(S.W+2*S.ex),Y=Math.round(S.W+2*S.ez);
- g.font='11px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillStyle=INK;g.fillText('X '+X+'  ×  Y '+Y+' mm',TVW/2,TVW-17);g.fillStyle=MUT;g.fillText(Tr('범위 ','range ')+Math.ceil(mn)+' ~ '+mxv+' mm',TVW/2,TVW-5);
+ g.font='11px '+UIF;g.textAlign='center';g.fillStyle=INK;g.fillText('X '+X+'  ×  Y '+Y+' mm',TVW/2,TVW-17);g.fillStyle=MUT;g.fillText(Tr('범위 ','range ')+Math.ceil(mn)+' ~ '+mxv+' mm',TVW/2,TVW-5);
 }
 {let drag=null;const pos=e=>{const r=TV.getBoundingClientRect();return[(e.clientX-r.left)*TVW/r.width,(e.clientY-r.top)*TVW/r.height]};
  const near=e=>{const{sc,cx,cy,hx,hz}=tvGeo(),[px,py]=pos(e),dX=Math.hypot(px-(cx+hx*sc),py-cy),dY=Math.hypot(px-cx,py-(cy+hz*sc));return dX<=14&&dX<=dY?'x':dY<=14?'y':null};
@@ -929,7 +930,7 @@ function drawShp(){
  g.globalAlpha=1;
  const a=(90+dang)*Math.PI/180,kx=C+RR*Math.cos(a),ky=C-RR*Math.sin(a);
  g.fillStyle=cs.getPropertyValue('--acc');g.beginPath();g.arc(kx,ky,10,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
- g.fillStyle=cs.getPropertyValue('--mute');g.font=Tr('11px system-ui',Tr('11px sans-serif','11px ui-monospace,Menlo,Consolas,monospace'));g.textAlign='center';g.fillText(dsize+'mm · '+dang+'°',C,W-4);g.textAlign='left';
+ g.fillStyle=cs.getPropertyValue('--mute');g.font='11px '+UIF;g.textAlign='center';g.fillText(dsize+'mm · '+dang+'°',C,W-4);g.textAlign='left';
  $('shp').setAttribute('aria-valuenow',dang);
 }
 (()=>{const cv=$('shp');let on=false;
@@ -1373,7 +1374,7 @@ function openSave(){
   B.innerHTML='';B.appendChild(mk('h3',Tr('저장했어요','Saved')));
   if(code){
    B.appendChild(mk('p',Tr('다른 기기에서는 「내 보관함 > 코드로 불러오기」에 아래 코드를 입력하세요.','On another device, enter this code in My library > Open by code.'),'st'));
-   const cd=mk('div',code);cd.style.cssText='font-size:30px;font-weight:700;letter-spacing:.25em;margin:4px 0 14px;font-family:monospace';B.appendChild(cd);
+   const cd=mk('div',code);cd.style.cssText='font-size:30px;font-weight:700;letter-spacing:.25em;margin:4px 0 14px';B.appendChild(cd);
   }else B.appendChild(mk('p',Tr('이 기기에는 저장됐어요. 코드는 지금 만들지 못했어요. 내 보관함에서 「코드 만들기」를 눌러 다시 시도할 수 있어요.','Saved on this device. The code could not be created right now. You can retry with "Get code" in My library.'),'st'));
   const a2=mk('div',null,'acts');
   if(code){const cp=mk('button',Tr('코드 복사','Copy code'),'btn');cp.onclick=async()=>{cp.textContent=(await copyTxt(code))?Tr('복사했어요','Copied'):code};a2.appendChild(cp)}
@@ -1398,7 +1399,7 @@ function openLib(){
    const col=mk('div');col.style.cssText='flex:1;min-width:0';
    const head=mk('div');head.style.cssText='display:flex;align-items:baseline;justify-content:space-between;gap:10px';
    const ttl=mk('span',String(it.name||''));ttl.style.cssText='font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';head.appendChild(ttl);
-   if(it.code){const cc=mk('span',it.code);cc.style.cssText='font-family:monospace;font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--acc);flex:none';cc.title=Tr('불러오기용 코드','Code to open this design');head.appendChild(cc)}
+   if(it.code){const cc=mk('span',it.code);cc.style.cssText='font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--acc);flex:none';cc.title=Tr('불러오기용 코드','Code to open this design');head.appendChild(cc)}
    const sub=mk('div',fmtT(it.t),'st');sub.style.margin='2px 0 8px';col.append(head,sub);
    const bt=mk('div');bt.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
    const bl=mk('button',Tr('불러오기','Load'),'btn primary');bl.onclick=()=>{close();loadDesign(it.data,openLib)};
@@ -1593,7 +1594,7 @@ function openAdmin(){
     const row=E('div');row.style.cssText='flex:1;min-width:0';
     const top=E('div');top.style.cssText='display:flex;align-items:center;gap:10px;font-size:13px';
     if(/^#[0-9a-fA-F]{6}$/.test(o.color)){const ch=E('span');ch.className='ochip';ch.style.background=o.color;ch.style.width=ch.style.height='18px';top.appendChild(ch)}
-    const id=E('b',o.id);id.style.fontFamily='monospace';top.appendChild(id);if(o.name){const nm=E('span',o.name);nm.style.cssText='font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';top.appendChild(nm)}
+    const id=E('b',o.id);top.appendChild(id);if(o.name){const nm=E('span',o.name);nm.style.cssText='font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';top.appendChild(nm)}
     const cs=o.status||SO[0],sel=E('select');sel.setAttribute('aria-label','진행 상태');(SO.includes(cs)?SO:SO.concat([cs])).forEach(x=>{const op=E('option',x);op.value=x;sel.appendChild(op)});sel.value=cs;
     const paint=()=>{sel.style.borderLeft='5px solid '+(SC[sel.value]||'#999')};paint();
     sel.style.cssText+=';font:inherit;font-size:12px;padding:5px 6px;color:var(--ink);background:var(--panel);border:1px solid var(--line)';paint();
