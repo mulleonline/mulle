@@ -136,10 +136,10 @@ main:not(.deco) #v3{order:0;height:28vh;position:sticky;z-index:2}
 main.deco #v3,main:not(.deco) #v3{top:-8px}
 main:not(.deco) #bodyA{order:1}main:not(.deco) #colBox{order:2}
 main:not(.deco) #e2{order:3;height:40vh;z-index:1}
-main:not(.deco) #bodyB{order:4}main:not(.deco) #rndS{order:5}main:not(.deco) #holeS{order:6}
+main:not(.deco) #bodyB{order:4}main:not(.deco) #brushBox{order:4}main:not(.deco) #rndS{order:5}main:not(.deco) #holeS{order:6}
 .mtools{bottom:56px}.mtools .btn{min-height:32px;padding:0 12px;font-size:11px}
 
-main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.deco) #rndS,main:not(.deco) #holeS{background:var(--panel);border:1px solid var(--line);padding:12px}
+main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.deco) #brushBox,main:not(.deco) #rndS,main:not(.deco) #holeS{background:var(--panel);border:1px solid var(--line);padding:12px}
 }
 #pick{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,monospace}
 #pick[hidden]{display:none}
@@ -188,6 +188,7 @@ ap();pk.hidden=false})();
 </div>
 <div>
 <div id="bodyB"><h2>02 / Dimensions (mm)</h2><div id="sl"></div></div>
+<div id="brushBox" hidden><h2 data-ko="02 / 영역 크기" data-en="02 / Brush size">02 / Brush size</h2><div class="row"><label for="s_brush" data-ko="한 번에 누르는 범위" data-en="Area pressed at once">Area pressed at once<output id="o_brush"></output></label><input id="s_brush" type="range" min="1" max="10" step="1" value="4"></div><p class="note" data-ko="작게 하면 좁은 곳을 세밀하게, 크게 하면 넓은 곳을 부드럽게 눌러요." data-en="Smaller presses a narrow spot precisely; larger presses a wide area smoothly.">Smaller presses a narrow spot precisely; larger presses a wide area smoothly.</p></div>
 <div id="rndS" hidden><h2>04 / Rounding</h2><div id="rsl2"></div><p class="note" id="rndNote" data-ko="구연부(입구)와 굽(바닥) 모서리를 둥글게 깎아요." data-en="Rounds the rim (top edge) and the foot (bottom edge).">Rounds the rim (top edge) and the foot (bottom edge).</p></div>
 <div id="holeS" hidden><h2>05 / Drain holes</h2><div id="hsl"></div></div>
 <div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Fill level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
@@ -211,7 +212,7 @@ const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.
 const DK={"Square": "사각", "Round": "원형", "Top view": "위에서 본 모습", "Language": "언어", "04 / Rounding": "04 / 마감 라운딩", "05 / Drain holes": "05 / 배수구멍", "None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "02 / Dimensions (mm)": "02 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches||WHEEL?x.replace(/^\d\d \/ /,''):x;
 const WHEEL=new URLSearchParams(location.search).get('mode')==='wheel';
-let wNote='',WF=null,WF0=null,wph=1; /* wph: 1=원형 빚기, 2=눌러서 비대칭 만들기 */ /* WF: 물레 모드의 비대칭 점토 {R: 각도(NA) x 높이(N) 바깥 반지름 mm} */
+let BRUSH=4,hitMax=false;let wNote='',WF=null,WF0=null,wph=1; /* wph: 1=원형 빚기, 2=눌러서 비대칭 만들기 */ /* WF: 물레 모드의 비대칭 점토 {R: 각도(NA) x 높이(N) 바깥 반지름 mm} */
 const NA=96;
 const rtB=document.createElement('button');rtB.className='btn';rtB.id='retouch';rtB.hidden=true;tx(rtB,'다시 다듬기','Reshape');document.getElementById('v3').appendChild(rtB);
 rtB.addEventListener('click',()=>{if(!(WHEEL&&wph===2&&WF&&WF0))return;push();WF.R=WF0.R.slice();S.prof=WF0.prof.slice();S.W=WF0.W;wNote='';sync()});
@@ -451,22 +452,22 @@ function fit(){if(!R)return;const b=$('v3c').getBoundingClientRect();R.setSize(b
 if(R){
  const c=R.domElement;
  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);tap=ptrs.size===1?{x:e.clientX,y:e.clientY,moved:false}:null;
-  if(ptrs.size>1)clay=null;else if(WHEEL&&stage==='body'){const P=meridianPt(e),h=hitSurface(e)||wNear(P);if(h&&P){push();hit=false;wNote='';const hw=S.W/2,fr=clamp(h.y/S.H,.3,1);if(wph===2)hist[hist.length-1].wf=WF.R.slice();clay={P0:P,side:P.x>=0?1:-1,fi:clamp(h.y/S.H,0,1),th:h.th,fr,H0:S.H,base:S.prof.map(v=>v*hw),baseR:wph===2?WF.R.slice():null,chg:false,v1:wph===2?wRadScr(h):null,s0:[e.clientX,e.clientY]}}}});
+  if(ptrs.size>1)clay=null;else if(WHEEL&&stage==='body'){const P=meridianPt(e),h=hitSurface(e)||wNear(P);if(h&&P){push();hit=false;hitMax=false;wNote='';const hw=S.W/2,fr=clamp(h.y/S.H,.3,1);if(wph===2)hist[hist.length-1].wf=WF.R.slice();clay={P0:P,side:P.x>=0?1:-1,fi:clamp(h.y/S.H,0,1),th:h.th,fr,H0:S.H,base:S.prof.map(v=>v*hw),baseR:wph===2?WF.R.slice():null,chg:false,v1:wph===2?wRadScr(h):null,s0:[e.clientX,e.clientY]}}}});
  c.addEventListener('pointermove',e=>{const o=ptrs.get(e.pointerId);
   if(!o){if(stage==='decorate'&&e.pointerType==='mouse')hover(e);return}
-  if(clay&&ptrs.size===1){const P=meridianPt(e);if(P){hit=false;let dr=(wph===2&&clay.v1)?((e.clientX-clay.s0[0])*clay.v1[0]+(e.clientY-clay.s0[1])*clay.v1[1])/Math.max(1,clay.v1[0]*clay.v1[0]+clay.v1[1]*clay.v1[1]):clay.side*(P.x-clay.P0.x),dH=H=>clamp(H,LIM[cat].H[0],LIM[cat].H[1]),H1=clay.H0;
-    if(wph===1){const mn=minR(),mx=LIM[cat].W[1]/2,wf=j=>Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2));let room=1e9,d1=dr;clay.base.forEach((v,j)=>{const w=wf(j);if(w>.25)room=Math.min(room,((dr>0?mx-v:v-mn)/w))});d1=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(d1)<Math.abs(dr)-.4)hit=true;
-    setMM(limit1D(clay.base.map((v,j)=>v+d1*wf(j))).map(crmm),H1)}else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=Math.min(.5,.3+.015*Math.abs(dr)),sy=Math.min(.14,.1+.0015*Math.abs(dr));let pr=new Array(N).fill(0);
+  if(clay&&ptrs.size===1){const P=meridianPt(e);if(P){hit=false;hitMax=false;let dr=(wph===2&&clay.v1)?((e.clientX-clay.s0[0])*clay.v1[0]+(e.clientY-clay.s0[1])*clay.v1[1])/Math.max(1,clay.v1[0]*clay.v1[0]+clay.v1[1]*clay.v1[1]):clay.side*(P.x-clay.P0.x),dH=H=>clamp(H,LIM[cat].H[0],LIM[cat].H[1]),H1=clay.H0;
+    if(wph===1){const mn=minR(),mx=LIM[cat].W[1]/2,wf=j=>Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2));let room=1e9,d1=dr;clay.base.forEach((v,j)=>{const w=wf(j);if(w>.25)room=Math.min(room,((dr>0?mx-v:v-mn)/w))});d1=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(d1)<Math.abs(dr)-.4)hit=true;if(dr>0&&Math.abs(d1)<Math.abs(dr)-.4)hitMax=true;
+    setMM(limit1D(clay.base.map((v,j)=>v+d1*wf(j))).map(crmm),H1)}else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=Math.min(brushSg()+.2,brushSg()+.015*Math.abs(dr)),sy=Math.min(brushSy()+.04,brushSy()+.0015*Math.abs(dr));let pr=new Array(N).fill(0);
      const th0=clay.th<0?clay.th+2*Math.PI:clay.th,wA=[],wJ=[];for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-th0);da=Math.min(da,2*Math.PI-da);wA.push(Math.exp(-.5*da*da/(sg*sg)))}for(let j=0;j<N;j++)wJ.push(Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/sy,2)));
      {let room=1e9;for(let a=0;a<NA;a++)for(let j=0;j<N;j++){const w=wA[a]*wJ[j];if(w>.25)room=Math.min(room,((dr>0?mx-clay.baseR[a*N+j]:clay.baseR[a*N+j]-mn)/w))}
-      const e=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(e)<Math.abs(dr)-.4)hit=true;dr=e}
+      const e=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(e)<Math.abs(dr)-.4)hit=true;if(dr>0&&Math.abs(e)<Math.abs(dr)-.4)hitMax=true;dr=e}
      for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-(clay.th<0?clay.th+2*Math.PI:clay.th));da=Math.min(da,2*Math.PI-da);const wa=Math.exp(-.5*da*da/(sg*sg));
       for(let j=0;j<N;j++){const wj=Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/sy,2));let v=clay.baseR[a*N+j]+dr*wa*wj;if(v<mn){hit=true;v=mn}R[a*N+j]=Math.min(v,mx)}}
      {/* 많이 당겼을 때 뾰족한 꼭짓점이 생기지 않도록, 누른 자리 둘레만 가볍게 문지른다 */
       const kk=Math.min(1,Math.abs(dr)/6);if(kk>.05){for(let it=0;it<3;it++){const T=R.slice();for(let a=0;a<NA;a++){const w1=wA[a];if(w1<.03)continue;const a0=(a+NA-1)%NA,a2=(a+1)%NA;for(let j=1;j<N-1;j++){const w=w1*wJ[j];if(w<.03)continue;const avg=(T[a0*N+j]+T[a2*N+j]+T[a*N+j-1]+T[a*N+j+1]+4*T[a*N+j])/8;R[a*N+j]=T[a*N+j]+(avg-T[a*N+j])*Math.min(1,w*2)*.6*kk}}}}}
      limitSlope(R);for(let i=0;i<R.length;i++){if(R[i]<mn){hit=true;R[i]=mn}else if(R[i]>mx)R[i]=mx}
      for(let a=0;a<NA;a++)for(let j=0;j<N;j++)if(R[a*N+j]>pr[j])pr[j]=R[a*N+j];
-     setMM(pr,S.H)}clay.chg=true;if(hit)wNote=Tr('벽 두께 3mm를 지키려고 지름을 '+Math.round(2*minR())+'mm보다 좁게는 줄일 수 없어요.','Diameter can\'t go below '+Math.round(2*minR())+'mm to keep the 3mm wall.');else wNote='';sync()}
+     setMM(pr,S.H)}clay.chg=true;if(hit)wNote=Tr('벽 두께 3mm를 지키려고 지름을 '+Math.round(2*minR())+'mm보다 좁게는 줄일 수 없어요.','Diameter can\'t go below '+Math.round(2*minR())+'mm to keep the 3mm wall.');else if(hitMax)wNote=Tr('이미 최대 지름('+Math.round(2*LIM[cat].W[1]/2)+'mm)이에요. 더 늘릴 수 없어요.','Already at the maximum diameter ('+Math.round(LIM[cat].W[1])+'mm). It can\'t get any wider.');else wNote='';sync()}
    ptrs.set(e.pointerId,[e.clientX,e.clientY]);return}
   if(tap&&!tap.moved){if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<6)return;tap.moved=true}
   if(ptrs.size==2){const q=[...ptrs.entries()].find(([k])=>k!==e.pointerId)[1];zoom=clamp(zoom*Math.hypot(o[0]-q[0],o[1]-q[1])/Math.max(1,Math.hypot(e.clientX-q[0],e.clientY-q[1])),.4,2.5)}
@@ -1485,7 +1486,9 @@ function applyLang(){
 }
 {let n0=0;$('sl').addEventListener('input',()=>{n0=msgN},true);$('sl').addEventListener('input',()=>{if(msgN===n0&&stage==='body')msg(INTRO())})}
 $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(INTRO())});
-function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hidden=!on;$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
+
+const brushSg=()=>.18+.42*(BRUSH-1)/9,brushSy=()=>.06+.12*(BRUSH-1)/9;
+function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hidden=!on;{const bb=document.getElementById('brushBox');if(bb){bb.hidden=!on;const sl=document.getElementById('s_brush');if(sl&&!sl.dataset.on){sl.dataset.on='1';sl.addEventListener('input',()=>{BRUSH=+sl.value;document.getElementById('o_brush').textContent=' '+BRUSH+' / 10'})}document.getElementById('o_brush').textContent=' '+BRUSH+' / 10'}}$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
 function newClay(){WF=null;WF0=null;wph=1;if(stage==='body')$('bodyB').hidden=false;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()});
