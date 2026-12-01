@@ -761,7 +761,7 @@ function wStrain(c){
  const a0=ang([0,0]);let tilt=0,vary=0;
  for(const q of pts){const a=ang(q);tilt=Math.max(tilt,Math.hypot(a[0],a[1]));vary=Math.max(vary,Math.hypot(a[0]-a0[0],a[1]-a0[1]))}
  return{tilt,vary}}
-const STRAIN_TILT=38,STRAIN_VARY=24;
+const STRAIN_TILT=55,STRAIN_VARY=40;
 function mapPt(th0,s0,u,v,d){
  const a=atArc(s0+v),k=1/Math.sqrt(1+a.sl*a.sl),nr=k,ny=-a.sl*k;
  if(isRect()){
@@ -903,7 +903,7 @@ function check(c){
   for(const[u,v]of Lc.bpts){const g=sqGeo(atArc(c.s0+v).r);let w=((sqSg(an0,g)+u+g.cx)%g.P+g.P)%g.P,k=0;for(;k<3;k++){const L=2*(k%2?g.cz:g.cx)+g.A;if(w<L)break;w-=L}if(w>2*(k%2?g.cz:g.cx)-M||w<M)return Tr('모서리가 각져서 이 부분에는 장식을 달 수 없어요. 평평한 면에 놓거나, 성형에서 모서리 둥글기를 '+CORNER_OK+'mm 이상으로 키워 주세요.','This corner is too sharp for a decoration. Place it on a flat side, or set the corner roundness to '+CORNER_OK+'mm or more.')}
  }
  const Rc=Lc.Rm;
- if(WHEEL&&WF&&wph===2){const sx=wStrain(c);if(sx.tilt>STRAIN_TILT||sx.vary>STRAIN_VARY)return Tr('이 자리는 경사가 크거나 깊게 파여 있어서 모양이 변형돼요. 더 완만한 곳에 놓아 주세요.','Too steep or deeply dented here; the shape would distort. Pick a gentler spot.')}
+ if(WHEEL&&WF&&wph===2){const sx=wStrain(c);if(sx.tilt>STRAIN_TILT){const m=Math.round(sx.tilt)+'° (한도 '+STRAIN_TILT+'°)';return Tr('이 자리는 표면이 너무 가팔라요: 기울기 '+m+'. 더 완만한 곳에 놓아 주세요.','Surface too steep here: tilt '+Math.round(sx.tilt)+'° (limit '+STRAIN_TILT+'°). Pick a gentler spot.')}if(sx.vary>STRAIN_VARY){const m=Math.round(sx.vary)+'° (한도 '+STRAIN_VARY+'°)';return Tr('이 자리는 표면이 깊게 파이거나 휘어 있어요: 기울기 변화 '+m+'. 더 평평한 곳에 놓아 주세요.','Surface too curved/dented here: variation '+Math.round(sx.vary)+'° (limit '+STRAIN_VARY+'°). Pick a flatter spot.')}}
  for(const e of decos){
   const Le=LR(e),Pe=Le.loc,Re=Le.Rm;
   let dx;if(isRect()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2,ae=sqAnchor(ge,e.th),ac=sqAnchor(gc,c.th);let dd=sqSg(ae,gc)-sqSg(ac,gc);dx=((dd+PP/2)%PP+PP)%PP-PP/2}
