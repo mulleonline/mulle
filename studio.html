@@ -191,7 +191,7 @@ const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.
 const DK={"04 / Rounding": "04 / 마감 라운딩", "05 / Drain holes": "05 / 배수구멍", "None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "02 / Dimensions (mm)": "02 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches||WHEEL?x.replace(/^\d\d \/ /,''):x;
 const WHEEL=new URLSearchParams(location.search).get('mode')==='wheel';
-let wNote='',WF=null; /* WF: 물레 모드의 비대칭 점토 {R: 각도(NA) x 높이(N) 바깥 반지름 mm} */
+let wNote='',WF=null,wph=1; /* wph: 1=원형 빚기, 2=눌러서 비대칭 만들기 */ /* WF: 물레 모드의 비대칭 점토 {R: 각도(NA) x 높이(N) 바깥 반지름 mm} */
 const NA=96;
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const CORNER_OK=5; /* 사각 화분: 모서리 반지름이 이 값 이상이면 모서리에도 장식 가능 */
@@ -363,14 +363,14 @@ function fit(){if(!R)return;const b=$('v3c').getBoundingClientRect();R.setSize(b
 if(R){
  const c=R.domElement;
  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);tap=ptrs.size===1?{x:e.clientX,y:e.clientY,moved:false}:null;
-  if(ptrs.size>1)clay=null;else if(WHEEL&&stage==='body'){const h=hitSurface(e),P=meridianPt(e);if(h&&P){push();hit=false;wNote='';const hw=S.W/2,fr=clamp(h.y/S.H,.3,1);if(!WF){WF={R:new Float32Array(NA*N)};for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF.R[a*N+j]=S.prof[j]*hw}hist[hist.length-1].wf=WF.R.slice();clay={P0:P,side:P.x>=0?1:-1,fi:clamp(h.y/S.H,0,1),th:h.th,fr,H0:S.H,baseR:WF.R.slice(),chg:false}}}});
+  if(ptrs.size>1)clay=null;else if(WHEEL&&stage==='body'){const h=hitSurface(e),P=meridianPt(e);if(h&&P){push();hit=false;wNote='';const hw=S.W/2,fr=clamp(h.y/S.H,.3,1);if(wph===2)hist[hist.length-1].wf=WF.R.slice();clay={P0:P,side:P.x>=0?1:-1,fi:clamp(h.y/S.H,0,1),th:h.th,fr,H0:S.H,base:S.prof.map(v=>v*hw),baseR:wph===2?WF.R.slice():null,chg:false}}}});
  c.addEventListener('pointermove',e=>{const o=ptrs.get(e.pointerId);
   if(!o){if(stage==='decorate'&&e.pointerType==='mouse')hover(e);return}
   if(clay&&ptrs.size===1){const P=meridianPt(e);if(P){hit=false;const dr=clay.side*(P.x-clay.P0.x),dH=H=>clamp(H,LIM[cat].H[0],LIM[cat].H[1]),H1=dH(clay.H0+(P.y-clay.P0.y)/clay.fr);
-    {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=.5;let pr=new Array(N).fill(0);
+    if(wph===1)setMM(clay.base.map((v,j)=>crmm(v+dr*Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2)))),H1);else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=.5;let pr=new Array(N).fill(0);
      for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-(clay.th<0?clay.th+2*Math.PI:clay.th));da=Math.min(da,2*Math.PI-da);const wa=Math.exp(-.5*da*da/(sg*sg));
       for(let j=0;j<N;j++){const wj=Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2));let v=clay.baseR[a*N+j]+dr*wa*wj;if(v<mn){hit=true;v=mn}R[a*N+j]=Math.min(v,mx);if(R[a*N+j]>pr[j])pr[j]=R[a*N+j]}}
-     setMM(pr,H1)}clay.chg=true;if(hit)wNote=Tr('벽 두께 3mm를 지키려고 지름을 '+Math.round(2*minR())+'mm보다 좁게는 줄일 수 없어요.','Diameter can\'t go below '+Math.round(2*minR())+'mm to keep the 3mm wall.');else wNote='';sync()}
+     setMM(pr,S.H)}clay.chg=true;if(hit)wNote=Tr('벽 두께 3mm를 지키려고 지름을 '+Math.round(2*minR())+'mm보다 좁게는 줄일 수 없어요.','Diameter can\'t go below '+Math.round(2*minR())+'mm to keep the 3mm wall.');else wNote='';sync()}
    ptrs.set(e.pointerId,[e.clientX,e.clientY]);return}
   if(tap&&!tap.moved){if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<6)return;tap.moved=true}
   if(ptrs.size==2){const q=[...ptrs.entries()].find(([k])=>k!==e.pointerId)[1];zoom=clamp(zoom*Math.hypot(o[0]-q[0],o[1]-q[1])/Math.max(1,Math.hypot(e.clientX-q[0],e.clientY-q[1])),.4,2.5)}
@@ -609,7 +609,7 @@ const REL=1.2,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높�
 const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
 let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
-const WH=()=>Tr('누른 자리만 밀리거나 늘어나요. 좌우로 끌면 모양이, 위아래로 끌면 높이가 바뀌어요. 벽 3mm · 바닥 4mm 고정.','Only the spot you press moves. Drag sideways to shape, up/down for height. Wall 3mm, floor 4mm fixed.');
+const WH=()=>wph===1?Tr('물레 위의 점토를 좌우로 끌면 둘레 전체가, 위아래로 끌면 높이가 바뀌어요. 벽 3mm · 바닥 4mm 고정. 다 되면 다음 단계로 가요.','Drag the clay sideways to shape the whole ring, up/down for height. Wall 3mm, floor 4mm fixed. Press Next when done.'):Tr('누른 자리만 밀리거나 늘어나요. 좌우로 끌어 눌러 주세요. 높이는 그대로예요. 벽 3mm · 바닥 4mm 고정.','Only the spot you press moves. Drag sideways to shape, up/down for height. Wall 3mm, floor 4mm fixed.');
 const setSum=()=>{$('sum').textContent=stage==='body'?(WHEEL?(wNote||WH())+'\n':'')+dimsMsg:dmsg};
 const refreshUndo=()=>{$('undo').disabled=stage==='body'?!hist.length:stage==='result'||!decos.length};
 
@@ -930,7 +930,7 @@ function ask(text,no,yes){return new Promise(res=>{
  document.addEventListener('keydown',kd);$('dlgNo').onclick=()=>done(false);$('dlgYes').onclick=()=>done(true);
 })}
 $('goDeco').addEventListener('click',async()=>{
- if(WHEEL){wNote=Tr('비대칭 점토를 시문 단계로 잇는 건 준비 중이에요.','Connecting uneven clay to decorating is coming soon.');setSum();return}
+ if(WHEEL){if(wph===1){wph=2;WF={R:new Float32Array(NA*N)};const hw=S.W/2;for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF.R[a*N+j]=S.prof[j]*hw;hist.length=0;wNote='';sync();msg('');return}wNote=Tr('비대칭 점토를 시문 단계로 잇는 건 준비 중이에요.','Connecting uneven clay to decorating is coming soon.');setSum();return}
  if(G.bad){msg(Tr('안쪽 공간이 너무 좁은 부분이 있어서 확정할 수 없어요. 벽을 얇게 하거나 모양을 넓혀 주세요.','Inner space is too narrow in places. Thin the wall or widen the shape.'),1);return}
  const yes=await ask(Tr('시문을 시작하면 성형한 몸체의 형태와 두께는 바꿀 수 없습니다. 성형을 다시 하려면 시문을 초기화해야 합니다.\n\n높이 '+S.H+'mm · 최대 지름 '+S.W+'mm · 벽 '+S.wall+'mm · 바닥 '+S.floor+'mm','Once you start decorating, the shape and thickness are locked. To reshape the pot, your decorations must be reset.\n\nHeight '+S.H+'mm · Max dia. '+S.W+'mm · Wall '+S.wall+'mm · Floor '+S.floor+'mm'),Tr('성형 계속하기','Keep shaping'),Tr('확정하고 시문하기','Lock and decorate'));
  if(yes)setStage('decorate');
@@ -1315,7 +1315,7 @@ function applyLang(){
 }
 {let n0=0;$('sl').addEventListener('input',()=>{n0=msgN},true);$('sl').addEventListener('input',()=>{if(msgN===n0&&stage==='body')msg(INTRO())})}
 $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(INTRO())});
-function newClay(){WF=null;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
+function newClay(){WF=null;wph=1;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
 $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
