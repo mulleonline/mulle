@@ -31,7 +31,10 @@ header{position:relative;display:flex;align-items:center;justify-content:center;
 .menu{position:absolute;left:max(14px,calc(50% - 415px + 56px));top:calc(100% - 6px);z-index:10;min-width:170px;padding:14px 18px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 .menu button{border:0;background:none;padding:0;cursor:pointer;font-size:12px;letter-spacing:.08em;color:var(--mute)}
 .menu button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.wrap{padding:0 56px;width:100%;max-width:830px;margin:0 auto}
+.wrap{padding:0 56px;width:100%;max-width:830px;margin:0 auto;display:flex;flex-direction:column;flex:1 0 auto}
+/* 선(푸터) 바로 위 이미지 3장: 물레 단면도 · 디자이너 XY축 도면 · 형태잡기 화면 */
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:48px}
+.gal img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:30px;border:1px solid #e3e3e3;box-sizing:border-box}
 .bans{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:8px 0 0}
 .ban{display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:106px;box-sizing:border-box;min-height:34px;margin:0;padding:0 10px;border:0;border-radius:999px;background:#b1f2d6;color:#111}
 .ban.off{gap:16px;min-width:180px;cursor:default}
@@ -63,7 +66,7 @@ footer .soc{display:flex;gap:16px;text-transform:uppercase}
 footer .soc a:hover{color:var(--ink)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (max-width:1180px){.cats{position:static;flex-direction:row;gap:16px;margin-bottom:22px}}
-@media (max-width:900px){header{padding:14px 54px 12px}.logo{font-size:21px}#menuBtn{left:10px}#cartBtn{right:10px}.lang{right:54px}.menu{left:10px}.wrap{padding:0 14px}.ban{padding:0 10px}.ban .t{font-size:15px}.shop{display:block;margin-top:34px}.cats{flex-direction:row;gap:16px;position:static;margin-bottom:22px}.grid{grid-template-columns:repeat(2,1fr);gap:40px 14px}.card h3{font-size:12px}.card .img{font-size:42px}footer{padding:18px 14px;margin-top:50px}}
+@media (max-width:900px){.gal{gap:8px;margin-top:34px}.gal img{border-radius:16px}header{padding:14px 54px 12px}.logo{font-size:21px}#menuBtn{left:10px}#cartBtn{right:10px}.lang{right:54px}.menu{left:10px}.wrap{padding:0 14px}.ban{padding:0 10px}.ban .t{font-size:15px}.shop{display:block;margin-top:34px}.cats{flex-direction:row;gap:16px;position:static;margin-bottom:22px}.grid{grid-template-columns:repeat(2,1fr);gap:40px 14px}.card h3{font-size:12px}.card .img{font-size:42px}footer{padding:18px 14px;margin-top:50px}}
 </style>
 </head>
 <body>
@@ -80,6 +83,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 <div class="cats" id="tabs"><button type="button" data-c="all" aria-pressed="true"></button><button type="button" data-c="pots" aria-pressed="false"></button><button type="button" data-c="acc" aria-pressed="false"></button></div>
 <div class="grid" id="grid"></div>
 </div>
+<div class="gal" id="gal"><img src="img/wheel-section.png" alt="" loading="lazy"><img src="img/designer-xy.png" alt="" loading="lazy"><img src="img/shaping.png" alt="" loading="lazy"></div>
 </div>
 <footer id="cs"><span>© MULLE!</span><span class="soc"><a href="https://www.instagram.com/mulle.on/" target="_blank" rel="noopener">Instagram</a></span></footer>
 <script src="common.js"></script>
@@ -97,7 +101,8 @@ var API=MULLE.API,PR=null,PRK='mulle_prods';
 try{var _c=JSON.parse(sessionStorage.getItem(PRK)||'null');if(_c&&_c.length)PR=_c}catch(e){}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function img(id,w){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||800)}
-function render(){var t=T[L];document.documentElement.lang=L;
+var GAL={ko:['물레 돌리기 단면도','디자이너 모드 가로·세로 도면','형태잡기 화면'],en:['Spin the wheel: cross-section','Designer mode: X·Y view','Shaping the form']};
+function render(){var t=T[L];document.documentElement.lang=L;var gi=document.querySelectorAll('#gal img');for(var g=0;g<gi.length;g++)gi[g].alt=GAL[L][g];
 for(var k in t){var el=document.getElementById(k);if(el)el.textContent=t[k]}
 document.getElementById('cartBtn').setAttribute('aria-label',t.aCart);document.getElementById('menuBtn').setAttribute('aria-label',t.aMenu);document.querySelector('.lang').setAttribute('aria-label',t.aLang);
 var tb=document.querySelectorAll('#tabs button');for(var i=0;i<tb.length;i++){var c=tb[i].getAttribute('data-c');tb[i].textContent=t[c];tb[i].setAttribute('aria-pressed',String(c===cat))}
