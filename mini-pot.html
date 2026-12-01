@@ -1014,7 +1014,7 @@ const rc=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function wScr(x,y,z){const b=R.domElement.getBoundingClientRect(),v=new THREE.Vector3(x,y,z);pot.updateMatrixWorld(true);cam.updateMatrixWorld(true);pot.localToWorld(v);v.project(cam);return[(v.x+1)/2*b.width,(1-v.y)/2*b.height]}
 function wRadScr(h){const r=rAt(h.th,h.y),sn=Math.sin(h.th),cs=Math.cos(h.th),a=wScr(r*sn,h.y,r*cs),b=wScr((r+1)*sn,h.y,(r+1)*cs);return[b[0]-a[0],b[1]-a[1]]}
 /* 바깥 면을 못 맞췄을 때(입구 안쪽, 가장자리 등): 가장 가까운 옆면을 잡는다 */
-function wNear(P){if(!P||!WF)return null;const H=S.H;if(P.y<-2||P.y>H+4)return null;const rm=Math.max(...S.prof)*S.W/2;if(Math.abs(P.x)>rm+10)return null;return{th:P.x>=0?Math.PI/2:-Math.PI/2,y:clamp(P.y,0,H)}}
+function wNear(P){if(!P||!WF)return null;const H=S.H;if(P.y<-1||P.y>H+1)return null;const th=P.x>=0?Math.PI/2:-Math.PI/2,y=clamp(P.y,0,H),rl=rAt(th,y);if(Math.abs(P.x)>rl+2.5)return null; /* 진흙 옆선에서 2.5mm 넘게 떨어진 곳(바깥)은 잡지 않는다 */return{th,y}}
 
 function hitSurface(e){
  if(!R||!outerMesh)return null;
