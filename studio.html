@@ -1681,13 +1681,68 @@ function openAdmin(){
   const go=async()=>{g.disabled=true;note(m,AK('확인하는 중이에요…'));try{const j=await call({action:'verify',code:cd.value.trim()});if(j.ok){token=j.token;wasInit=!!j.initial;saveSess();panel(j.initial)}else{note(m,ERR[j.err]||ERR.fail);g.disabled=false;if(j.err==='tries'||j.err==='expired')setTimeout(step1,1500)}}catch(e){note(m,ERR.fail);g.disabled=false}};
   g.onclick=go;cd.onkeydown=e=>{if(e.key==='Enter')go()}
  }
+
+ /* ---------- 상품 등록 (메인 페이지 · 상세 페이지에 나와요) ---------- */
+ function prodPanel(X){
+  const CATS=[['pots','화분'],['acc','소품']],pimg=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||200);
+  let list=[];
+  const shrink=(file,mx,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
+  const load=async()=>{X.innerHTML='';X.appendChild(E('p',AK('불러오는 중이에요…'))).className='st';try{const j=await call({action:'prodList',token});if(j.ok){list=j.products;show()}else if(j.err==='auth'){clearSess();step1()}else X.firstChild.textContent=AK('불러오지 못했어요.')}catch(e){X.firstChild.textContent=AK('불러오지 못했어요.')}};
+  const show=()=>{
+   X.innerHTML='';
+   const top=E('div');top.className='acts';const add=E('button','+ '+AK('상품 추가'));add.className='btn primary';add.onclick=()=>form(null);top.appendChild(add);X.appendChild(top);
+   const hint=E('p',AK('여기서 등록한 상품이 메인 페이지에 나와요. 등록한 분류(화분/소품)별로 나뉘어 보이고, 눌러서 들어가는 상세 페이지에는 추가 사진을 올릴 수 있어요. 아직 상품이 없으면 메인 페이지에는 초안 칸이 보여요.'));hint.className='st';X.appendChild(hint);
+   CATS.forEach(([cv,cn])=>{
+    const items=list.filter(p=>p.cat===cv);X.appendChild(E('h3',AK(cn)+' ('+items.length+')')).style.marginTop='18px';
+    if(!items.length){const e0=E('p',AK('아직 없어요.'));e0.className='st';X.appendChild(e0)}
+    items.forEach((p,ix)=>{
+     const row=E('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap';
+     const im=E('div');im.style.cssText='width:48px;height:48px;flex:none;background:rgba(127,127,127,.12);overflow:hidden';if(p.thumb){const i2=E('img');i2.src=pimg(p.thumb,120);i2.alt='';i2.style.cssText='width:100%;height:100%;object-fit:cover;display:block';im.appendChild(i2)}
+     const nm=E('div');nm.style.cssText='flex:1;min-width:140px;font-size:13px';nm.append(E('div',p.nk));const sb=E('div',(p.price||AK('가격 미정'))+(p.photos&&p.photos.length?' · '+AK('추가 사진')+' '+p.photos.length:''));sb.style.cssText='font-size:11px;color:var(--mute)';nm.appendChild(sb);
+     const mv=async dir=>{const ids=items.map(x=>x.id),j=ix+dir;if(j<0||j>=ids.length)return;[ids[ix],ids[j]]=[ids[j],ids[ix]];try{await call({action:'prodOrder',token,ids});await load()}catch(e){}};
+     const up=E('button','↑'),dn=E('button','↓'),vis=E('button',p.vis?AK('노출 중'):AK('숨김')),ed=E('button',AK('수정')),dl=E('button',AK('삭제'));[up,dn,vis,ed,dl].forEach(b=>b.className='btn');
+     up.disabled=ix===0;dn.disabled=ix===items.length-1;up.onclick=()=>mv(-1);dn.onclick=()=>mv(1);
+     vis.setAttribute('aria-pressed',String(p.vis));vis.onclick=async()=>{vis.disabled=true;try{await call({action:'prodVis',token,id:p.id,vis:!p.vis});await load()}catch(e){vis.disabled=false}};
+     ed.onclick=()=>form(p);
+     dl.onclick=async()=>{if(!confirm(AK('이 상품을 삭제할까요? 사진도 함께 삭제돼요.')))return;dl.disabled=true;try{await call({action:'prodDel',token,id:p.id});await load()}catch(e){dl.disabled=false}};
+     row.append(im,nm,up,dn,vis,ed,dl);X.appendChild(row)})});
+  };
+  function form(p){
+   X.innerHTML='';X.appendChild(E('h3',p?AK('상품 수정'):AK('상품 추가')));
+   const fld=(label,el)=>{const l=E('label');l.className='fld';l.appendChild(E('span',label));l.appendChild(el);X.appendChild(l);return el};
+   const inp=(v,ph)=>{const i=E('input');i.type='text';i.value=v||'';if(ph)i.placeholder=ph;return i};
+   const sel=E('select');CATS.forEach(([cv,cn])=>{const o=E('option',cn);o.value=cv;sel.appendChild(o)});sel.value=p?p.cat:'pots';sel.style.cssText='display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';
+   fld(AK('분류'),sel);
+   const nk=fld(AK('이름 (한국어)'),inp(p&&p.nk));const ne=fld(AK('이름 (영어, 비우면 한국어로 보여요)'),inp(p&&p.ne));
+   const pr=fld(AK('가격 (예: 35,000원)'),inp(p&&p.price));
+   const dk=fld(AK('설명 (한국어)'),E('textarea'));dk.rows=5;dk.value=p?p.dk:'';const de=fld(AK('설명 (영어, 비우면 한국어로 보여요)'),E('textarea'));de.rows=5;de.value=p?p.de:'';
+   /* 대표 사진 (목록 칸에 나오는 한 장) */
+   let thumbData=null;const tw=E('div');tw.style.cssText='display:flex;align-items:center;gap:10px;margin:0 0 12px';
+   const tp=E('div');tp.style.cssText='width:96px;height:96px;background:rgba(127,127,127,.12);overflow:hidden;flex:none';const timg=E('img');timg.alt='';timg.style.cssText='width:100%;height:100%;object-fit:cover;display:block';if(p&&p.thumb){timg.src=pimg(p.thumb,300);tp.appendChild(timg)}
+   const tf=E('input');tf.type='file';tf.accept='image/*';tf.onchange=async()=>{if(!tf.files[0])return;try{thumbData=await shrink(tf.files[0],1000,.82);timg.src=thumbData;if(!timg.parentNode)tp.appendChild(timg)}catch(e){note(m,AK('사진을 읽지 못했어요.'))}};
+   const tl=E('div');tl.append(E('div',AK('대표 사진 (목록에 나오는 한 장)')),tf);tl.firstChild.style.cssText='font-size:11px;color:var(--mute);margin-bottom:4px';tw.append(tp,tl);X.appendChild(tw);
+   /* 상세 페이지 추가 사진 */
+   let keep=p?p.photos.slice():[],added=[];const pw=E('div');pw.style.cssText='margin:0 0 12px';pw.appendChild(E('div',AK('상세 페이지 추가 사진 (최대 10장)'))).style.cssText='font-size:11px;color:var(--mute);margin-bottom:4px';
+   const grid=E('div');grid.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px';pw.appendChild(grid);
+   const redraw=()=>{grid.innerHTML='';const cell=(src,onx)=>{const c=E('div');c.style.cssText='position:relative;width:72px;height:72px;background:rgba(127,127,127,.12)';const i=E('img');i.src=src;i.alt='';i.style.cssText='width:100%;height:100%;object-fit:cover;display:block';const x=E('button','×');x.type='button';x.style.cssText='position:absolute;top:0;right:0;width:20px;height:20px;padding:0;border:0;background:#111;color:#fff;cursor:pointer;line-height:20px';x.onclick=onx;c.append(i,x);grid.appendChild(c)};keep.forEach((id,i)=>cell(pimg(id,200),()=>{keep.splice(i,1);redraw()}));added.forEach((d,i)=>cell(d,()=>{added.splice(i,1);redraw()}))};redraw();
+   const pf=E('input');pf.type='file';pf.accept='image/*';pf.multiple=true;pf.onchange=async()=>{for(const f of [...pf.files]){if(keep.length+added.length>=10){note(m,AK('추가 사진은 최대 10장이에요.'));break}try{added.push(await shrink(f,1400,.82))}catch(e){}}pf.value='';redraw()};pw.appendChild(pf);X.appendChild(pw);
+   const vl=E('label');vl.className='fld';const vc=E('input');vc.type='checkbox';vc.checked=p?p.vis:true;vc.style.cssText='display:inline-block;width:auto;margin:0 6px 0 0;vertical-align:middle';vl.append(vc,E('span',AK('메인 페이지에 노출')));X.appendChild(vl);
+   const m=E('p');m.className='st';X.appendChild(m);
+   const a=E('div');a.className='acts';const cn=E('button',AK('취소'));cn.className='btn';const sv=E('button',AK('저장'));sv.className='btn primary';a.append(cn,sv);X.appendChild(a);
+   cn.onclick=show;
+   sv.onclick=async()=>{if(!nk.value.trim()){note(m,AK('한국어 이름을 입력해 주세요.'));return}sv.disabled=true;note(m,AK('저장하는 중이에요… (사진이 많으면 조금 걸려요)'));
+    try{const j=await call({action:'prodSave',token,id:p?p.id:'',cat:sel.value,nk:nk.value,ne:ne.value,price:pr.value,dk:dk.value,de:de.value,vis:vc.checked,thumb:thumbData||undefined,keepPhotos:keep,newPhotos:added});
+     if(j.ok){try{sessionStorage.removeItem('mulle_prods')}catch(e){}await load()}else{note(m,j.err==='auth'?AK('로그인이 만료됐어요. 다시 로그인해 주세요.'):AK('저장하지 못했어요.'));sv.disabled=false}}catch(e){note(m,AK('저장하지 못했어요. 잠시 뒤에 다시 해 주세요.'));sv.disabled=false}};
+  }
+  load();
+ }
  function panel(initial){
   B.innerHTML='';setTop(true);
   if(initial){const w=E('p',AK('처음 비밀번호를 쓰고 있어요. 「비밀번호」 탭에서 꼭 바꿔 주세요.'));w.className='onote';B.appendChild(w)}
   const tabs=E('div');tabs.style.cssText='display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap';B.appendChild(tabs);
-  const PO=E('div'),PS=E('div'),PP=E('div');B.append(PO,PS,PP);
-  [[AK('주문'),PO],[AK('보관 설정'),PS],[AK('비밀번호'),PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(i===0));
-   b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PO,PS,PP].forEach((x,k)=>{x.hidden=k!==i})};tabs.appendChild(b);el.hidden=i!==0});
+  const PO=E('div'),PX=E('div'),PS=E('div'),PP=E('div');B.append(PO,PX,PS,PP);
+  [[AK('주문'),PO],[AK('상품'),PX],[AK('보관 설정'),PS],[AK('비밀번호'),PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(i===0));
+   b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PO,PX,PS,PP].forEach((x,k)=>{x.hidden=k!==i});if(el===PX&&!PX.dataset.ready){PX.dataset.ready='1';prodPanel(PX)}};tabs.appendChild(b);el.hidden=i!==0});
   {const bar=E('div');bar.style.cssText='margin:0 0 14px;padding:10px 12px;border:1px solid var(--line)';
    const r1=E('div');r1.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
    const dot=E('span');dot.style.cssText='width:10px;height:10px;border-radius:50%;background:#2e9e5b;flex:none';const tx=E('span',AK('주문 접수 중'));tx.style.cssText='font-size:13px;flex:1;min-width:150px';
