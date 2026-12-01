@@ -228,7 +228,7 @@ function openAdmin(){
     items.forEach((p,ix)=>{
      const row=E('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap';
      const im=E('div');im.style.cssText='width:48px;height:48px;flex:none;background:rgba(127,127,127,.12);overflow:hidden';if(p.thumb){const i2=E('img');i2.src=pimg(p.thumb,120);i2.alt='';i2.style.cssText='width:100%;height:100%;object-fit:cover;display:block';im.appendChild(i2)}
-     const nm=E('div');nm.style.cssText='flex:1;min-width:140px;font-size:13px';nm.append(E('div',p.nk));const sb=E('div',(p.price||AK('가격 미정'))+(p.photos&&p.photos.length?' · '+AK('추가 사진')+' '+p.photos.length:''));sb.style.cssText='font-size:11px;color:var(--mute)';nm.appendChild(sb);
+     const nm=E('div');nm.style.cssText='flex:1;min-width:140px;font-size:13px';nm.append(E('div',p.nk));const sb=E('div',(MULLE.money(p.price,'ko')||AK('가격 미정'))+(p.photos&&p.photos.length?' · '+AK('추가 사진')+' '+p.photos.length:''));sb.style.cssText='font-size:11px;color:var(--mute)';nm.appendChild(sb);
      const mv=async dir=>{const ids=items.map(x=>x.id),j=ix+dir;if(j<0||j>=ids.length)return;[ids[ix],ids[j]]=[ids[j],ids[ix]];try{await call({action:'prodOrder',token,ids});await load()}catch(e){}};
      const up=E('button','↑'),dn=E('button','↓'),vis=E('button',p.vis?AK('노출 중'):AK('숨김')),ed=E('button',AK('수정')),dl=E('button',AK('삭제'));[up,dn,vis,ed,dl].forEach(b=>b.className='btn');
      up.disabled=ix===0;dn.disabled=ix===items.length-1;up.onclick=()=>mv(-1);dn.onclick=()=>mv(1);
@@ -244,7 +244,7 @@ function openAdmin(){
    const sel=E('select');CATS.forEach(([cv,cn])=>{const o=E('option',cn);o.value=cv;sel.appendChild(o)});sel.value=p?p.cat:'pots';sel.style.cssText='display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';
    fld(AK('분류'),sel);
    const nk=fld(AK('이름 (한국어)'),inp(p&&p.nk));const ne=fld(AK('이름 (영어, 비우면 한국어로 보여요)'),inp(p&&p.ne));
-   const pr=fld(AK('가격 (예: 35,000원)'),inp(p&&p.price));
+   const pr=fld(AK('가격 (숫자만 적으면 단위 「원」이 자동으로 붙어요)'),inp(p&&p.price,'35000'));pr.inputMode='numeric';const pvw=E('div');pvw.style.cssText='font-size:12px;color:#888;margin-top:4px';pr.parentElement.appendChild(pvw);const pvUp=()=>{const v=MULLE.money(pr.value,'ko');pvw.textContent=v&&v!==pr.value.trim()?'→ '+v:''};pr.addEventListener('input',pvUp);pvUp();
    const dk=fld(AK('설명 (한국어)'),E('textarea'));dk.rows=5;dk.value=p?p.dk:'';const de=fld(AK('설명 (영어, 비우면 한국어로 보여요)'),E('textarea'));de.rows=5;de.value=p?p.de:'';
    /* 대표 사진 (목록 칸에 나오는 한 장) */
    let thumbData=null;const tw=E('div');tw.style.cssText='display:flex;align-items:center;gap:10px;margin:0 0 12px';
