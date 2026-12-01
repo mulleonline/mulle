@@ -410,12 +410,14 @@ if(R){
   if(!o){if(stage==='decorate'&&e.pointerType==='mouse')hover(e);return}
   if(clay&&ptrs.size===1){const P=meridianPt(e);if(P){hit=false;let dr=clay.side*(P.x-clay.P0.x),dH=H=>clamp(H,LIM[cat].H[0],LIM[cat].H[1]),H1=clay.H0;
     if(wph===1){const mn=minR(),mx=LIM[cat].W[1]/2,wf=j=>Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2));let room=1e9,d1=dr;clay.base.forEach((v,j)=>{const w=wf(j);if(w>.25)room=Math.min(room,((dr>0?mx-v:v-mn)/w))});d1=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(d1)<Math.abs(dr)-.4)hit=true;
-    setMM(limit1D(clay.base.map((v,j)=>v+d1*wf(j))).map(crmm),H1)}else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=.5;let pr=new Array(N).fill(0);
-     const th0=clay.th<0?clay.th+2*Math.PI:clay.th,wA=[],wJ=[];for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-th0);da=Math.min(da,2*Math.PI-da);wA.push(Math.exp(-.5*da*da/(sg*sg)))}for(let j=0;j<N;j++)wJ.push(Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2)));
+    setMM(limit1D(clay.base.map((v,j)=>v+d1*wf(j))).map(crmm),H1)}else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=Math.min(1.3,.5+.07*Math.abs(dr)),sy=Math.min(.3,.15+.007*Math.abs(dr));let pr=new Array(N).fill(0);
+     const th0=clay.th<0?clay.th+2*Math.PI:clay.th,wA=[],wJ=[];for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-th0);da=Math.min(da,2*Math.PI-da);wA.push(Math.exp(-.5*da*da/(sg*sg)))}for(let j=0;j<N;j++)wJ.push(Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/sy,2)));
      {let room=1e9;for(let a=0;a<NA;a++)for(let j=0;j<N;j++){const w=wA[a]*wJ[j];if(w>.25)room=Math.min(room,((dr>0?mx-clay.baseR[a*N+j]:clay.baseR[a*N+j]-mn)/w))}
       const e=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(e)<Math.abs(dr)-.4)hit=true;dr=e}
      for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-(clay.th<0?clay.th+2*Math.PI:clay.th));da=Math.min(da,2*Math.PI-da);const wa=Math.exp(-.5*da*da/(sg*sg));
-      for(let j=0;j<N;j++){const wj=Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2));let v=clay.baseR[a*N+j]+dr*wa*wj;if(v<mn){hit=true;v=mn}R[a*N+j]=Math.min(v,mx)}}
+      for(let j=0;j<N;j++){const wj=Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/sy,2));let v=clay.baseR[a*N+j]+dr*wa*wj;if(v<mn){hit=true;v=mn}R[a*N+j]=Math.min(v,mx)}}
+     {/* 많이 당겼을 때 뾰족한 꼭짓점이 생기지 않도록, 누른 자리 둘레만 가볍게 문지른다 */
+      const kk=Math.min(1,Math.abs(dr)/6);if(kk>.05){for(let it=0;it<3;it++){const T=R.slice();for(let a=0;a<NA;a++){const w1=wA[a];if(w1<.03)continue;const a0=(a+NA-1)%NA,a2=(a+1)%NA;for(let j=1;j<N-1;j++){const w=w1*wJ[j];if(w<.03)continue;const avg=(T[a0*N+j]+T[a2*N+j]+T[a*N+j-1]+T[a*N+j+1]+4*T[a*N+j])/8;R[a*N+j]=T[a*N+j]+(avg-T[a*N+j])*Math.min(1,w*2)*.6*kk}}}}}
      limitSlope(R);for(let i=0;i<R.length;i++){if(R[i]<mn){hit=true;R[i]=mn}else if(R[i]>mx)R[i]=mx}
      for(let a=0;a<NA;a++)for(let j=0;j<N;j++)if(R[a*N+j]>pr[j])pr[j]=R[a*N+j];
      setMM(pr,S.H)}clay.chg=true;if(hit)wNote=Tr('벽 두께 3mm를 지키려고 지름을 '+Math.round(2*minR())+'mm보다 좁게는 줄일 수 없어요.','Diameter can\'t go below '+Math.round(2*minR())+'mm to keep the 3mm wall.');else wNote='';sync()}
