@@ -238,6 +238,8 @@ const push=()=>{hist.push({wf:WF?WF.R.slice():null,prof:S.prof.slice(),H:S.H,W:S
 const smooth=(p,n)=>{for(let k=0;k<n;k++){const q=p;p=q.map((v,i)=>i==0||i==N-1?v:(q[i-1]+2*v+q[i+1])/4)}return p};
 /* 벽 두께를 지키기 위한 바깥 반지름 최소값(mm) — 이보다 좁아지면 안쪽 공간이 사라져 벽이 얇아진다 */
 const minR=()=>S.wall+MINI;
+/* 한계(최대·최소 반지름)에 닿아도 평평하게 잘리지 않게: 밀어 올리는 크기를 '꼭대기가 한계에 닿는 만큼'까지만 허용하고, 가까워질수록 천천히 늘어나게 한다 */
+function ampLim(room,dr,L){if(!dr)return 0;const sg=Math.sign(dr);if(!(room<1e8))return dr;if(room<=1e-6)return 0;return sg*room*Math.tanh(Math.abs(dr)/room)}
 const crmm=v=>{const m=minR();if(v<m-1e-6){hit=true;return m}return Math.min(v,LIM[cat].W[1]/2)};
 
 /* ---------- 3D ---------- */
@@ -406,8 +408,12 @@ if(R){
   if(ptrs.size>1)clay=null;else if(WHEEL&&stage==='body'){const h=hitSurface(e),P=meridianPt(e);if(h&&P){push();hit=false;wNote='';const hw=S.W/2,fr=clamp(h.y/S.H,.3,1);if(wph===2)hist[hist.length-1].wf=WF.R.slice();clay={P0:P,side:P.x>=0?1:-1,fi:clamp(h.y/S.H,0,1),th:h.th,fr,H0:S.H,base:S.prof.map(v=>v*hw),baseR:wph===2?WF.R.slice():null,chg:false}}}});
  c.addEventListener('pointermove',e=>{const o=ptrs.get(e.pointerId);
   if(!o){if(stage==='decorate'&&e.pointerType==='mouse')hover(e);return}
-  if(clay&&ptrs.size===1){const P=meridianPt(e);if(P){hit=false;const dr=clay.side*(P.x-clay.P0.x),dH=H=>clamp(H,LIM[cat].H[0],LIM[cat].H[1]),H1=clay.H0;
-    if(wph===1)setMM(limit1D(clay.base.map((v,j)=>v+dr*Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2)))).map(crmm),H1);else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=.5;let pr=new Array(N).fill(0);
+  if(clay&&ptrs.size===1){const P=meridianPt(e);if(P){hit=false;let dr=clay.side*(P.x-clay.P0.x),dH=H=>clamp(H,LIM[cat].H[0],LIM[cat].H[1]),H1=clay.H0;
+    if(wph===1){const mn=minR(),mx=LIM[cat].W[1]/2,wf=j=>Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2));let room=1e9,d1=dr;clay.base.forEach((v,j)=>{const w=wf(j);if(w>.25)room=Math.min(room,((dr>0?mx-v:v-mn)/w))});d1=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(d1)<Math.abs(dr)-.4)hit=true;
+    setMM(limit1D(clay.base.map((v,j)=>v+d1*wf(j))).map(crmm),H1)}else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=.5;let pr=new Array(N).fill(0);
+     const th0=clay.th<0?clay.th+2*Math.PI:clay.th,wA=[],wJ=[];for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-th0);da=Math.min(da,2*Math.PI-da);wA.push(Math.exp(-.5*da*da/(sg*sg)))}for(let j=0;j<N;j++)wJ.push(Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2)));
+     {let room=1e9;for(let a=0;a<NA;a++)for(let j=0;j<N;j++){const w=wA[a]*wJ[j];if(w>.25)room=Math.min(room,((dr>0?mx-clay.baseR[a*N+j]:clay.baseR[a*N+j]-mn)/w))}
+      const e=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(e)<Math.abs(dr)-.4)hit=true;dr=e}
      for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-(clay.th<0?clay.th+2*Math.PI:clay.th));da=Math.min(da,2*Math.PI-da);const wa=Math.exp(-.5*da*da/(sg*sg));
       for(let j=0;j<N;j++){const wj=Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2));let v=clay.baseR[a*N+j]+dr*wa*wj;if(v<mn){hit=true;v=mn}R[a*N+j]=Math.min(v,mx)}}
      limitSlope(R);for(let i=0;i<R.length;i++){if(R[i]<mn){hit=true;R[i]=mn}else if(R[i]>mx)R[i]=mx}
@@ -514,7 +520,8 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
  if(!mode)return;const[x,y]=pos(e),[r,ym]=fromPx(x,y),sd=x>=cxm?1:-1,f=FR();hit=false;
- if(mode==='drag'){const dl=r-rs0;setMM(baseMM.map((v,j)=>crmm(v+dl*Math.exp(-.5*Math.pow((j/(N-1)-fi)/.13,2)))),S.H);chg=true}
+ if(mode==='drag'){let dl=r-rs0;{const mn=minR(),mx=LIM[cat].W[1]/2;let room=1e9;baseMM.forEach((v,j)=>{const w=Math.exp(-.5*Math.pow((j/(N-1)-fi)/.13,2));if(w>.25)room=Math.min(room,((dl>0?mx-v:v-mn)/w))});const e=ampLim(Math.max(0,room),dl);if(Math.abs(e)<Math.abs(dl)-.4&&dl<0)hit=true;dl=e}
+  setMM(limit1D(baseMM.map((v,j)=>v+dl*Math.exp(-.5*Math.pow((j/(N-1)-fi)/.13,2)))).map(crmm),S.H);chg=true}
  else{raw.push([clamp(r,0,f.w),clamp(ym,0,f.h),sd]);const q=resample(raw);if(q){setMM(q.r,q.H);chg=true;blank=false}}
  build();draw();
 });
