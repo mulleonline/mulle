@@ -38,7 +38,7 @@ main{flex:1;min-height:0;display:grid;gap:10px;padding:12px;grid-template-column
 .stage{position:relative;background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--line);overflow:hidden;min-height:0}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #c2{touch-action:pan-y}
-.stage>#undo{position:absolute;top:32px;left:10px;z-index:5;min-height:32px;padding:0 12px;font-size:12px}
+.stage>#undo,.stage>#retouch{position:absolute;top:32px;left:10px;z-index:5;min-height:32px;padding:0 12px;font-size:12px}
 .tag{position:absolute;top:8px;left:10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);pointer-events:none}
 .hint{position:absolute;left:0;right:0;bottom:0;margin:0;padding:7px 10px;font-size:11.5px;line-height:1.4;background:var(--bar);color:var(--barT);pointer-events:none;z-index:3}
 .hint::before{content:"> ";color:var(--acc);font-weight:600}
@@ -122,7 +122,7 @@ header .acts{justify-content:flex-end}
 main{padding:8px;gap:8px;grid-template-rows:36vh 30vh auto}
 main.deco{grid-template-rows:38vh auto}
 .hint{font-size:11px;padding:5px 8px;line-height:1.35}
-#v3>.tag{display:none}#v3>#undo{top:6px}
+#v3>.tag{display:none}#v3>#undo,#v3>#retouch{top:6px}
 #ptNote{display:none!important}
 .vtools{top:6px;right:6px;gap:5px}
 #orderBtn{min-height:40px;padding:0 14px;font-size:12px;bottom:46px}
@@ -191,8 +191,11 @@ const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.
 const DK={"04 / Rounding": "04 / 마감 라운딩", "05 / Drain holes": "05 / 배수구멍", "None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "02 / Dimensions (mm)": "02 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches||WHEEL?x.replace(/^\d\d \/ /,''):x;
 const WHEEL=new URLSearchParams(location.search).get('mode')==='wheel';
-let wNote='',WF=null,wph=1; /* wph: 1=원형 빚기, 2=눌러서 비대칭 만들기 */ /* WF: 물레 모드의 비대칭 점토 {R: 각도(NA) x 높이(N) 바깥 반지름 mm} */
+let wNote='',WF=null,WF0=null,wph=1; /* wph: 1=원형 빚기, 2=눌러서 비대칭 만들기 */ /* WF: 물레 모드의 비대칭 점토 {R: 각도(NA) x 높이(N) 바깥 반지름 mm} */
 const NA=96;
+const rtB=document.createElement('button');rtB.className='btn';rtB.id='retouch';rtB.hidden=true;tx(rtB,'다시 다듬기','Reshape');document.getElementById('v3').appendChild(rtB);
+rtB.addEventListener('click',()=>{if(!(WHEEL&&wph===2&&WF&&WF0))return;push();WF.R=WF0.R.slice();S.prof=WF0.prof.slice();S.W=WF0.W;wNote='';sync()});
+
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const CORNER_OK=5; /* 사각 화분: 모서리 반지름이 이 값 이상이면 모서리에도 장식 가능 */
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
@@ -535,7 +538,7 @@ function sync(){
  if(S.wall<Wl0)msg(Tr('이 모양은 벽이 더 두꺼우면 안쪽이 막혀서 벽 두께를 '+S.wall+'mm로 줄였어요.','Wall reduced to '+S.wall+'mm; thicker would close the inside.'),1);
  else if(S.W>W0)msg(Tr('벽 두께를 지키려고 최대 지름을 '+S.W+'mm로 맞췄어요.','Max diameter set to '+S.W+'mm to keep the wall.'),1);
  SL.forEach(([k])=>{$('s_'+k).value=S[k];$('o_'+k).textContent=S[k]+(k==='holes'?Tr('개',''):'mm')});
- $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();if(RNREADY)syncRound();draw();drawTop();
+ $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();if(RNREADY)syncRound();draw();drawTop();placeRetouch();
 }
 /* 탑뷰: 형태잡기 영역 오른쪽 위(컴퓨터 화면에서만). 손잡이를 끌어 가로·세로를 바꾸고, 숫자와 범위가 함께 보인다 */
 const TVW=164;
@@ -930,7 +933,7 @@ function ask(text,no,yes){return new Promise(res=>{
  document.addEventListener('keydown',kd);$('dlgNo').onclick=()=>done(false);$('dlgYes').onclick=()=>done(true);
 })}
 $('goDeco').addEventListener('click',async()=>{
- if(WHEEL){if(wph===1){wph=2;WF={R:new Float32Array(NA*N)};const hw=S.W/2;for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF.R[a*N+j]=S.prof[j]*hw;hist.length=0;wNote='';sync();msg('');return}wNote=Tr('비대칭 점토를 시문 단계로 잇는 건 준비 중이에요.','Connecting uneven clay to decorating is coming soon.');setSum();return}
+ if(WHEEL){if(wph===1){wph=2;WF={R:new Float32Array(NA*N)};const hw=S.W/2;for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF.R[a*N+j]=S.prof[j]*hw;WF0={R:WF.R.slice(),prof:S.prof.slice(),W:S.W};hist.length=0;wNote='';sync();msg('');return}wNote=Tr('비대칭 점토를 시문 단계로 잇는 건 준비 중이에요.','Connecting uneven clay to decorating is coming soon.');setSum();return}
  if(G.bad){msg(Tr('안쪽 공간이 너무 좁은 부분이 있어서 확정할 수 없어요. 벽을 얇게 하거나 모양을 넓혀 주세요.','Inner space is too narrow in places. Thin the wall or widen the shape.'),1);return}
  const yes=await ask(Tr('시문을 시작하면 성형한 몸체의 형태와 두께는 바꿀 수 없습니다. 성형을 다시 하려면 시문을 초기화해야 합니다.\n\n높이 '+S.H+'mm · 최대 지름 '+S.W+'mm · 벽 '+S.wall+'mm · 바닥 '+S.floor+'mm','Once you start decorating, the shape and thickness are locked. To reshape the pot, your decorations must be reset.\n\nHeight '+S.H+'mm · Max dia. '+S.W+'mm · Wall '+S.wall+'mm · Floor '+S.floor+'mm'),Tr('성형 계속하기','Keep shaping'),Tr('확정하고 시문하기','Lock and decorate'));
  if(yes)setStage('decorate');
@@ -1315,7 +1318,8 @@ function applyLang(){
 }
 {let n0=0;$('sl').addEventListener('input',()=>{n0=msgN},true);$('sl').addEventListener('input',()=>{if(msgN===n0&&stage==='body')msg(INTRO())})}
 $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(INTRO())});
-function newClay(){WF=null;wph=1;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
+function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hidden=!on;$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
+function newClay(){WF=null;WF0=null;wph=1;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
 $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
