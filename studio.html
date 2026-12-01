@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABoklEQVR4Xu3UMRHAIAAEwRAjeMC/HXxgAIrrdyX8/NzYa35w85uFF+fAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56A683QKeg7KSnQAAAABJRU5ErkJggg==">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif:wght@600&family=Noto+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif:wght@600&family=Noto+Sans:wght@600&display=swap">
 <style>
 :root{--bg:#fff;--panel:#fff;--ink:#111;--mute:#6f6f6f;--acc:#e5321f;--accT:#fff;--line:#d6d6d6;--stage:#fafafa;--bar:#111;--barT:#fff;--grid:rgba(0,0,0,.05);
---mono:"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+--mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e0e;--panel:#151515;--ink:#f1f1f1;--mute:#9a9a9a;--acc:#ff4a36;--line:#343434;--stage:#1a1a1a;--bar:#000;--grid:rgba(255,255,255,.05)}}
 :root[data-theme="dark"]{--bg:#0e0e0e;--panel:#151515;--ink:#f1f1f1;--mute:#9a9a9a;--acc:#ff4a36;--line:#343434;--stage:#1a1a1a;--bar:#000;--grid:rgba(255,255,255,.05)}
@@ -184,12 +184,14 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgText" hidden><div class="box"><p id="dlgText"></p><div class="acts"><button class="btn" id="dlgNo"></button><button class="btn primary" id="dlgYes"></button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const UIF='"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif';
+const UIF='"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
 (()=>{
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
 const DK={"04 / Rounding": "04 / 마감 라운딩", "05 / Drain holes": "05 / 배수구멍", "None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "02 / Dimensions (mm)": "02 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
-const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches?x.replace(/^\d\d \/ /,''):x;
+const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches||WHEEL?x.replace(/^\d\d \/ /,''):x;
+const WHEEL=new URLSearchParams(location.search).get('mode')==='wheel';
+let wNote='';
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const CORNER_OK=5; /* 사각 화분: 모서리 반지름이 이 값 이상이면 모서리에도 장식 가능 */
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
@@ -340,24 +342,35 @@ function build(){
 }
 
 let yaw=.6,pitch=.35,zoom=1,extraH=0,spin=false,lastT=0;const ptrs=new Map();
+let clay=null,wheelMark=null,lastDt=0,wBody=false;
+/* 포인터가 가리키는 점을 '축을 지나 카메라를 향한 면(z=0)'에 옮긴 좌표: x=반지름 방향, y=높이 */
+const mpl=new THREE.Plane(new THREE.Vector3(0,0,1),0),mpv=new THREE.Vector3();
+function meridianPt(e){if(!R)return null;const b=R.domElement.getBoundingClientRect();ndc.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1);cam.updateMatrixWorld(true);rc.setFromCamera(ndc,cam);return rc.ray.intersectPlane(mpl,mpv)?{x:mpv.x,y:mpv.y}:null}
 function fit(){if(!R)return;const b=$('v3c').getBoundingClientRect();R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height||1;cam.updateProjectionMatrix()}
 if(R){
  const c=R.domElement;
- c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);tap=ptrs.size===1?{x:e.clientX,y:e.clientY,moved:false}:null});
+ c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);tap=ptrs.size===1?{x:e.clientX,y:e.clientY,moved:false}:null;
+  if(ptrs.size>1)clay=null;else if(WHEEL&&stage==='body'){const h=hitSurface(e),P=meridianPt(e);if(h&&P){push();hit=false;wNote='';const hw=S.W/2,fr=clamp(h.y/S.H,.3,1);clay={P0:P,side:P.x>=0?1:-1,fi:clamp(h.y/S.H,0,1),fr,H0:S.H,base:S.prof.map(v=>v*hw),chg:false}}}});
  c.addEventListener('pointermove',e=>{const o=ptrs.get(e.pointerId);
   if(!o){if(stage==='decorate'&&e.pointerType==='mouse')hover(e);return}
+  if(clay&&ptrs.size===1){const P=meridianPt(e);if(P){hit=false;const dr=clay.side*(P.x-clay.P0.x),dH=H=>clamp(H,LIM[cat].H[0],LIM[cat].H[1]),H1=dH(clay.H0+(P.y-clay.P0.y)/clay.fr);
+    setMM(clay.base.map((v,j)=>crmm(v+dr*Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2)))),H1);clay.chg=true;if(hit)wNote=Tr('벽 두께 3mm를 지키려고 지름을 '+Math.round(2*minR())+'mm보다 좁게는 줄일 수 없어요.','Diameter can\'t go below '+Math.round(2*minR())+'mm to keep the 3mm wall.');else wNote='';sync()}
+   ptrs.set(e.pointerId,[e.clientX,e.clientY]);return}
   if(tap&&!tap.moved){if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<6)return;tap.moved=true}
   if(ptrs.size==2){const q=[...ptrs.entries()].find(([k])=>k!==e.pointerId)[1];zoom=clamp(zoom*Math.hypot(o[0]-q[0],o[1]-q[1])/Math.max(1,Math.hypot(e.clientX-q[0],e.clientY-q[1])),.4,2.5)}
   else{yaw+=(e.clientX-o[0])*.01;pitch=clamp(pitch+(e.clientY-o[1])*.008,-.2,1.3)}
   ptrs.set(e.pointerId,[e.clientX,e.clientY])});
- const up=e=>{if(ptrs.has(e.pointerId)&&e.type==='pointerup'&&stage==='decorate'&&tap&&!tap.moved&&ptrs.size===1)tapAt(e);ptrs.delete(e.pointerId);if(!ptrs.size)tap=null};
+ const up=e=>{if(clay){if(!clay.chg)hist.pop();clay=null;refreshUndo()}if(ptrs.has(e.pointerId)&&e.type==='pointerup'&&stage==='decorate'&&tap&&!tap.moved&&ptrs.size===1)tapAt(e);ptrs.delete(e.pointerId);if(!ptrs.size)tap=null};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
  c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!ptrs.size&&stage==='decorate'){pv=null;renderPreview()}});
  c.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.001),.4,2.5)},{passive:false});
  new ResizeObserver(fit).observe($('v3c'));
  (function loop(){requestAnimationFrame(loop);
 
-  {const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;if(spin&&stage==='result'&&!ptrs.size)yaw-=dt*.6} /* 위에서 내려다봤을 때 시계방향 */
+  {const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;lastDt=dt;if(spin&&stage==='result'&&!ptrs.size)yaw-=dt*.6} /* 위에서 내려다봤을 때 시계방향 */
+  if(WHEEL){if(wBody&&ptrs.size<2)yaw-=lastDt*1.3;
+   if(!wheelMark){wheelMark=new THREE.Mesh(new THREE.BoxGeometry(12,.8,3),new THREE.MeshBasicMaterial({color:0xe5321f}));pot.add(wheelMark)}
+   wheelMark.visible=wBody&&baseShape!=='none';wheelMark.position.set(Math.max(70,S.W/2+18)-9,.45,0)}
   pot.rotation.y=yaw;
   const t=.6306,TH=S.H+extraH,d=Math.max(TH*1.6/t,(S.W+2*Math.max(S.ex||0,S.ez||0)+40)*1.2/(t*cam.aspect))*zoom*(baseShape==='square'?1.2:1);
   cam.position.set(0,TH/2+Math.sin(pitch)*d,Math.cos(pitch)*d);cam.lookAt(0,TH/2,0);
@@ -479,7 +492,7 @@ function setXY(X,Y){const L=LIM[cat],lo=+$('s_X').min||L.W[0];X=clamp(Math.round
 $('s_X').addEventListener('input',e=>setXY(+e.target.value,S.W+2*(S.ez||0)));
 $('s_Y').addEventListener('input',e=>setXY(S.W+2*(S.ex||0),+e.target.value));
 function syncShapeUI(){
- const sq=isSq(),pot=cat==='pot';$('shapeBox').hidden=stage!=='body';$('shapeBtns').hidden=!pot;$('cornerRow').hidden=!sq;$('cornerNote').hidden=!sq;if(sq)$('cornerNote').textContent=S.corner>=CORNER_OK?Tr('모서리에도 장식을 달 수 있어요.','Decorations can go on the corners too.'):Tr('모서리가 각져서 장식은 평평한 면에만 달 수 있어요 (평평한 폭 약 '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). '+CORNER_OK+'mm 이상이면 모서리에도 달 수 있어요.','Decorations only fit on the flat sides (flat width about '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). With '+CORNER_OK+'mm or more they fit on corners too.');
+ const sq=isSq(),pot=cat==='pot';$('shapeBox').hidden=stage!=='body'||WHEEL;$('shapeBtns').hidden=!pot;$('cornerRow').hidden=!sq;$('cornerNote').hidden=!sq;if(sq)$('cornerNote').textContent=S.corner>=CORNER_OK?Tr('모서리에도 장식을 달 수 있어요.','Decorations can go on the corners too.'):Tr('모서리가 각져서 장식은 평평한 면에만 달 수 있어요 (평평한 폭 약 '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). '+CORNER_OK+'mm 이상이면 모서리에도 달 수 있어요.','Decorations only fit on the flat sides (flat width about '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). With '+CORNER_OK+'mm or more they fit on corners too.');
  [...$('shapeBtns').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(sq?'sq':'round'))));
  S.corner=clamp(Math.round(S.corner),1,20);$('s_corner').value=S.corner;$('o_corner').textContent=S.corner+'mm';
  const l=$('s_W').parentElement.querySelector('label');l.dataset.ko=sq?'최대 너비 (한 변)':'최대 지름';l.dataset.en=sq?'Max width (side)':'Max diameter';l.firstChild.nodeValue=Tr(l.dataset.ko,l.dataset.en);
@@ -487,6 +500,7 @@ function syncShapeUI(){
 [['round','원형','Round'],['sq','사각형','Square']].forEach(([v,k,e])=>{const b=document.createElement('button');b.className='btn';b.dataset.v=v;tx(b,k,e);b.addEventListener('click',()=>{if(S.shape===v)return;push();S.shape=v;renderPre();{const cp=PRE.find(p=>p.id===cur);if(cp&&smpHidden(cp)&&!custom){const f=PRE.find(p=>p.cat===cat&&!smpHidden(p));if(f)preset(f.id)}}sync();msg(v==='sq'?Tr('사각형 화분으로 바꿨어요. 모서리 둥글기를 조절해 보세요.','Switched to a square pot. Adjust the corner roundness.'):Tr('원형 화분으로 바꿨어요.','Switched to a round pot.'))});$('shapeBtns').appendChild(b)});
 $('s_corner').addEventListener('input',e=>{S.corner=+e.target.value;sync()});
 function sync(){
+ if(WHEEL){S.shape='round';S.wall=3}
  syncShapeUI();
  const L=LIM[cat];['hole','holes'].forEach(k=>{$('s_'+k).parentElement.style.display=cat==='pot'?'':'none'});
  $('tag2').textContent=Tr('형태잡기 · 틀 최대 ','Form · frame max ')+L.W[1]+'×'+L.H[1]+'mm';
@@ -501,6 +515,7 @@ function sync(){
  {const mxv=L.W[1],lim=Math.max(0,(mxv-S.W)/2);S.ex=cat==='pot'?Math.round(clamp(+S.ex||0,0,lim)*2)/2:0;S.ez=cat==='pot'?Math.round(clamp(+S.ez||0,0,lim)*2)/2:0;
   const potC=cat==='pot';['X','Y'].forEach(k=>{const el=$('s_'+k),v=S.W+2*(k==='X'?S.ex:S.ez);$('row_'+k).style.display=potC?'':'none';el.min=Math.ceil(wmin);el.max=mxv;el.value=v;$('o_'+k).textContent=v+'mm · '+Tr('범위 ','range ')+Math.ceil(wmin)+'~'+mxv+'mm'});
   $('s_W').parentElement.style.display=potC?'none':''}
+ if(WHEEL){S.ex=0;S.ez=0;['H','W','wall'].forEach(k=>{$('s_'+k).parentElement.style.display='none'});$('row_X').style.display=$('row_Y').style.display='none'}
  if(S.wall<Wl0)msg(Tr('이 모양은 벽이 더 두꺼우면 안쪽이 막혀서 벽 두께를 '+S.wall+'mm로 줄였어요.','Wall reduced to '+S.wall+'mm; thicker would close the inside.'),1);
  else if(S.W>W0)msg(Tr('벽 두께를 지키려고 최대 지름을 '+S.W+'mm로 맞췄어요.','Max diameter set to '+S.W+'mm to keep the wall.'),1);
  SL.forEach(([k])=>{$('s_'+k).value=S[k];$('o_'+k).textContent=S[k]+(k==='holes'?Tr('개',''):'mm')});
@@ -578,7 +593,8 @@ const REL=1.2,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높�
 const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
 let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
-const setSum=()=>{$('sum').textContent=stage==='body'?dimsMsg:dmsg};
+const WH=()=>Tr('점토를 좌우로 끌면 모양이, 위아래로 끌면 높이가 바뀌어요. 벽 두께는 3mm로 고정이에요.','Drag the clay sideways to shape it, up/down to change height. Wall is fixed at 3mm.');
+const setSum=()=>{$('sum').textContent=stage==='body'?(WHEEL?(wNote||WH())+'\n':'')+dimsMsg:dmsg};
 const refreshUndo=()=>{$('undo').disabled=stage==='body'?!hist.length:stage==='result'||!decos.length};
 
 /* 모양 윤곽(CCW, 중심 기준, 지름 1) */
@@ -878,12 +894,12 @@ function refreshDeco(){
 
 /* 단계 전환 */
 function setStage(s){
- stage=s;pv=null;pvPending=false;blank=false;
- {const mn=document.querySelector('main'),sm=s==='body'&&!custom;mn.classList.toggle('deco',s!=='body'||sm);mn.classList.toggle('simple',sm)}
- [['shapeBox',s==='body'],['bodyA',false],['bodyB',s==='body'&&custom],['rndS',s==='body'&&custom],['holeS',s==='body'&&custom],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
+ stage=s;wBody=WHEEL&&s==='body';pv=null;pvPending=false;blank=false;
+ {const mn=document.querySelector('main'),sm=s==='body'&&!custom;const wl=WHEEL&&s==='body';mn.classList.toggle('deco',s!=='body'||sm||wl);mn.classList.toggle('simple',sm)}
+ [['shapeBox',s==='body'&&!WHEEL],['bodyA',false],['bodyB',s==='body'&&custom],['rndS',s==='body'&&custom],['holeS',s==='body'&&custom],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
  $('goResult').hidden=s!=='decorate';$('backDeco').hidden=s!=='result';
- ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=s!=='body'});
- $('backBody').hidden=s!=='decorate';{const uh=s==='result'?null:(s==='body'&&custom?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on;$('toSample').hidden=!on;document.querySelector('header .acts').classList.toggle('ts',on)}
+ ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=s!=='body'||(WHEEL&&i!=='goDeco')});
+ $('backBody').hidden=s!=='decorate';{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on;document.querySelector('header .acts').classList.toggle('ts',on)}
  $('stageTag').textContent=Tr(s==='body'?'01 / 성형':s==='decorate'?'02 / 시문':'03 / 출요',s==='body'?'01 / Shaping':s==='decorate'?'02 / Decorating':'03 / Kiln Out');
  if(s!=='result'){clearPlants();extraH=0}
  $('capBtn').hidden=s!=='result';$('spinBtn').hidden=s!=='result';if(s!=='result'){spin=false;$('spinBtn').setAttribute('aria-pressed','false')}$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('colH').textContent=colHText();$('smpH').textContent=$('shpH').textContent=smpHText();
@@ -1113,7 +1129,9 @@ $('s_plant').addEventListener('input',e=>{plantPct=+e.target.value;buildResult()
 $('s_soil').addEventListener('input',e=>{soilPct=+e.target.value;buildResult();syncResUI()});
 
 drawShp();
-setColor('#f2efe6');preset('pot1');fit();size();setStage('body');
+setColor('#f2efe6');preset('pot1');
+if(WHEEL){custom=true;hist.length=0;newClay();tx($('toSample'),'새 점토','New clay');document.title='Mulle! — '+Tr('물레 돌리기','Spin the wheel')}
+fit();size();setStage('body');
 
 
 function applyBg(c){const v=$('v3'),m=c.match(/^#(..)(..)(..)$/),lum=m?(.299*parseInt(m[1],16)+.587*parseInt(m[2],16)+.114*parseInt(m[3],16))/255:1,dk=lum<.5;
@@ -1162,7 +1180,9 @@ function stlBlob(){
  const T=[];
  const add=m=>{const g=m.geometry,P=g.attributes.position,ix=g.index,n=ix?ix.count:P.count;
   const v=i=>{const k=ix?ix.getX(i):i;return[P.getX(k),-P.getZ(k),P.getY(k)]};
-  for(let i=0;i+2<n;i+=3)T.push([v(i),v(i+1),v(i+2)])};
+  for(let i=0;i+2<n;i+=3){const a=v(i),b=v(i+1),c=v(i+2),ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+   if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<1e-7)continue; /* 면적 0인 삼각형(삼각분할 부산물)은 빼도 입체가 닫혀 있어요 */
+   T.push([a,b,c])}};
  grp.children.forEach(m=>{if(m.material!==wmat)add(m)});placedGrp.children.forEach(add);
  const buf=new ArrayBuffer(84+T.length*50),dv=new DataView(buf);
  new TextEncoder().encode('Mulle! pot (mm)').forEach((b,i)=>dv.setUint8(i,b));
@@ -1278,7 +1298,8 @@ function applyLang(){
 }
 {let n0=0;$('sl').addEventListener('input',()=>{n0=msgN},true);$('sl').addEventListener('input',()=>{if(msgN===n0&&stage==='body')msg(INTRO())})}
 $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(INTRO())});
-$('toSample').addEventListener('click',()=>{custom=false;setStage('body')});
+function newClay(){Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:1,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
+$('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
 $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
 
@@ -1329,7 +1350,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
  S.prof=q.prof.map(x=>num(x,0,1,1));
  Object.assign(S,{H:num(q.H,30,50,50),W:num(q.W,40,60,60),wall:num(q.wall,2,5,2.5),floor:num(q.floor,2,5,3),hole:num(q.hole,0,40,0),holes:num(q.holes,0,12,0),rim:num(q.rim,0,10,.8),foot:num(q.foot,0,10,1.5),shape:q.shape==='sq'?'sq':'round',corner:num(q.corner,1,20,6),ex:num(q.ex,0,30,0),ez:num(q.ez,0,30,0)});
  cat=PRE.some(x=>x.cat===d.cat)?d.cat:'pot';cur=PRE.some(x=>x.id===d.cur)?d.cur:'pot1';
- custom=!!d.custom;blank=false;forceDraw=false;
+ custom=WHEEL?true:!!d.custom;blank=false;forceDraw=false;
  if(hexOk(d.color))setColor(d.color);
  setRough(num(d.rough,10,90,33)>37?42:33);
  if(d.base){if(['round','square','none'].includes(d.base.shape))baseShape=d.base.shape;if(hexOk(d.base.color)){baseColor=d.base.color;wmat.color.set(baseColor)}baseUI()}
