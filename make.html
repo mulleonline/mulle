@@ -11,72 +11,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#fff;--ink:#111;--mute:#8a8a8a;--line:#111;--acc:#e5321f;--mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--ink:#f1f1f1;--mute:#7d7d7d;--line:#f1f1f1;--acc:#ff4a36}}
+:root{--bg:#fff;--ink:#111;--mute:#8a8a8a;--acc:#e5321f;--mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--ink:#f1f1f1;--mute:#7d7d7d;--acc:#ff4a36}}
 *{box-sizing:border-box;border-radius:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.4;min-height:100vh;display:flex;flex-direction:column}
-a{color:inherit;text-decoration:none}
-button{font-family:inherit;color:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 [hidden]{display:none!important}
-header{position:relative;display:flex;align-items:center;justify-content:center;padding:18px 62px 14px}
-.logo{display:block;text-align:center;font-weight:600;font-size:26px;letter-spacing:.16em;text-transform:uppercase;line-height:1.1}
-.ib{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none;cursor:pointer;color:var(--ink)}
-.ib svg{width:22px;height:22px}
-#menuBtn{left:max(14px,calc(50% - 415px + 6px))}#cartBtn{right:56px}
-.lang{position:absolute;top:50%;right:104px;transform:translateY(-50%);display:flex;gap:10px;font-size:12px;letter-spacing:.08em}
-.lang button{border:0;background:none;padding:2px 0;cursor:pointer;font-size:12px;letter-spacing:.08em;color:var(--mute)}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 20px;background:none;border:0;color:var(--acc);font-weight:500;font-size:16px;line-height:1;font-family:inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.go.alt{color:var(--ink)}
+.go:hover{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go.off{color:var(--mute);cursor:default;pointer-events:none}
+.go.off small{margin-left:10px;font-size:11px;letter-spacing:.06em;font-weight:400}
+.lang{position:absolute;top:14px;right:16px;display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em}
+.lang button{border:0;background:none;padding:2px 0;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.08em;color:#999;text-transform:none}
 .lang button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
-.ib span{position:absolute;top:4px;right:2px;min-width:15px;height:15px;padding:0 3px;background:var(--ink);color:var(--bg);font-size:9px;line-height:15px;text-align:center}
-.menu{position:absolute;left:max(14px,calc(50% - 415px + 56px));top:calc(100% - 6px);z-index:10;min-width:170px;padding:14px 18px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-.menu button{border:0;background:none;padding:0;cursor:pointer;font-size:12px;letter-spacing:.08em;color:var(--mute)}
-.menu button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.wrap{padding:0 56px;width:100%;max-width:830px;margin:0 auto}
-footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 56px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:var(--mute);letter-spacing:.06em}
-footer .soc{display:flex;gap:16px;text-transform:uppercase}
-footer .soc a:hover{color:var(--ink)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-@media (max-width:1180px){.cats{position:static;flex-direction:row;gap:16px;margin-bottom:22px}}
-@media (max-width:900px){header{padding:14px 54px 12px}.logo{font-size:21px}#menuBtn{left:10px}#cartBtn{right:10px}.lang{right:54px}.menu{left:10px}.wrap{padding:0 14px}.ban{padding:11px 18px}.ban .t{font-size:15px}.shop{display:block;margin-top:34px}.cats{flex-direction:row;gap:16px;position:static;margin-bottom:22px}.grid{grid-template-columns:repeat(2,1fr);gap:40px 14px}.card h3{font-size:12px}.card .img{font-size:42px}footer{padding:18px 14px;margin-top:50px}}
-
-@media (max-width:900px){
-.mk{margin-top:44px;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.mk a,.mk div.opt{display:flex;flex-direction:column;justify-content:space-between;gap:70px;min-height:230px;padding:22px 24px;border:1px solid var(--line)}
-.mk a:hover{background:var(--ink);color:var(--bg)}
-.mk .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
-.mk .t{font-size:20px;line-height:1.3;text-transform:uppercase}
-.mk .r{font-size:12px;letter-spacing:.06em}
-.mk .off{color:var(--mute);border-style:dashed;cursor:default}
-.mk .off .k{color:var(--mute)}
-@media (max-width:900px){.mk{grid-template-columns:1fr;margin-top:28px}.mk a,.mk div.opt{min-height:150px;gap:40px}}
+.home{position:absolute;top:14px;left:16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);text-decoration:none;font-weight:600}
+.home:hover{color:var(--ink)}
 </style>
 </head>
 <body>
-<header>
-<button class="ib" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 9h18M3 15h18"/></svg></button>
-<a class="logo" href="index.html">Mulle!</a>
-<button class="ib" id="cartBtn" type="button" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="4" width="18" height="16"/><path d="M8 11c1 2 7 2 8 0"/></svg></button>
-<div class="menu" id="menu" hidden><a href="index.html" id="nShop">shop</a><a href="make.html" id="nMk">make</a></div>
+<a class="home" href="index.html" id="home">Mulle!</a>
 <div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div>
-</header>
-<div class="wrap">
-<div class="mk">
-<a href="mini-pot.html"><span class="k" id="k1">Make</span><span class="t" id="t1"></span><span class="r" id="r1"></span></a>
-<div class="opt off" aria-disabled="true"><span class="k" id="k2">Make</span><span class="t" id="t2"></span><span class="r" id="r2"></span></div>
-</div>
-</div>
-<footer><span>© MULLE!</span><span class="soc"><a href="https://www.instagram.com/mulle.on/" target="_blank" rel="noopener">Instagram</a></span></footer>
+<a class="go" id="t1" href="mini-pot.html">Mini pot</a>
+<span class="go alt off" id="t2" aria-disabled="true"><span id="t2n">Bracelet</span><small id="t2s">Coming soon</small></span>
 <script src="common.js"></script>
 <script>
-var T={ko:{nShop:'쇼핑',nMk:'만들기',aCart:'장바구니',aLang:'언어',aMenu:'메뉴',k1:'만들기',k2:'만들기',t1:'미니 화분',t2:'팔찌',r1:'시작하기 →',r2:'준비 중'},
-en:{nShop:'shop',nMk:'make',aCart:'Cart',aLang:'Language',aMenu:'Menu',k1:'Make',k2:'Make',t1:'Mini pot',t2:'Bracelet',r1:'Start →',r2:'Coming soon'}};
+var T={ko:{t1:'미니 화분',t2n:'팔찌',t2s:'준비 중',aLang:'언어'},en:{t1:'Mini pot',t2n:'Bracelet',t2s:'Coming soon',aLang:'Language'}};
 var L=MULLE.lang();
 function render(){var t=T[L];document.documentElement.lang=L;
 for(var k in t){var el=document.getElementById(k);if(el)el.textContent=t[k]}
-document.getElementById('cartBtn').setAttribute('aria-label',t.aCart);document.getElementById('menuBtn').setAttribute('aria-label',t.aMenu);document.querySelector('.lang').setAttribute('aria-label',t.aLang);
+document.querySelector('.lang').setAttribute('aria-label',t.aLang);
 var lb=document.querySelectorAll('.lang button');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L))}
 document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;L=b.getAttribute('data-l');MULLE.setLang(L);render()});
-MULLE.menu();render();
+render();
 </script>
 </body>
 </html>
