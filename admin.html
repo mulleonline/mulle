@@ -215,10 +215,12 @@ function openAdmin(){
   const CATS=[['pots','화분'],['acc','소품']],pimg=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||200);
   let list=[];
   const shrink=(file,mx,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
-  const load=async()=>{X.innerHTML='';X.appendChild(E('p',AK('불러오는 중이에요…'))).className='st';try{const j=await call({action:'prodList',token});if(j.ok){list=j.products;show()}else if(j.err==='auth'){clearSess();step1()}else X.firstChild.textContent=AK('불러오지 못했어요.')}catch(e){X.firstChild.textContent=AK('불러오지 못했어요.')}};
-  const show=()=>{
+  const NEWV='상품 목록을 불러오지 못했어요. 구글 Apps Script에 새 Code.gs를 붙여 넣고 「새 버전」으로 배포했는지 확인해 주세요. (배포 후에도 안 되면 잠시 뒤에 다시 열어 보세요.)';
+  const load=async()=>{X.innerHTML='';X.appendChild(E('p',AK('불러오는 중이에요…'))).className='st';try{const j=await call({action:'prodList',token});if(j.ok){list=j.products;show()}else if(j.err==='auth'){clearSess();step1()}else{list=[];show(NEWV)}}catch(e){list=[];show(NEWV)}};
+  const show=errMsg=>{
    X.innerHTML='';
    const top=E('div');top.className='acts';const add=E('button','+ '+AK('상품 추가'));add.className='btn primary';add.onclick=()=>form(null);top.appendChild(add);X.appendChild(top);
+   if(errMsg){const ee=E('p',AK(errMsg));ee.className='onote';X.appendChild(ee)}
    const hint=E('p',AK('여기서 등록한 상품이 메인 페이지에 나와요. 등록한 분류(화분/소품)별로 나뉘어 보이고, 눌러서 들어가는 상세 페이지에는 추가 사진을 올릴 수 있어요. 아직 상품이 없으면 메인 페이지에는 초안 칸이 보여요.'));hint.className='st';X.appendChild(hint);
    CATS.forEach(([cv,cn])=>{
     const items=list.filter(p=>p.cat===cv);X.appendChild(E('h3',AK(cn)+' ('+items.length+')')).style.marginTop='18px';
@@ -257,10 +259,10 @@ function openAdmin(){
    const vl=E('label');vl.className='fld';const vc=E('input');vc.type='checkbox';vc.checked=p?p.vis:true;vc.style.cssText='display:inline-block;width:auto;margin:0 6px 0 0;vertical-align:middle';vl.append(vc,E('span',AK('메인 페이지에 노출')));X.appendChild(vl);
    const m=E('p');m.className='st';X.appendChild(m);
    const a=E('div');a.className='acts';const cn=E('button',AK('취소'));cn.className='btn';const sv=E('button',AK('저장'));sv.className='btn primary';a.append(cn,sv);X.appendChild(a);
-   cn.onclick=show;
+   cn.onclick=()=>show();
    sv.onclick=async()=>{if(!nk.value.trim()){note(m,AK('한국어 이름을 입력해 주세요.'));return}sv.disabled=true;note(m,AK('저장하는 중이에요… (사진이 많으면 조금 걸려요)'));
     try{const j=await call({action:'prodSave',token,id:p?p.id:'',cat:sel.value,nk:nk.value,ne:ne.value,price:pr.value,dk:dk.value,de:de.value,vis:vc.checked,thumb:thumbData||undefined,keepPhotos:keep,newPhotos:added});
-     if(j.ok){try{sessionStorage.removeItem('mulle_prods')}catch(e){}await load()}else{note(m,j.err==='auth'?AK('로그인이 만료됐어요. 다시 로그인해 주세요.'):AK('저장하지 못했어요.'));sv.disabled=false}}catch(e){note(m,AK('저장하지 못했어요. 잠시 뒤에 다시 해 주세요.'));sv.disabled=false}};
+     if(j.ok){try{sessionStorage.removeItem('mulle_prods')}catch(e){}await load()}else{note(m,j.err==='auth'?AK('로그인이 만료됐어요. 다시 로그인해 주세요.'):AK('저장하지 못했어요. Apps Script에 새 Code.gs를 「새 버전」으로 배포했는지 확인해 주세요.'));sv.disabled=false}}catch(e){note(m,AK('저장하지 못했어요. 잠시 뒤에 다시 해 주세요.'));sv.disabled=false}};
   }
   load();
  }
