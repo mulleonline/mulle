@@ -16,17 +16,28 @@
 *{box-sizing:border-box;border-radius:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--mono);display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top,0) 16px env(safe-area-inset-bottom,0)}
-a.go{display:inline-flex;align-items:center;justify-content:center;min-width:200px;min-height:56px;padding:0 36px;background:var(--acc);color:var(--accT);border:1px solid var(--acc);font:600 15px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;-webkit-tap-highlight-color:transparent}
-a.go:hover{filter:brightness(.92)}
-a.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+a.go,button.go{display:inline-flex;align-items:center;justify-content:center;min-width:200px;min-height:56px;padding:0 36px;background:var(--acc);color:var(--accT);border:1px solid var(--acc);font:600 15px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.go:hover,button.go:hover{filter:brightness(.92)}
+button.go{cursor:pointer}
+.menu{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.menu a.go{min-width:240px}
+.menu a.alt{background:transparent;color:var(--ink);border-color:var(--ink)}
+[hidden]{display:none!important}
+a.go:focus-visible,button.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
-<a class="go" id="go" href="studio.html">Make</a>
+<button class="go" id="go" type="button">Make</button>
+<div class="menu" id="menu" hidden>
+<a class="go" id="wheel" href="wheel.html">Spin the wheel</a>
+<a class="go alt" id="tool" href="studio.html">Use the modeling tool</a>
+</div>
 <script>
 /* 예전 주소(index.html?admin 등)로 들어와도 디자이너 페이지로 넘겨 준다 */
 if(location.search||location.hash){location.replace('studio.html'+location.search+location.hash)}
-else{try{if(localStorage.getItem('lang')==='ko'){document.documentElement.lang='ko';document.getElementById('go').textContent='만들기'}}catch(e){}}
+else{try{if(localStorage.getItem('lang')==='ko'){document.documentElement.lang='ko';
+document.getElementById('go').textContent='만들기';document.getElementById('wheel').textContent='물레 돌리기';document.getElementById('tool').textContent='모델링 툴 사용하기'}}catch(e){}}
+document.getElementById('go').addEventListener('click',function(){this.hidden=true;document.getElementById('menu').hidden=false;document.getElementById('wheel').focus()});
 </script>
 </body>
 </html>
