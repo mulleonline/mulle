@@ -383,19 +383,29 @@ function limitSlope(R){const dy=S.H/(N-1),dA=2*Math.PI/NA;
 /* 뾰족한 정도: 표면 곡률(1/mm)의 가장 큰 값. 높이 방향 단면과 둘레 방향 단면을 모두 잰다 (곡률 반지름이 작을수록 뾰족해서 출력하기 어려워요) */
 const SHARP_MAX=.55;
 function wSharp(){
- const R=WF.R,H=S.H,dy=H/(N-1),dt=2*Math.PI/NA;let k=0,ka=0,kj=0;
- for(let a=0;a<NA;a++){const a0=(a+NA-1)%NA,a2=(a+1)%NA;
-  for(let j=1;j<N-1;j++){const r0=R[a*N+j],rp=R[a2*N+j],rm=R[a0*N+j],up=R[a*N+j+1],dn=R[a*N+j-1];
-   const gy=(up-dn)/(2*dy),cy=Math.abs(up-2*r0+dn)/(dy*dy)/Math.pow(1+gy*gy,1.5);
-   const rt=(rp-rm)/(2*dt),rtt=(rp-2*r0+rm)/(dt*dt),ct=Math.abs((r0*r0+2*rt*rt-r0*rtt)/Math.pow(r0*r0+rt*rt,1.5));
+ const SH=2,R=WF.R,H=S.H,dy=H/(N-1),dt=2*Math.PI/NA;let k=0,ka=0,kj=0;
+ for(let a=0;a<NA;a++){const a0=(a+NA-SH)%NA,a2=(a+SH)%NA;
+  for(let j=SH;j<N-SH;j++){const r0=R[a*N+j],rp=R[a2*N+j],rm=R[a0*N+j],up=R[a*N+j+SH],dn=R[a*N+j-SH];
+   const gy=(up-dn)/(2*SH*dy),cy=Math.abs(up-2*r0+dn)/(SH*SH*dy*dy)/Math.pow(1+gy*gy,1.5);
+   const rt=(rp-rm)/(2*SH*dt),rtt=(rp-2*r0+rm)/(SH*SH*dt*dt),ct=Math.abs((r0*r0+2*rt*rt-r0*rtt)/Math.pow(r0*r0+rt*rt,1.5));
    const base=1/Math.max(r0,1),ctd=Math.abs(ct-base); /* 둥근 화분 자체의 곡률(1/반지름)은 빼고 잰다 */
    const m=Math.max(cy,ctd);if(m>k){k=m;ka=a;kj=j}}}
  return{k,a:ka,y:kj/(N-1)*H}}
-function showSharp(){const o=document.getElementById('o_sharp');if(!o)return;const t=document.getElementById('t_sharp');if(t)t.textContent=Tr('뾰족한 정도','Sharpness');if(!(WHEEL&&wph===2&&WF))return;
- const k=wSharp().k,r=k/SHARP_MAX,bar=document.getElementById('bar_sharp'),n=document.getElementById('n_sharp');
- o.textContent=k.toFixed(2)+' / '+SHARP_MAX.toFixed(2);bar.style.width=Math.min(100,r*100)+'%';
+function showSharp(){const o=document.getElementById('o_sharp');if(!o)return;const t=document.getElementById('t_sharp');if(t)t.textContent=Tr('뾰족한 정도','Sharpness');if(!(WHEEL&&wph===2&&WF)){spotM.visible=false;return}
+ const sp=wSharp(),k=sp.k,r=k/SHARP_MAX,bar=document.getElementById('bar_sharp'),n=document.getElementById('n_sharp');
+ sharpSpot(sp,r>.75,r>1);o.textContent=k.toFixed(2)+' / '+SHARP_MAX.toFixed(2);bar.style.width=Math.min(100,r*100)+'%';
  bar.style.background=r>1?'#c0504d':r>.75?'#d9a441':'#6b9a6b';
  n.textContent=r>1?Tr('너무 뾰족해서 다음 단계로 갈 수 없어요.','Too sharp to continue to the next step.'):r>.75?Tr('거의 한계예요. 조금 더 완만하게 해 주세요.','Close to the limit. Smooth it a little more.'):Tr('괜찮아요.','Looks fine.')}
+/* 화면 표시: 영역 크기 고리(주황) · 가장 뾰족한 자리(점) */
+const ringL=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xe8892b,depthTest:false,transparent:true}));ringL.renderOrder=9;ringL.visible=false;ringL.frustumCulled=false;pot.add(ringL);
+const spotM=new THREE.Mesh(new THREE.SphereGeometry(1.6,12,10),new THREE.MeshBasicMaterial({color:0xc0504d,depthTest:false,transparent:true,opacity:.9}));spotM.renderOrder=10;spotM.visible=false;pot.add(spotM);
+let ringT=0;
+function brushRing(th,y,sg,sy){if(!WF){ringL.visible=false;return}sg=sg||brushSg();sy=sy||brushSy();const P=[],n=48;
+ for(let i=0;i<n;i++){const t=2*Math.PI*i/n,tt=th+1.5*sg*Math.cos(t),yy=clamp(y+1.5*sy*S.H*Math.sin(t),0,S.H),r=rAt(tt,yy)+.4;P.push(r*Math.sin(tt),yy,r*Math.cos(tt))}
+ ringL.geometry.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ringL.geometry.computeBoundingSphere();ringL.visible=true}
+function brushRingHide(){ringL.visible=false}
+function brushRingFlash(){if(!(WHEEL&&WF&&wph===2))return;brushRing(Math.PI/2,S.H*.6);clearTimeout(ringT);ringT=setTimeout(brushRingHide,1400)}
+function sharpSpot(sp,show,bad){if(!show||!WF){spotM.visible=false;return}const th=2*Math.PI*sp.a/NA,r=WF.R[sp.a*N+Math.round(sp.y/S.H*(N-1))]+.5;spotM.position.set(r*Math.sin(th),sp.y,r*Math.cos(th));spotM.material.color.set(bad?0xc0504d:0xd9a441);spotM.visible=true}
 function limit1D(r){const dy=S.H/(N-1);for(let it=0;it<14;it++)for(let j=0;j<N-1;j++){const d=r[j+1]-r[j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h}}return r}
 /* 시문·출요 단계: 각 각도마다 입구·굽을 둥글게 깎은 옆선을 만들어 두고(캐시), 배수구멍을 뚫는다 */
 let WRC=null;
@@ -456,13 +466,14 @@ function meridianPt(e){if(!R)return null;const b=R.domElement.getBoundingClientR
 function fit(){if(!R)return;const b=$('v3c').getBoundingClientRect();R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height||1;cam.updateProjectionMatrix()}
 if(R){
  const c=R.domElement;
+ c.addEventListener('pointerleave',()=>{if(!ptrs.size)brushRingHide()});c.addEventListener('pointerup',()=>{if(ptrs.size<=1)brushRingHide()});
  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);tap=ptrs.size===1?{x:e.clientX,y:e.clientY,moved:false}:null;
   if(ptrs.size>1)clay=null;else if(WHEEL&&stage==='body'){const P=meridianPt(e),h=hitSurface(e)||wNear(P);if(h&&P){push();hit=false;hitMax=false;wNote='';const hw=S.W/2,fr=clamp(h.y/S.H,.3,1);if(wph===2)hist[hist.length-1].wf=WF.R.slice();clay={P0:P,side:P.x>=0?1:-1,fi:clamp(h.y/S.H,0,1),th:h.th,fr,H0:S.H,base:S.prof.map(v=>v*hw),baseR:wph===2?WF.R.slice():null,chg:false,v1:wph===2?wRadScr(h):null,s0:[e.clientX,e.clientY]}}}});
  c.addEventListener('pointermove',e=>{const o=ptrs.get(e.pointerId);
-  if(!o){if(stage==='decorate'&&e.pointerType==='mouse')hover(e);return}
+  if(!o){if(stage==='decorate'&&e.pointerType==='mouse')hover(e);else if(WHEEL&&wph===2&&stage==='body'&&e.pointerType==='mouse'){const h=hitSurface(e);if(h){clearTimeout(ringT);brushRing(h.th,h.y)}else brushRingHide()}return}
   if(clay&&ptrs.size===1){const P=meridianPt(e);if(P){hit=false;hitMax=false;let dr=(wph===2&&clay.v1)?((e.clientX-clay.s0[0])*clay.v1[0]+(e.clientY-clay.s0[1])*clay.v1[1])/Math.max(1,clay.v1[0]*clay.v1[0]+clay.v1[1]*clay.v1[1]):clay.side*(P.x-clay.P0.x),dH=H=>clamp(H,LIM[cat].H[0],LIM[cat].H[1]),H1=clay.H0;
     if(wph===1){const mn=minR(),mx=LIM[cat].W[1]/2,wf=j=>Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/.15,2));let room=1e9,d1=dr;clay.base.forEach((v,j)=>{const w=wf(j);if(w>.25)room=Math.min(room,((dr>0?mx-v:v-mn)/w))});d1=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(d1)<Math.abs(dr)-.4)hit=true;if(dr>0&&Math.abs(d1)<Math.abs(dr)-.4)hitMax=true;
-    setMM(limit1D(clay.base.map((v,j)=>v+d1*wf(j))).map(crmm),H1)}else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=Math.min(brushSg()+.2,brushSg()+.015*Math.abs(dr)),sy=Math.min(brushSy()+.04,brushSy()+.0015*Math.abs(dr));let pr=new Array(N).fill(0);
+    setMM(limit1D(clay.base.map((v,j)=>v+d1*wf(j))).map(crmm),H1)}else {const mn=minR(),mx=LIM[cat].W[1]/2,R=WF.R,sg=Math.min(brushSg()+.2,brushSg()+.015*Math.abs(dr)),sy=Math.min(brushSy()+.04,brushSy()+.0015*Math.abs(dr));let pr=new Array(N).fill(0);brushRing(clay.th,clay.fi*S.H,sg,sy);
      const th0=clay.th<0?clay.th+2*Math.PI:clay.th,wA=[],wJ=[];for(let a=0;a<NA;a++){let da=Math.abs(2*Math.PI*a/NA-th0);da=Math.min(da,2*Math.PI-da);wA.push(Math.exp(-.5*da*da/(sg*sg)))}for(let j=0;j<N;j++)wJ.push(Math.exp(-.5*Math.pow((j/(N-1)-clay.fi)/sy,2)));
      {let room=1e9;for(let a=0;a<NA;a++)for(let j=0;j<N;j++){const w=wA[a]*wJ[j];if(w>.25)room=Math.min(room,((dr>0?mx-clay.baseR[a*N+j]:clay.baseR[a*N+j]-mn)/w))}
       const e=ampLim(Math.max(0,room),dr);if(dr<0&&Math.abs(e)<Math.abs(dr)-.4)hit=true;if(dr>0&&Math.abs(e)<Math.abs(dr)-.4)hitMax=true;dr=e}
@@ -1493,7 +1504,7 @@ function applyLang(){
 $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(INTRO())});
 
 const brushSg=()=>.18+.42*(BRUSH-1)/9,brushSy=()=>.06+.12*(BRUSH-1)/9;
-function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hidden=!on;{const bb=document.getElementById('brushBox');if(bb){bb.hidden=!on;const sl=document.getElementById('s_brush');if(sl&&!sl.dataset.on){sl.dataset.on='1';sl.addEventListener('input',()=>{BRUSH=+sl.value;document.getElementById('o_brush').textContent=' '+BRUSH+' / 10'})}document.getElementById('o_brush').textContent=' '+BRUSH+' / 10'}}$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
+function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hidden=!on;{const bb=document.getElementById('brushBox');if(bb){bb.hidden=!on;const sl=document.getElementById('s_brush');if(sl&&!sl.dataset.on){sl.dataset.on='1';sl.addEventListener('input',()=>{BRUSH=+sl.value;document.getElementById('o_brush').textContent=' '+BRUSH+' / 10';brushRingFlash()})}document.getElementById('o_brush').textContent=' '+BRUSH+' / 10'}}$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
 function newClay(){WF=null;WF0=null;wph=1;if(stage==='body')$('bodyB').hidden=false;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()});
