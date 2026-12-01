@@ -86,7 +86,7 @@ var nm=(L==='en'&&prod.ne)?prod.ne:prod.nk,ds=(L==='en'&&prod.de)?prod.de:prod.d
 if(sel>=im.length)sel=0;
 var h='<div class="gal">'+(im.length?'<img class="big" id="big" alt="'+esc(nm)+'" src="'+esc(img(im[sel],1200))+'">':'<div class="big"></div>');
 if(im.length>1){h+='<div class="ths">';for(i=0;i<im.length;i++)h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel)+'" aria-label="'+(i+1)+'"><img alt="" src="'+esc(img(im[i],200))+'"></button>';h+='</div>'}
-h+='</div><div class="inf"><a class="back" href="index.html">'+esc(t.back)+'</a><div class="k">'+esc(t[prod.cat]||'')+'</div><h1>'+esc(nm)+'</h1><div class="pr">'+esc(MULLE.money(prod.price,L)||t.price)+'</div>'+(ds?'<div class="ds">'+esc(ds)+'</div>':'')+'</div>';
+h+='</div><div class="inf"><a class="back" href="index.html">'+esc(t.back)+'</a><div class="k">'+esc(t[prod.cat]||'')+'</div><h1>'+esc(nm)+'</h1><div class="pr">'+esc((MULLE.money?MULLE.money(prod.price,L):String(prod.price||''))||t.price)+'</div>'+(ds?'<div class="ds">'+esc(ds)+'</div>':'')+'</div>';
 box.innerHTML=h;document.title=nm+' — Mulle!'}
 document.getElementById('pd').addEventListener('click',function(e){var b=e.target.closest('.ths button');if(!b)return;sel=+b.getAttribute('data-i');render()});
 document.getElementById('menuBtn').addEventListener('click',function(e){e.stopPropagation();var m=document.getElementById('menu');m.hidden=!m.hidden;this.setAttribute('aria-expanded',String(!m.hidden))});
