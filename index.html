@@ -31,21 +31,21 @@ header{position:relative;display:flex;align-items:center;justify-content:center;
 .menu{position:absolute;left:56px;top:calc(100% - 6px);z-index:10;min-width:170px;padding:14px 18px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 .menu button{border:0;background:none;padding:0;cursor:pointer;font-size:12px;letter-spacing:.08em;color:var(--mute)}
 .menu button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.wrap{padding:0 56px}
+.wrap{padding:0 56px;max-width:1080px;margin:0 auto}
 .ban{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 0;padding:18px 32px;border:1px solid var(--line)}
 .ban .k{display:block;color:var(--acc);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .ban .t{display:block;margin-top:4px;font-size:18px}
 .ban .r{font-size:12px;white-space:nowrap}
 .ban:hover .r{text-decoration:underline;text-underline-offset:4px}
-.shop{display:grid;grid-template-columns:130px 1fr;gap:0 20px;margin-top:32px;flex:1}
+.shop{display:grid;grid-template-columns:130px 1fr;gap:0 20px;margin-top:56px;flex:1}
 .cats{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:20px;font-size:11px}
 .cats button{border:0;background:none;padding:0;text-align:left;cursor:pointer;font-size:11px;color:var(--mute)}
 .cats button[aria-pressed="true"]{color:var(--ink)}
 .cats button:hover{color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 28px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:48px 28px}
 .card{display:block}
-.card .img{aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:400;letter-spacing:.04em;color:var(--mute);opacity:.55}
-.card .row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-top:8px}
+.card .img{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:400;letter-spacing:.04em;color:var(--mute);opacity:.55}
+.card .row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-top:12px}
 .card h3{margin:0;font-size:15px;font-weight:400;text-transform:uppercase;line-height:1.35}
 .card .pr{font-size:12px;white-space:nowrap;padding-top:2px}
 .card:hover h3{text-decoration:underline;text-underline-offset:4px}
