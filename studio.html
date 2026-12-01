@@ -763,7 +763,7 @@ function wStrain(c){
  /* 늘어남/줄어듦: 이웃 점과의 실제 거리가 평평할 때(1mm)보다 얼마나 달라지는지 */
  let str=0;{const P=(u,v)=>{const q=wSurf(c.th,y0,u,v);return[q.r*q.sn,q.y,q.r*q.cs]},h=1,D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);for(const q of pts){const p0=P(q[0],q[1]);str=Math.max(str,Math.abs(D(p0,P(q[0]+h,q[1]))/h-1),Math.abs(D(p0,P(q[0],q[1]+h))/h-1))}}
  return{tilt,vary,str}}
-const STRAIN_TILT=70,STRAIN_STR=.40;
+const STRAIN_TILT=55,STRAIN_STR=.40;
 function mapPt(th0,s0,u,v,d){
  const a=atArc(s0+v),k=1/Math.sqrt(1+a.sl*a.sl),nr=k,ny=-a.sl*k;
  if(isRect()){
