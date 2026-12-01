@@ -735,7 +735,7 @@ const sqSg=(an,g)=>an.k*g.Q+(an.mid?(an.k%2?g.cz:g.cx)+g.A/2:0)+an.a;
 let SQC={th:NaN,s0:NaN,key:'',an:null};
 /* 장식 평면 좌표(u: 둘레 방향, v: 위쪽, d: 벽에서 바깥으로 떨어진 거리) → 3D 좌표 */
 /* 비대칭 점토 표면: 실제 곡면을 따라 거리(u: 둘레, v: 위)를 재고, 곡면의 진짜 법선 방향으로 d만큼 띄운다 */
-function wMap(th0,y0,u,v,d){
+function wSurf(th0,y0,u,v){
  const H=S.H,eT=2*Math.PI/NA,eY=H/(N-1);
  const ry=(th,y)=>{const y1=Math.min(H,y+eY),y2=Math.max(0,y-eY);return(rAt(th,y1)-rAt(th,y2))/((y1-y2)||1)};
  const rt=(th,y)=>(rAt(th+eT,y)-rAt(th-eT,y))/(2*eT);
@@ -744,7 +744,24 @@ function wMap(th0,y0,u,v,d){
  if(u){const sg=Math.sign(u);let rem=Math.abs(u);while(rem>1e-9){const h=Math.min(.5,rem),r=rAt(th,y),g=rt(th,y);th+=sg*h/Math.sqrt(r*r+g*g);rem-=h}}
  const r=rAt(th,y),g1=rt(th,y),g2=ry(th,y),sn=Math.sin(th),cs=Math.cos(th),tx=g1*sn+r*cs,tz=g1*cs-r*sn;
  let nx=-tz,ny=tz*g2*sn-tx*g2*cs,nz=tx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
- return[r*sn+nx*d,y+ny*d,r*cs+nz*d]}
+ return{r,y,th,sn,cs,nx,ny,nz}}
+function wMap(th0,y0,u,v,d){const q=wSurf(th0,y0,u,v);return[q.r*q.sn+q.nx*d,q.y+q.ny*d,q.r*q.cs+q.nz*d]}
+/* 두 장식 중심 사이의 실제 표면 거리(둘레 방향 dx, 위 방향 dy) */
+function wDelta(th1,y1,th2,y2){
+ const H=S.H,eT=2*Math.PI/NA,eY=H/(N-1);
+ const ry=(th,y)=>{const a=Math.min(H,y+eY),b=Math.max(0,y-eY);return(rAt(th,a)-rAt(th,b))/((a-b)||1)};
+ const rt=(th,y)=>(rAt(th+eT,y)-rAt(th-eT,y))/(2*eT);
+ let dy=0;{const n=Math.max(1,Math.ceil(Math.abs(y2-y1)/.5)),h=(y2-y1)/n;for(let i=0;i<n;i++){const g=ry(th1,y1+h*(i+.5));dy+=h*Math.sqrt(1+g*g)}}
+ let dt=Math.atan2(Math.sin(th2-th1),Math.cos(th2-th1)),ym=(y1+y2)/2,dx=0;{const n=Math.max(1,Math.ceil(Math.abs(dt)*rAt(th1,ym)/.5)),h=dt/n;for(let i=0;i<n;i++){const t=th1+h*(i+.5),r=rAt(t,ym),g=rt(t,ym);dx+=h*Math.sqrt(r*r+g*g)}}
+ return[dx,dy]}
+/* 장식 자리의 표면이 얼마나 가파르고 휘어 있는지: 기울기와, 자리 안에서 기울기가 변하는 정도(도) */
+function wStrain(c){
+ const L=LR(c),y0=atArc(c.s0).y,pts=[[0,0]];const bp=L.bpts||L.loc,st=Math.max(1,Math.floor(bp.length/28));for(let i=0;i<bp.length;i+=st)pts.push(bp[i]);L.loc.forEach(q=>pts.push(q));
+ const ang=q=>{const f=wSurf(c.th,y0,q[0],q[1]),nr=f.nx*f.sn+f.nz*f.cs,nt=f.nx*f.cs-f.nz*f.sn;return[Math.atan2(f.ny,nr)*180/Math.PI,Math.atan2(nt,nr)*180/Math.PI]};
+ const a0=ang([0,0]);let tilt=0,vary=0;
+ for(const q of pts){const a=ang(q);tilt=Math.max(tilt,Math.hypot(a[0],a[1]));vary=Math.max(vary,Math.hypot(a[0]-a0[0],a[1]-a0[1]))}
+ return{tilt,vary}}
+const STRAIN_TILT=38,STRAIN_VARY=24;
 function mapPt(th0,s0,u,v,d){
  const a=atArc(s0+v),k=1/Math.sqrt(1+a.sl*a.sl),nr=k,ny=-a.sl*k;
  if(isRect()){
@@ -880,17 +897,19 @@ function check(c){
  const Lc=LR(c),P=Lc.loc,sLo=sOfY(RND.lo),sHi=sOfY(RND.hi);
  for(const[u,v]of P){const sv=c.s0+v;
   if(sv<sLo||sv>sHi)return Tr('화분 위·아래 끝(둥글게 마감한 부분 포함)에서 더 떨어진 곳에 놓아 주세요.','Too close to the top or bottom edge (rounded edges included).');
-  if(!isRect()&&Math.abs(u)>atArc(sv).r*1.2)return Tr('이 위치는 지름이 좁아서 이 크기가 들어가지 않아요.','Too narrow here for this size.')}
+  if(!isRect()&&Math.abs(u)>(WHEEL&&WF&&wph===2?rAt(c.th,atArc(sv).y):atArc(sv).r)*1.2)return Tr('이 위치는 지름이 좁아서 이 크기가 들어가지 않아요.','Too narrow here for this size.')}
  if(isSq()&&S.corner<CORNER_OK){ /* 모서리가 각지면 평평한 면 안에만 */
   const an0=sqAnchor(sqGeo(atArc(c.s0).r),c.th),M=.8;
   for(const[u,v]of Lc.bpts){const g=sqGeo(atArc(c.s0+v).r);let w=((sqSg(an0,g)+u+g.cx)%g.P+g.P)%g.P,k=0;for(;k<3;k++){const L=2*(k%2?g.cz:g.cx)+g.A;if(w<L)break;w-=L}if(w>2*(k%2?g.cz:g.cx)-M||w<M)return Tr('모서리가 각져서 이 부분에는 장식을 달 수 없어요. 평평한 면에 놓거나, 성형에서 모서리 둥글기를 '+CORNER_OK+'mm 이상으로 키워 주세요.','This corner is too sharp for a decoration. Place it on a flat side, or set the corner roundness to '+CORNER_OK+'mm or more.')}
  }
  const Rc=Lc.Rm;
+ if(WHEEL&&WF&&wph===2){const sx=wStrain(c);if(sx.tilt>STRAIN_TILT||sx.vary>STRAIN_VARY)return Tr('이 자리는 경사가 크거나 깊게 파여 있어서 모양이 변형돼요. 더 완만한 곳에 놓아 주세요.','Too steep or deeply dented here; the shape would distort. Pick a gentler spot.')}
  for(const e of decos){
   const Le=LR(e),Pe=Le.loc,Re=Le.Rm;
   let dx;if(isRect()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2,ae=sqAnchor(ge,e.th),ac=sqAnchor(gc,c.th);let dd=sqSg(ae,gc)-sqSg(ac,gc);dx=((dd+PP/2)%PP+PP)%PP-PP/2}
   else{const rm=(atArc(c.s0).r+atArc(e.s0).r)/2;let dth=e.th-c.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));dx=dth*rm}
-  const dy=e.s0-c.s0;
+  let dy=e.s0-c.s0;
+  if(WHEEL&&WF&&wph===2&&!isRect()){const w2=wDelta(c.th,atArc(c.s0).y,e.th,atArc(e.s0).y);dx=w2[0];dy=w2[1]}
   if(Math.hypot(dx,dy)>Rc+Re+GAP)continue;
   const hit=(c.kind==='text'||e.kind==='text')?(gapHit(Lc,Le,dx,dy)||gapHit(Le,Lc,-dx,-dy)):polysTouch(P,Pe.map(p=>[p[0]+dx,p[1]+dy]),GAP);
   if(hit)return Tr('다른 장식과 겹쳐서 놓을 수 없어요.','Overlaps another decoration.');
