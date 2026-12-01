@@ -11,80 +11,84 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#fff;--ink:#111;--mute:#6f6f6f;--line:#d6d6d6;--ph:#f2f2f2;--acc:#e5321f;--accT:#fff;--mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--ink:#f1f1f1;--mute:#9a9a9a;--line:#343434;--ph:#1a1a1a;--acc:#ff4a36;--accT:#0e0e0e}}
+:root{--bg:#fff;--ink:#111;--mute:#8a8a8a;--line:#111;--acc:#e5321f;--mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--ink:#f1f1f1;--mute:#7d7d7d;--line:#f1f1f1;--acc:#ff4a36}}
 *{box-sizing:border-box;border-radius:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.4;min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
 [hidden]{display:none!important}
-.ban{display:block;background:var(--ink);color:var(--bg);text-align:center;padding:9px 16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.ban b{color:var(--acc);font-weight:600}
-.ban:hover{text-decoration:underline;text-underline-offset:4px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:5}
-.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.14em;text-transform:uppercase}
-.logo i{display:block;width:12px;height:12px;background:var(--acc)}
-nav{display:flex;gap:22px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
-nav a:hover{color:var(--acc)}
-.tools{display:flex;align-items:center;gap:14px}
-.lang{display:flex;border:1px solid var(--ink)}
-.lang button{min-width:40px;min-height:32px;padding:0 8px;border:0;background:transparent;color:var(--ink);font:600 11px/1 var(--mono);letter-spacing:.1em;cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.cart{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;background:none;color:var(--ink);cursor:pointer}
-.cart svg{width:22px;height:22px}
-.cart span{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 3px;background:var(--acc);color:var(--accT);font-size:10px;line-height:16px;text-align:center;font-weight:600}
-main{flex:1;padding:20px}
-.tabs{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
-.tabs button{min-height:34px;padding:0 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 16px}
+header{position:relative;display:flex;align-items:center;justify-content:center;padding:26px 62px 22px}
+.logo{display:block;text-align:center;font-weight:600;font-size:26px;letter-spacing:.16em;text-transform:uppercase;line-height:1.1}
+.ib{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none;cursor:pointer;color:var(--ink)}
+.ib svg{width:22px;height:22px}
+#menuBtn{left:56px}#cartBtn{right:56px}
+.ib span{position:absolute;top:4px;right:2px;min-width:15px;height:15px;padding:0 3px;background:var(--ink);color:var(--bg);font-size:9px;line-height:15px;text-align:center}
+.menu{position:absolute;left:56px;top:calc(100% - 6px);z-index:10;min-width:170px;padding:14px 18px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.menu .lg{display:flex;gap:14px}
+.menu button{border:0;background:none;padding:0;cursor:pointer;font-size:12px;letter-spacing:.08em;color:var(--mute)}
+.menu button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.wrap{padding:0 56px}
+.ban{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:12px 0 0;padding:26px 36px;border:1px solid var(--line)}
+.ban .k{display:block;color:var(--acc);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.ban .t{display:block;margin-top:4px;font-size:18px}
+.ban .r{font-size:12px;white-space:nowrap}
+.ban:hover .r{text-decoration:underline;text-underline-offset:4px}
+.shop{display:grid;grid-template-columns:130px 1fr;gap:0 20px;margin-top:70px;flex:1}
+.cats{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:20px;font-size:11px}
+.cats button{border:0;background:none;padding:0;text-align:left;cursor:pointer;font-size:11px;color:var(--mute)}
+.cats button[aria-pressed="true"]{color:var(--ink)}
+.cats button:hover{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:70px 28px}
 .card{display:block}
-.card .img{aspect-ratio:1/1;background:var(--ph);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:500;letter-spacing:.04em;color:var(--mute);transition:background .15s}
-.card:hover .img{background:var(--line)}
-.card h3{margin:10px 0 2px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.card p{margin:0;color:var(--mute);font-size:12px}
-.card .pr{color:var(--ink)}
-.make .img{background:var(--acc);color:var(--accT);flex-direction:column;gap:10px;font-size:34px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
-.make .img small{font-size:12px;font-weight:500;letter-spacing:.12em}
-.make:hover .img{background:var(--ink);color:var(--bg)}
-footer{border-top:1px solid var(--ink);padding:22px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:var(--mute);letter-spacing:.06em}
+.card .img{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:400;letter-spacing:.04em;color:var(--mute);opacity:.55}
+.card .row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-top:8px}
+.card h3{margin:0;font-size:15px;font-weight:400;text-transform:uppercase;line-height:1.35}
+.card .pr{font-size:12px;white-space:nowrap;padding-top:2px}
+.card:hover h3{text-decoration:underline;text-underline-offset:4px}
+footer{margin-top:90px;border-top:1px solid var(--line);padding:22px 56px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:var(--mute);letter-spacing:.06em}
 footer .soc{display:flex;gap:16px;text-transform:uppercase}
-footer .soc a:hover{color:var(--acc)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr);gap:18px 12px}nav{display:none}main{padding:14px}header{padding:10px 14px}.card .img{font-size:40px}.make .img{font-size:26px}}
+footer .soc a:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:900px){header{padding:18px 54px 16px}.logo{font-size:21px}#menuBtn{left:10px}#cartBtn{right:10px}.menu{left:10px}.wrap{padding:0 14px}.ban{padding:18px 18px}.ban .t{font-size:15px}.shop{display:block;margin-top:34px}.cats{flex-direction:row;gap:16px;position:static;margin-bottom:22px}.grid{grid-template-columns:repeat(2,1fr);gap:40px 14px}.card h3{font-size:12px}.card .img{font-size:42px}footer{padding:18px 14px;margin-top:50px}}
 </style>
 </head>
 <body>
-<a class="ban" id="ban" href="studio.html"></a>
 <header>
-<a class="logo" href="index.html"><i></i>Mulle!</a>
-<nav><a href="#shop" id="nShop">shop</a><a href="#cs" id="nCs">service</a></nav>
-<div class="tools"><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div>
-<button class="cart" type="button" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>0</span></button></div>
+<button class="ib" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 9h18M3 15h18"/></svg></button>
+<a class="logo" href="index.html">Mulle!</a>
+<button class="ib" id="cartBtn" type="button" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="4" width="18" height="16"/><path d="M8 11c1 2 7 2 8 0"/></svg><span id="cnt" hidden>0</span></button>
+<div class="menu" id="menu" hidden><a href="#shop" id="nShop">shop</a><a href="#cs" id="nCs">service</a><div class="lg"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div></div>
 </header>
-<main id="shop">
-<div class="tabs" id="tabs" role="group"><button type="button" data-c="all" aria-pressed="true"></button><button type="button" data-c="pots" aria-pressed="false"></button><button type="button" data-c="acc" aria-pressed="false"></button></div>
+<div class="wrap">
+<a class="ban" id="go" href="studio.html"><span><span class="k">Make</span><span class="t" id="banT"></span></span><span class="r" id="banR"></span></a>
+<div class="shop" id="shop">
+<div class="cats" id="tabs"><button type="button" data-c="all" aria-pressed="true"></button><button type="button" data-c="pots" aria-pressed="false"></button><button type="button" data-c="acc" aria-pressed="false"></button></div>
 <div class="grid" id="grid"></div>
-</main>
+</div>
+</div>
 <footer id="cs"><span>© MULLE!</span><span class="soc"><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">TikTok</a></span></footer>
 <script>
 /* 예전 주소(index.html?admin 등)로 들어와도 스튜디오로 넘겨 준다 */
 if(location.search||location.hash){if(location.hash!=='#shop'&&location.hash!=='#cs')location.replace('studio.html'+location.search+location.hash)}
-var T={ko:{ban:'<b>New</b> · 나만의 화분을 직접 만들어 보세요 →',nShop:'shop',nCs:'고객센터',all:'전체',pots:'화분',acc:'소품',make:'만들기',mk:'직접 디자인하기',name:'상품 이름',price:'가격 미정'},
-en:{ban:'<b>New</b> · Design your own pot →',nShop:'shop',nCs:'service',all:'All',pots:'Pots',acc:'Accessories',make:'Make',mk:'Design your own',name:'Product name',price:'Price TBA'}};
+var T={ko:{banT:'나만의 화분 직접 만들기',banR:'시작하기 →',nShop:'shop',nCs:'고객센터',all:'all',pots:'화분',acc:'소품',name:'상품 이름',price:'가격 미정'},
+en:{banT:'Design your own pot',banR:'Start →',nShop:'shop',nCs:'service',all:'all',pots:'pots',acc:'accessories',name:'Product name',price:'TBA'}};
 var L='en';try{if(localStorage.getItem('lang')==='ko')L='ko'}catch(e){}
 var cat='all';
 /* 초안용 숫자 이미지 상품 — 나중에 실제 상품으로 바꿔요 */
-var P=[];for(var i=1;i<=8;i++)P.push({n:(i<10?'0':'')+i,c:i<=5?'pots':'acc'});
+var P=[];for(var i=1;i<=9;i++)P.push({n:(i<10?'0':'')+i,c:i<=5?'pots':'acc'});
 function render(){var t=T[L];document.documentElement.lang=L;
-document.getElementById('ban').innerHTML=t.ban;document.getElementById('nShop').textContent=t.nShop;document.getElementById('nCs').textContent=t.nCs;
-var tb=document.querySelectorAll('#tabs button');for(var i=0;i<tb.length;i++){var k=tb[i].getAttribute('data-c');tb[i].textContent=t[k];tb[i].setAttribute('aria-pressed',String(k===cat))}
-var lb=document.querySelectorAll('.lang button');for(i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
-var h='<a class="card make" id="go" href="studio.html"><div class="img"><span>'+t.make+'</span><small>'+t.mk+' →</small></div><h3>'+t.make+'</h3><p>'+t.mk+'</p></a>';
-for(i=0;i<P.length;i++){if(cat==='all'||cat===P[i].c)h+='<a class="card" href="#"><div class="img">'+P[i].n+'</div><h3>'+t.name+' '+P[i].n+'</h3><p>'+t[P[i].c]+' · <span class="pr">'+t.price+'</span></p></a>'}
+for(var k in t){var el=document.getElementById(k);if(el)el.textContent=t[k]}
+var tb=document.querySelectorAll('#tabs button');for(var i=0;i<tb.length;i++){var c=tb[i].getAttribute('data-c');tb[i].textContent=t[c];tb[i].setAttribute('aria-pressed',String(c===cat))}
+var lb=document.querySelectorAll('.menu .lg button');for(i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
+var h='';for(i=0;i<P.length;i++){if(cat==='all'||cat===P[i].c)h+='<a class="card" href="#"><div class="img">'+P[i].n+'</div><div class="row"><h3>'+t.name+' '+P[i].n+'</h3><span class="pr">'+t.price+'</span></div></a>'}
 document.getElementById('grid').innerHTML=h}
 document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cat=b.getAttribute('data-c');render()});
-document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;L=b.getAttribute('data-l');try{localStorage.setItem('lang',L)}catch(x){}render()});
+document.getElementById('menuBtn').addEventListener('click',function(e){e.stopPropagation();var m=document.getElementById('menu');m.hidden=!m.hidden;this.setAttribute('aria-expanded',String(!m.hidden))});
+document.getElementById('menu').addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button[data-l]');if(b){L=b.getAttribute('data-l');try{localStorage.setItem('lang',L)}catch(x){}render()}else if(e.target.closest('a'))this.hidden=true});
+document.addEventListener('click',function(){document.getElementById('menu').hidden=true});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('menu').hidden=true});
 document.getElementById('grid').addEventListener('click',function(e){var a=e.target.closest('a.card');if(a&&a.getAttribute('href')==='#')e.preventDefault()});
 render();
 </script>
