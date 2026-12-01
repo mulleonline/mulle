@@ -16,12 +16,10 @@
 *{box-sizing:border-box;border-radius:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--mono);display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top,0) 16px env(safe-area-inset-bottom,0)}
-a.go,button.go{display:inline-flex;align-items:center;justify-content:center;min-width:200px;min-height:56px;padding:0 36px;background:var(--acc);color:var(--accT);border:1px solid var(--acc);font:600 15px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;-webkit-tap-highlight-color:transparent}
-a.go:hover,button.go:hover{filter:brightness(.92)}
+a.go,button.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 20px;background:none;border:0;color:var(--acc);font:600 22px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.go:hover,button.go:hover{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
 button.go{cursor:pointer}
-.menu{display:flex;flex-direction:column;gap:12px;align-items:stretch}
-.menu a.go{min-width:240px}
-.menu a.alt{background:transparent;color:var(--ink);border-color:var(--ink)}
+.menu{display:flex;flex-direction:column;gap:6px;align-items:center}
 [hidden]{display:none!important}
 a.go:focus-visible,button.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
