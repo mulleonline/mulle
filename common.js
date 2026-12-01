@@ -1,6 +1,6 @@
 /* Mulle! 모든 페이지가 같이 쓰는 설정 — 서버(Apps Script) 주소, 한영 전환, 메뉴 */
 window.MULLE={
- API:'https://script.google.com/macros/s/AKfycbwDXOtW_OjszMveARWrLiPRBfYrbAIQN_7uFYEQ35nP8E5rzbjbloaXtbXtrqCs5yr9yw/exec',
+ API:'https://script.google.com/macros/s/AKfycbwfltLJ7Vcv3K2Xh8nvuAn3xpuoobvNlw22lkKKfF4Qcww8hu2nA5-93LWfqttvatLQug/exec',
  lang:function(){try{return localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){return 'en'}},
  setLang:function(l){try{localStorage.setItem('lang',l)}catch(e){}},
  /* 왼쪽 위 메뉴 버튼: 열기/닫기, 바깥을 누르거나 Esc로 닫기 */
