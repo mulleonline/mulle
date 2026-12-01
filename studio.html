@@ -500,7 +500,7 @@ function syncShapeUI(){
 [['round','원형','Round'],['sq','사각형','Square']].forEach(([v,k,e])=>{const b=document.createElement('button');b.className='btn';b.dataset.v=v;tx(b,k,e);b.addEventListener('click',()=>{if(S.shape===v)return;push();S.shape=v;renderPre();{const cp=PRE.find(p=>p.id===cur);if(cp&&smpHidden(cp)&&!custom){const f=PRE.find(p=>p.cat===cat&&!smpHidden(p));if(f)preset(f.id)}}sync();msg(v==='sq'?Tr('사각형 화분으로 바꿨어요. 모서리 둥글기를 조절해 보세요.','Switched to a square pot. Adjust the corner roundness.'):Tr('원형 화분으로 바꿨어요.','Switched to a round pot.'))});$('shapeBtns').appendChild(b)});
 $('s_corner').addEventListener('input',e=>{S.corner=+e.target.value;sync()});
 function sync(){
- if(WHEEL){S.shape='round';S.wall=3}
+ if(WHEEL){S.shape='round';S.wall=3;S.floor=4}
  syncShapeUI();
  const L=LIM[cat];['hole','holes'].forEach(k=>{$('s_'+k).parentElement.style.display=cat==='pot'?'':'none'});
  $('tag2').textContent=Tr('형태잡기 · 틀 최대 ','Form · frame max ')+L.W[1]+'×'+L.H[1]+'mm';
@@ -593,7 +593,7 @@ const REL=1.2,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높�
 const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
 let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
-const WH=()=>Tr('점토를 좌우로 끌면 모양이, 위아래로 끌면 높이가 바뀌어요. 벽 두께는 3mm로 고정이에요.','Drag the clay sideways to shape it, up/down to change height. Wall is fixed at 3mm.');
+const WH=()=>Tr('점토를 좌우로 끌면 모양이, 위아래로 끌면 높이가 바뀌어요. 벽 3mm · 바닥 4mm는 고정이에요.','Drag the clay sideways to shape it, up/down to change height. Wall 3mm and floor 4mm are fixed.');
 const setSum=()=>{$('sum').textContent=stage==='body'?(WHEEL?(wNote||WH())+'\n':'')+dimsMsg:dmsg};
 const refreshUndo=()=>{$('undo').disabled=stage==='body'?!hist.length:stage==='result'||!decos.length};
 
@@ -896,7 +896,7 @@ function refreshDeco(){
 function setStage(s){
  stage=s;wBody=WHEEL&&s==='body';pv=null;pvPending=false;blank=false;
  {const mn=document.querySelector('main'),sm=s==='body'&&!custom;const wl=WHEEL&&s==='body';mn.classList.toggle('deco',s!=='body'||sm||wl);mn.classList.toggle('simple',sm)}
- [['shapeBox',s==='body'&&!WHEEL],['bodyA',false],['bodyB',s==='body'&&custom],['rndS',s==='body'&&custom],['holeS',s==='body'&&custom],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
+ [['shapeBox',s==='body'&&!WHEEL],['bodyA',false],['bodyB',s==='body'&&custom&&!WHEEL],['rndS',s==='body'&&custom],['holeS',s==='body'&&custom],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
  $('goResult').hidden=s!=='decorate';$('backDeco').hidden=s!=='result';
  ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=s!=='body'||(WHEEL&&i!=='goDeco')});
  $('backBody').hidden=s!=='decorate';{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on;document.querySelector('header .acts').classList.toggle('ts',on)}
@@ -1298,7 +1298,7 @@ function applyLang(){
 }
 {let n0=0;$('sl').addEventListener('input',()=>{n0=msgN},true);$('sl').addEventListener('input',()=>{if(msgN===n0&&stage==='body')msg(INTRO())})}
 $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(INTRO())});
-function newClay(){Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:1,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
+function newClay(){Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
 $('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
