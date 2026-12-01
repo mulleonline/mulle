@@ -271,8 +271,8 @@ function openAdmin(){
   if(initial){const w=E('p',AK('처음 비밀번호를 쓰고 있어요. 「비밀번호」 탭에서 꼭 바꿔 주세요.'));w.className='onote';B.appendChild(w)}
   const tabs=E('div');tabs.style.cssText='display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap';B.appendChild(tabs);
   const PO=E('div'),PX=E('div'),PS=E('div'),PP=E('div');B.append(PO,PX,PS,PP);
-  [[AK('주문'),PO],[AK('상품'),PX],[AK('보관 설정'),PS],[AK('비밀번호'),PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(i===0));
-   b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PO,PX,PS,PP].forEach((x,k)=>{x.hidden=k!==i});if(el===PX&&!PX.dataset.ready){PX.dataset.ready='1';prodPanel(PX)}};tabs.appendChild(b);el.hidden=i!==0});
+  [[AK('상품'),PX],[AK('주문'),PO],[AK('재고'),PS],[AK('비밀번호'),PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(el===PO));if(el===PP)b.style.marginLeft='auto';
+   b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PX,PO,PS,PP].forEach(x=>{x.hidden=x!==el});if(el===PX&&!PX.dataset.ready){PX.dataset.ready='1';prodPanel(PX)}};tabs.appendChild(b);el.hidden=el!==PO});
   {const bar=E('div');bar.style.cssText='margin:0 0 14px;padding:10px 12px;border:1px solid var(--line)';
    const r1=E('div');r1.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
    const dot=E('span');dot.style.cssText='width:10px;height:10px;border-radius:50%;background:#2e9e5b;flex:none';const tx=E('span',AK('주문 접수 중'));tx.style.cssText='font-size:13px;flex:1;min-width:150px';
@@ -434,7 +434,7 @@ function openAdmin(){
   sec(AK('색상'),[[AK('유광'),33],[AK('무광'),42]].map(([n,g])=>({name:n,items:COLORS_ALL.filter(x=>x.g===g)})).filter(x=>x.items.length),'colors',x=>x.n,x=>LANG==='ko'?x.k+' ('+x.n+')':x.n,x=>x.c);
   sec(AK('샘플'),SGR,'samples',x=>x.id,x=>LANG==='ko'?x.k:(PRE.find(p=>p.k===x.k)||{n:x.k}).n);
   const m1=E('p');m1.className='st';m1.style.marginTop='10px';PS.appendChild(m1);
-  const sv=E('button',AK('보관 설정 저장'));sv.className='btn primary';PS.appendChild(sv);
+  const sv=E('button',AK('재고 저장'));sv.className='btn primary';PS.appendChild(sv);
   sv.onclick=async()=>{const h={colors:[...chk.colors],samples:[...chk.samples]};
    if(COLORS_ALL.every(x=>chk.colors.has(x.n))||SGR.some(g=>g.items.every(x=>chk.samples.has(x.id)))){note(m1,ERR.keep);return}
    sv.disabled=true;note(m1,AK('저장하는 중이에요…'));try{const j=await call({action:'saveConfig',token,hidden:h});if(j.ok){applyHide(h);try{localStorage.setItem('mulle_cfg',JSON.stringify(h))}catch(e){}note(m1,AK('저장했어요. 손님 화면에 바로 반영돼요.'),1)}else{if(j.err==='auth'){clearSess();step1();return}note(m1,ERR[j.err]||ERR.fail)}}catch(e){note(m1,ERR.fail)}sv.disabled=false};
