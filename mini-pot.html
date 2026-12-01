@@ -188,7 +188,7 @@ ap();pk.hidden=false})();
 </div>
 <div>
 <div id="bodyB"><h2>02 / Dimensions (mm)</h2><div id="sl"></div></div>
-<div id="brushBox" hidden><h2 data-ko="02 / 영역 크기" data-en="02 / Brush size">02 / Brush size</h2><div class="row"><label for="s_brush" data-ko="한 번에 누르는 범위" data-en="Area pressed at once">Area pressed at once<output id="o_brush"></output></label><input id="s_brush" type="range" min="1" max="10" step="1" value="4"></div><p class="note" data-ko="작게 하면 좁은 곳을 세밀하게, 크게 하면 넓은 곳을 부드럽게 눌러요." data-en="Smaller presses a narrow spot precisely; larger presses a wide area smoothly.">Smaller presses a narrow spot precisely; larger presses a wide area smoothly.</p></div>
+<div id="brushBox" hidden><h2 data-ko="02 / 영역 크기" data-en="02 / Brush size">02 / Brush size</h2><div class="row"><label for="s_brush" data-ko="한 번에 누르는 범위" data-en="Area pressed at once">Area pressed at once<output id="o_brush"></output></label><input id="s_brush" type="range" min="1" max="10" step="1" value="4"></div><div class="row" style="display:block"><label style="display:flex;justify-content:space-between"><span id="t_sharp">Sharpness</span><output id="o_sharp"></output></label><div style="height:8px;border-radius:4px;background:#e5e5e0;overflow:hidden;margin-top:6px"><i id="bar_sharp" style="display:block;height:100%;width:0;background:#6b9a6b;transition:width .12s"></i></div><p class="note" id="n_sharp" style="margin-top:6px"></p></div><p class="note" data-ko="작게 하면 좁은 곳을 세밀하게, 크게 하면 넓은 곳을 부드럽게 눌러요." data-en="Smaller presses a narrow spot precisely; larger presses a wide area smoothly.">Smaller presses a narrow spot precisely; larger presses a wide area smoothly.</p></div>
 <div id="rndS" hidden><h2>04 / Rounding</h2><div id="rsl2"></div><p class="note" id="rndNote" data-ko="구연부(입구)와 굽(바닥) 모서리를 둥글게 깎아요." data-en="Rounds the rim (top edge) and the foot (bottom edge).">Rounds the rim (top edge) and the foot (bottom edge).</p></div>
 <div id="holeS" hidden><h2>05 / Drain holes</h2><div id="hsl"></div></div>
 <div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Fill level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
@@ -391,6 +391,11 @@ function wSharp(){
    const base=1/Math.max(r0,1),ctd=Math.abs(ct-base); /* 둥근 화분 자체의 곡률(1/반지름)은 빼고 잰다 */
    const m=Math.max(cy,ctd);if(m>k){k=m;ka=a;kj=j}}}
  return{k,a:ka,y:kj/(N-1)*H}}
+function showSharp(){const o=document.getElementById('o_sharp');if(!o)return;const t=document.getElementById('t_sharp');if(t)t.textContent=Tr('뾰족한 정도','Sharpness');if(!(WHEEL&&wph===2&&WF))return;
+ const k=wSharp().k,r=k/SHARP_MAX,bar=document.getElementById('bar_sharp'),n=document.getElementById('n_sharp');
+ o.textContent=k.toFixed(2)+' / '+SHARP_MAX.toFixed(2);bar.style.width=Math.min(100,r*100)+'%';
+ bar.style.background=r>1?'#c0504d':r>.75?'#d9a441':'#6b9a6b';
+ n.textContent=r>1?Tr('너무 뾰족해서 다음 단계로 갈 수 없어요.','Too sharp to continue to the next step.'):r>.75?Tr('거의 한계예요. 조금 더 완만하게 해 주세요.','Close to the limit. Smooth it a little more.'):Tr('괜찮아요.','Looks fine.')}
 function limit1D(r){const dy=S.H/(N-1);for(let it=0;it<14;it++)for(let j=0;j<N-1;j++){const d=r[j+1]-r[j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h}}return r}
 /* 시문·출요 단계: 각 각도마다 입구·굽을 둥글게 깎은 옆선을 만들어 두고(캐시), 배수구멍을 뚫는다 */
 let WRC=null;
@@ -633,7 +638,7 @@ function sync(){
  if(S.wall<Wl0)msg(Tr('이 모양은 벽이 더 두꺼우면 안쪽이 막혀서 벽 두께를 '+S.wall+'mm로 줄였어요.','Wall reduced to '+S.wall+'mm; thicker would close the inside.'),1);
  else if(S.W>W0)msg(Tr('벽 두께를 지키려고 최대 지름을 '+S.W+'mm로 맞췄어요.','Max diameter set to '+S.W+'mm to keep the wall.'),1);
  SL.forEach(([k])=>{$('s_'+k).value=S[k];$('o_'+k).textContent=S[k]+(k==='holes'?Tr('개',''):'mm')});
- $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();if(RNREADY)syncRound();draw();drawTop();drawSec();placeRetouch();
+ $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();if(RNREADY)syncRound();draw();drawTop();drawSec();showSharp();placeRetouch();
 }
 /* 탑뷰: 형태잡기 영역 오른쪽 위(컴퓨터 화면에서만). 손잡이를 끌어 가로·세로를 바꾸고, 숫자와 범위가 함께 보인다 */
 const TVW=164;
