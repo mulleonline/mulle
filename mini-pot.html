@@ -1089,8 +1089,15 @@ function ask(text,no,yes){return new Promise(res=>{
  const done=v=>{$('dlg').hidden=true;$('dlgNo').onclick=$('dlgYes').onclick=null;document.removeEventListener('keydown',kd);res(v)};
  document.addEventListener('keydown',kd);$('dlgNo').onclick=()=>done(false);$('dlgYes').onclick=()=>done(true);
 })}
+/* 확인 버튼 하나만 있는 안내 팝업 */
+function tell(text,ok){return new Promise(res=>{
+ $('dlgText').textContent=text;$('dlgNo').hidden=true;$('dlgYes').textContent=ok;$('dlg').hidden=false;$('dlgYes').focus();
+ const kd=e=>{if(e.key==='Escape'||e.key==='Enter')done()};
+ const done=()=>{$('dlg').hidden=true;$('dlgNo').hidden=false;$('dlgYes').onclick=null;document.removeEventListener('keydown',kd);res()};
+ document.addEventListener('keydown',kd);$('dlgYes').onclick=done;
+})}
 $('goDeco').addEventListener('click',async()=>{
- if(WHEEL&&wph===2&&WF){const sp=wSharp();if(sp.k>SHARP_MAX){msg(Tr('뾰족한 부분이 있어서 이대로는 제작하기 어려워요. 완만하게 다듬어 주세요. (높이 약 '+Math.round(sp.y)+'mm 근처)','There are sharp points that are hard to make. Please smooth the shape out. (around '+Math.round(sp.y)+'mm height)'),1);return}}
+ if(WHEEL&&wph===2&&WF){const sp=wSharp();if(sp.k>SHARP_MAX){const tx=Tr('뾰족한 부분이 있어서 다음 단계로 넘어갈 수 없어요.\n\n이 모양은 제작하기 어려워요. 뾰족한 부분을 완만하게 만들어 주세요. (가장 뾰족한 곳: 높이 약 '+Math.round(sp.y)+'mm 근처)','There are sharp points, so you can\'t move on yet.\n\nThis shape is hard to make. Please smooth the sharp parts out. (Sharpest spot: around '+Math.round(sp.y)+'mm height)');msg(tx.split('\n')[0],1);await tell(tx,Tr('확인','OK'));return}}
  if(WHEEL&&wph===2&&WF){const mn=[];for(let j=0;j<N;j++){let m=1e9;for(let a=0;a<NA;a++)m=Math.min(m,WF.R[a*N+j]);mn.push(m)}setMM(mn,S.H);sync()}
  if(WHEEL&&wph===1){wph=2;WF={R:new Float32Array(NA*N)};const hw=S.W/2;for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF.R[a*N+j]=S.prof[j]*hw;WF0={R:WF.R.slice(),prof:S.prof.slice(),W:S.W};hist.length=0;wNote='';$('bodyB').hidden=true;sync();msg('');return}
  if(G.bad){msg(Tr('안쪽 공간이 너무 좁은 부분이 있어서 확정할 수 없어요. 벽을 얇게 하거나 모양을 넓혀 주세요.','Inner space is too narrow in places. Thin the wall or widen the shape.'),1);return}
