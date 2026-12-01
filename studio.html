@@ -150,9 +150,11 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.
 #pick .go.alt{color:var(--ink)}
 #pick .go:hover{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
 #pick .go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#pick .pl{position:absolute;top:14px;right:16px;display:flex;border:1px solid var(--ink)}
-#pick .pl button{min-width:44px;min-height:36px;padding:0 10px;border:0;background:transparent;color:var(--ink);font-weight:600;font-size:12px;line-height:1;font-family:inherit;letter-spacing:.1em;cursor:pointer}
-#pick .pl button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#pick .pl{position:absolute;top:14px;right:16px}
+.lang,#pick .pl{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em}
+.lang button,#pick .pl button{border:0;background:none;padding:2px 0;min-height:0;min-width:0;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.08em;color:#999;text-transform:none}
+.lang button[aria-pressed="true"],#pick .pl button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:5px;background:none}
+header .lang button{color:#9a9a9a}header .lang button[aria-pressed="true"]{color:var(--barT)}
 </style>
 </head>
 <body>
@@ -168,8 +170,8 @@ document.getElementById('pkW').addEventListener('click',function(){go('wheel')})
 ap();pk.hidden=false})();
 </script>
 <header>
-<div class="hl"><h1><a href="index.html" style="color:inherit;text-decoration:none" title="Main">Mulle!</a></h1><span class="pill" id="stageTag">01 / Shaping</span><button class="btn" id="toSample" hidden>Reset to basics</button></div>
-<div class="acts"><button class="btn" id="fresh">Freehand</button><button class="btn" id="smooth">Smooth</button><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button><button class="btn" id="libBtn">My library</button><button class="btn" id="saveBtn">Save</button><button class="btn" id="lang">한국어</button><button class="btn primary" id="goDeco">Next step</button><button class="btn primary" id="goResult" hidden>Next step</button></div>
+<div class="hl"><h1><a href="index.html" style="color:inherit;text-decoration:none" title="Main" id="logoA">Mulle!</a></h1><span class="pill" id="stageTag">01 / Shaping</span><button class="btn" id="toSample" hidden>Reset to basics</button></div>
+<div class="acts"><button class="btn" id="fresh">Freehand</button><button class="btn" id="smooth">Smooth</button><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button><button class="btn" id="libBtn">My library</button><button class="btn" id="saveBtn">Save</button><span class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></span><button class="btn primary" id="goDeco">Next step</button><button class="btn primary" id="goResult" hidden>Next step</button></div>
 </header>
 <main>
 <section class="stage grid" id="e2" aria-label="Form editor"><canvas id="c2"></canvas><span class="tag" id="tag2">Form</span><div class="mtools" id="mtools"><button class="btn" id="fresh2">Freehand</button><button class="btn" id="smooth2">Smooth</button></div><p class="hint" id="msg" role="status"></p></section>
@@ -208,7 +210,7 @@ const UIF='"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Ne
 (()=>{
 let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
-const DK={"04 / Rounding": "04 / 마감 라운딩", "05 / Drain holes": "05 / 배수구멍", "None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "02 / Dimensions (mm)": "02 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
+const DK={"Square": "사각", "Round": "원형", "Top view": "위에서 본 모습", "Language": "언어", "04 / Rounding": "04 / 마감 라운딩", "05 / Drain holes": "05 / 배수구멍", "None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Customize": "커스텀 하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "03 / Samples": "03 / 화분 샘플", "02 / Filling": "02 / 내부 채움", "03 / Plant": "03 / 식물", "03 / Decoration": "03 / 장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1.2mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1.2mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "02 / Dimensions (mm)": "02 / 치수 (mm)", "04 / Adjust": "04 / 조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "02 / Size": "02 / 크기", "02 / Edge rounding": "02 / 마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "03 / Color": "03 / 색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "04 / Drain holes": "04 / 배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches||WHEEL?x.replace(/^\d\d \/ /,''):x;
 const WHEEL=new URLSearchParams(location.search).get('mode')==='wheel';
 let wNote='',WF=null,WF0=null,wph=1; /* wph: 1=원형 빚기, 2=눌러서 비대칭 만들기 */ /* WF: 물레 모드의 비대칭 점토 {R: 각도(NA) x 높이(N) 바깥 반지름 mm} */
@@ -1385,6 +1387,7 @@ function smpHText(){return ST('01'+Tr(' / 화분 모양',' / Pot shape'))}
 function colHText(){return ST((stage==='body'?(custom?'03':'02'):'01')+Tr(' / 색상',' / Color'))}
 function numsRefresh(){glossLabels();TN.forEach(([n,a,t,b])=>{n.nodeValue=a+ST(LANG==='ko'?DK[t]:t)+b});$('colH').textContent=colHText();$('smpH').textContent=$('shpH').textContent=smpHText()}
 (MQ.addEventListener?MQ.addEventListener('change',numsRefresh):MQ.addListener(numsRefresh));
+function langBtns(){document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)))}
 function applyLang(){
  document.documentElement.lang=LANG;
  TN.forEach(([n,a,t,b])=>{n.nodeValue=a+ST(LANG==='ko'?DK[t]:t)+b});
@@ -1393,7 +1396,7 @@ function applyLang(){
  [...$('baseSw').children].forEach(b=>{if(b.dataset.sk){b.title=Tr(b.dataset.sk,b.dataset.sn);b.setAttribute('aria-label',Tr(b.dataset.sk+' 색상',b.dataset.sn+' color'))}else{b.title=Tr('받침 색','Base color');b.setAttribute('aria-label',b.title)}});
  {const ci=$('baseCol');ci.title=Tr('받침 색','Base color');ci.setAttribute('aria-label',ci.title)}
  [...document.querySelectorAll('#sw .sw')].forEach(b=>{b.title=Tr(b.dataset.sk,b.dataset.sn);b.setAttribute('aria-label',Tr(b.dataset.sk+' 색상',b.dataset.sn+' color'))});
- $('lang').textContent=LANG==='ko'?'English':'한국어';
+ langBtns();{const la=$('logoA');if(la)la.title=Tr('메인 페이지로','Main page')}
  const t=tool;renderPre();sync();setStage(stage);
  if(stage==='decorate'&&t!=='place')setTool(t);
  if(stage==='body')msg(INTRO());
@@ -1403,7 +1406,7 @@ $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(IN
 function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hidden=!on;$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
 function newClay(){WF=null;WF0=null;wph=1;if(stage==='body')$('bodyB').hidden=false;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
-$('lang').addEventListener('click',()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
 
 /* ---------- 주문 이미지 1장(기본, 살짝 내려다봄): 화분만. 예전에는 5장:  기본(살짝 내려다봄) → 정면 → 우 → 후면 → 좌 (수평, 화분을 시계방향으로 90°씩) ---------- */
@@ -1566,6 +1569,9 @@ function applyHide(h){
 }
 try{const c=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(c)applyHide(c)}catch(e){}
 if(ORDER_URL)fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{if(j&&j.ok)CLOSED=!!j.closed;if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}}}).catch(()=>{});
+const AD={"관리자": "Admin", "로그아웃": "Log out", "사이트 보기": "View site", "비밀번호가 맞지 않아요.": "Wrong password.", "시도 횟수를 넘었어요. 15분 뒤에 다시 해 주세요.": "Too many attempts. Please try again in 15 minutes.", "인증번호가 맞지 않아요.": "The code is incorrect.", "인증번호를 5번 틀려서 무효가 됐어요. 처음부터 다시 해 주세요.": "Wrong code 5 times, so it is no longer valid. Please start over.", "인증번호가 만료됐어요. 처음부터 다시 해 주세요.": "The code has expired. Please start over.", "로그인이 만료됐어요. 다시 로그인해 주세요.": "Your login has expired. Please log in again.", "새 비밀번호는 8자 이상이어야 하고, 처음 비밀번호와 달라야 해요.": "The new password must be at least 8 characters and different from the initial one.", "색상과 샘플은 각각 1개 이상 보여야 해요.": "At least one color and one sample must stay visible.", "이미지를 찾지 못했어요.": "Could not find the image.", "처리하지 못했어요. 잠시 후 다시 시도해 주세요.": "Could not complete that. Please try again shortly.", "관리자 로그인": "Admin login", "비밀번호": "Password", "다음": "Next", "확인하는 중이에요…": "Checking…", "인증번호 입력": "Enter code", "등록된 메일로 6자리 인증번호를 보냈어요. 5분 안에 입력해 주세요.": "A 6-digit code was sent to the registered email. Enter it within 5 minutes.", "인증번호": "Code", "처음으로": "Start over", "확인": "Confirm", "처음 비밀번호를 쓰고 있어요. 「비밀번호」 탭에서 꼭 바꿔 주세요.": "You are using the initial password. Please change it in the \"Password\" tab.", "주문": "Orders", "보관 설정": "Hidden items", "주문 접수 중": "Accepting orders", "주문 닫기": "Close orders", "제한 없음": "No limit", "남은 주문 수량": "Orders remaining", "적용": "Apply", "주문이 접수될 때마다 1씩 줄고, 0이 되면 자동으로 닫혀요. 숫자를 바꾸고 「적용」을 누르면 그 수량으로 주문이 열려요(0이면 닫혀요). 칸을 비우고 적용하면 수량 제한 없이 열려요.": "The count goes down by 1 with each order, and orders close automatically at 0. Change the number and press \"Apply\" to reopen orders with that count (0 closes them). Leave it empty and apply to open with no limit.", "주문이 닫혀 있어요 (직접 닫음 · 손님이 주문할 수 없어요)": "Orders are closed (closed manually · customers cannot order)", "수량이 모두 찼어요 · 주문이 자동으로 닫혔어요": "The limit was reached · orders closed automatically", " · 남은 수량 ": " · remaining ", "건": " orders", " · 수량 제한 없음": " · no limit", "주문 다시 열기": "Reopen orders", "수량이 0이라 닫혀 있어요. 열 수량을 정한 뒤 「적용」을 눌러 주세요.": "The count is 0, so orders are closed. Set a count to open with, then press \"Apply\".", "정말 닫을까요? 한 번 더 누르세요": "Really close? Press once more", "수량은 0 이상의 숫자로 적어 주세요.": "Enter a number of 0 or more.", "최근 주문": "Recent orders", "새로고침": "Refresh", "이름으로 검색": "Search by name", "한꺼번에 바꿀 상태": "Status for all selected", "상태 변경": "Change status", "엑셀 받기": "Download Excel", "선택 해제": "Clear selection", "건 선택": " selected", "저장 중…": "Saving…", "건을 「": " orders set to \"", "」(으)로 바꿨어요.": "\".", "건은 저장하지 못했어요. (Apps Script를 새 버전으로 배포했는지 확인해 주세요)": " failed to save. (Check that the Apps Script was deployed as the new version)", "건을 엑셀 파일로 저장했어요. (": " orders saved as an Excel file. (", "미리보기를 만드는 중이에요… (": "Creating previews… (", "건)": " orders)", "서버에 연결하지 못했어요": "Could not connect to the server", "서버 응답 오류 (Apps Script를 새 버전으로 배포했는지 확인해 주세요)": "Server error (Check that the Apps Script was deployed as the new version)", "일부 주문은 미리보기를 만들지 못했어요(사진이 없거나 삭제된 주문일 수 있어요).": "Some previews could not be created (the photo may be missing or deleted).", "불러오는 중이에요…": "Loading…", "작품 사진은 접수 후 ": "Design photos are deleted automatically ", "일이 지나면 자동으로 삭제돼요. (주문 메일에 첨부된 사진은 그대로 남아요.)": " days after an order is received. (Photos attached to the order email are kept.)", "검색 결과가 없어요.": "No results.", "아직 들어온 주문이 없어요.": "No orders yet.", " 전체 선택": " select all", " · 진행 중 ": " · in progress ", " · 모두 완료": " · all done", " 선택": " select", "사진 없음": "No photo", "진행 상태": "Status", "저장했어요": "Saved", "주문을 시트에서 찾지 못했어요": "Could not find the order in the sheet", "저장 실패 · Apps Script 새 버전 배포 확인": "Save failed · Check the Apps Script deployment", "저장하지 못했어요 (연결 오류)": "Could not save (connection error)", "연락처": "Contact", "배송지": "Address", "요청사항": "Request", "작품 이미지 보기": "View design images", "기본": "Default", "정면": "Front", "우": "Right", "후면": "Back", "좌": "Left", "불러오는 중…": "Loading…", "전체 선택": "Select all", "선택한 이미지 저장 (0)": "Save selected images (0)", "선택한 이미지 저장 (": "Save selected images (", "이미지 저장": "Save image", "이미지 닫기": "Close image", "이미지를 불러오지 못했어요": "Could not load the image", "저장된 사진이 없어요 (보관 기간이 지났거나 이전 주문)": "No saved photo (past the retention period or an older order)", "체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).": "Checked items are shown to customers; unchecked items are hidden (not deleted).", "화분": "Pot", "화병": "Vase", "트레이": "Tray", "원형": "Round", "사각형": "Square", "색상": "Color", "유광": "Glossy", "무광": "Matte", "샘플": "Sample", "보관 설정 저장": "Save hidden items", "저장하는 중이에요…": "Saving…", "저장했어요. 손님 화면에 바로 반영돼요.": "Saved. Customers see it right away.", "비밀번호 변경": "Change password", "현재 비밀번호": "Current password", "새 비밀번호 (8자 이상)": "New password (8+ characters)", "새 비밀번호 확인": "Confirm new password", "새 비밀번호가 서로 달라요.": "The new passwords do not match.", "변경하는 중이에요…": "Changing…", "비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰세요.": "Password changed. Use the new password from your next login."};
+const AK=k=>LANG==='ko'?k:(AD[k]!==undefined?AD[k]:k);
+const STE={'주문확인중':'Confirming','제작중':'In production','배송준비중':'Preparing shipment','배송중':'Shipping','배송완료':'Delivered'},STL=x=>LANG==='ko'?x:(STE[x]||x),WDE=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 if(new URLSearchParams(location.search).has('admin')){
  const gear='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#777" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="9"/><path d="M32 10v7M32 47v7M10 32h7M47 32h7M16.5 16.5l5 5M42.5 42.5l5 5M16.5 47.5l5-5M42.5 21.5l5-5"/></g></svg>';
  document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.remove());
@@ -1576,7 +1582,7 @@ function openAdmin(){
  const box=document.createElement('div');box.id='adm';box.style.cssText='position:fixed;inset:0;z-index:30;background:var(--bg);color:var(--ink);overflow-y:auto';
  box.innerHTML='<div class="admTop"></div><div class="admBody"></div>';document.body.appendChild(box);
  const TOP=box.firstChild,B=box.lastChild;let token='',wasInit=false;
- const back=document.createElement('button');back.id='admBack';back.className='btn';back.textContent='관리자';back.hidden=true;document.body.appendChild(back);
+ const back=document.createElement('button');back.id='admBack';back.className='btn';back.textContent=AK('관리자');back.hidden=true;document.body.appendChild(back);
  back.onclick=()=>{box.hidden=false;back.hidden=true;if(token)panel(wasInit)};
  const SK='mulle_adm';
  const saveSess=()=>{try{sessionStorage.setItem(SK,JSON.stringify({t:token,i:wasInit}))}catch(e){}};
@@ -1585,61 +1591,62 @@ function openAdmin(){
  const call=async o=>{const r=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify(o)});return r.json()};
  const E=(t,txt)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;return e};
  const close=()=>{location.href='index.html'}; /* 사이트 보기 → 쇼핑몰(메인) 페이지 */
- const setTop=lg=>{TOP.innerHTML='';const t=E('b','관리자');t.style.cssText='margin-right:auto;font-size:13px;letter-spacing:.1em';TOP.appendChild(t);
-  if(lg){const lo=E('button','로그아웃');lo.className='btn';lo.onclick=()=>{clearSess();step1()};TOP.appendChild(lo)}
-  const sv=E('button','사이트 보기');sv.className='btn primary';sv.onclick=close;TOP.appendChild(sv)};
- const ERR={pw:'비밀번호가 맞지 않아요.',locked:'시도 횟수를 넘었어요. 15분 뒤에 다시 해 주세요.',code:'인증번호가 맞지 않아요.',tries:'인증번호를 5번 틀려서 무효가 됐어요. 처음부터 다시 해 주세요.',expired:'인증번호가 만료됐어요. 처음부터 다시 해 주세요.',auth:'로그인이 만료됐어요. 다시 로그인해 주세요.',weak:'새 비밀번호는 8자 이상이어야 하고, 처음 비밀번호와 달라야 해요.',keep:'색상과 샘플은 각각 1개 이상 보여야 해요.',none:'이미지를 찾지 못했어요.',fail:'처리하지 못했어요. 잠시 후 다시 시도해 주세요.'};
+ const setTop=lg=>{TOP.innerHTML='';const t=E('b',AK('관리자'));t.style.cssText='margin-right:auto;font-size:13px;letter-spacing:.1em';TOP.appendChild(t);
+  if(lg){const lo=E('button',AK('로그아웃'));lo.className='btn';lo.onclick=()=>{clearSess();step1()};TOP.appendChild(lo)}
+  const lgd=E('div');lgd.className='lang';[['ko','KO'],['en','EN']].forEach(([v,t])=>{const b=E('button',t);b.type='button';b.dataset.l=v;b.setAttribute('aria-pressed',String(v===LANG));b.onclick=()=>{if(v===LANG)return;try{localStorage.setItem('lang',v)}catch(x){}location.reload()};lgd.appendChild(b)});TOP.appendChild(lgd);
+  const sv=E('button',AK('사이트 보기'));sv.className='btn primary';sv.onclick=close;TOP.appendChild(sv)};
+ const ERR={pw:AK('비밀번호가 맞지 않아요.'),locked:AK('시도 횟수를 넘었어요. 15분 뒤에 다시 해 주세요.'),code:AK('인증번호가 맞지 않아요.'),tries:AK('인증번호를 5번 틀려서 무효가 됐어요. 처음부터 다시 해 주세요.'),expired:AK('인증번호가 만료됐어요. 처음부터 다시 해 주세요.'),auth:AK('로그인이 만료됐어요. 다시 로그인해 주세요.'),weak:AK('새 비밀번호는 8자 이상이어야 하고, 처음 비밀번호와 달라야 해요.'),keep:AK('색상과 샘플은 각각 1개 이상 보여야 해요.'),none:AK('이미지를 찾지 못했어요.'),fail:AK('처리하지 못했어요. 잠시 후 다시 시도해 주세요.')};
  const note=(el,t,good)=>{el.textContent=t;el.style.color=good?'var(--acc)':'inherit'};
  function step1(){
-  B.innerHTML='';setTop(false);B.appendChild(E('h3','관리자 로그인'));
-  const lab=E('label');lab.className='fld';lab.appendChild(E('span','비밀번호'));const pw=E('input');pw.type='password';pw.autocomplete='current-password';lab.appendChild(pw);B.appendChild(lab);
+  B.innerHTML='';setTop(false);B.appendChild(E('h3',AK('관리자 로그인')));
+  const lab=E('label');lab.className='fld';lab.appendChild(E('span',AK('비밀번호')));const pw=E('input');pw.type='password';pw.autocomplete='current-password';lab.appendChild(pw);B.appendChild(lab);
   const m=E('p');m.className='st';B.appendChild(m);
-  const a=E('div');a.className='acts';const c=E('button','사이트 보기');c.className='btn';const g=E('button','다음');g.className='btn primary';a.append(c,g);B.appendChild(a);
+  const a=E('div');a.className='acts';const c=E('button',AK('사이트 보기'));c.className='btn';const g=E('button',AK('다음'));g.className='btn primary';a.append(c,g);B.appendChild(a);
   c.onclick=close;pw.focus();
-  const go=async()=>{g.disabled=true;note(m,'확인하는 중이에요…');try{const j=await call({action:'login',pw:pw.value});if(j.ok)step2();else{note(m,ERR[j.err]||ERR.fail);g.disabled=false}}catch(e){note(m,ERR.fail);g.disabled=false}};
+  const go=async()=>{g.disabled=true;note(m,AK('확인하는 중이에요…'));try{const j=await call({action:'login',pw:pw.value});if(j.ok)step2();else{note(m,ERR[j.err]||ERR.fail);g.disabled=false}}catch(e){note(m,ERR.fail);g.disabled=false}};
   g.onclick=go;pw.onkeydown=e=>{if(e.key==='Enter')go()}
  }
  function step2(){
-  B.innerHTML='';setTop(false);B.appendChild(E('h3','인증번호 입력'));
-  const p=E('p','등록된 메일로 6자리 인증번호를 보냈어요. 5분 안에 입력해 주세요.');p.className='st';B.appendChild(p);
-  const lab=E('label');lab.className='fld';lab.appendChild(E('span','인증번호'));const cd=E('input');cd.inputMode='numeric';cd.maxLength=6;cd.autocomplete='one-time-code';lab.appendChild(cd);B.appendChild(lab);
+  B.innerHTML='';setTop(false);B.appendChild(E('h3',AK('인증번호 입력')));
+  const p=E('p',AK('등록된 메일로 6자리 인증번호를 보냈어요. 5분 안에 입력해 주세요.'));p.className='st';B.appendChild(p);
+  const lab=E('label');lab.className='fld';lab.appendChild(E('span',AK('인증번호')));const cd=E('input');cd.inputMode='numeric';cd.maxLength=6;cd.autocomplete='one-time-code';lab.appendChild(cd);B.appendChild(lab);
   const m=E('p');m.className='st';B.appendChild(m);
-  const a=E('div');a.className='acts';const c=E('button','처음으로');c.className='btn';const g=E('button','확인');g.className='btn primary';a.append(c,g);B.appendChild(a);
+  const a=E('div');a.className='acts';const c=E('button',AK('처음으로'));c.className='btn';const g=E('button',AK('확인'));g.className='btn primary';a.append(c,g);B.appendChild(a);
   c.onclick=step1;cd.focus();
-  const go=async()=>{g.disabled=true;note(m,'확인하는 중이에요…');try{const j=await call({action:'verify',code:cd.value.trim()});if(j.ok){token=j.token;wasInit=!!j.initial;saveSess();panel(j.initial)}else{note(m,ERR[j.err]||ERR.fail);g.disabled=false;if(j.err==='tries'||j.err==='expired')setTimeout(step1,1500)}}catch(e){note(m,ERR.fail);g.disabled=false}};
+  const go=async()=>{g.disabled=true;note(m,AK('확인하는 중이에요…'));try{const j=await call({action:'verify',code:cd.value.trim()});if(j.ok){token=j.token;wasInit=!!j.initial;saveSess();panel(j.initial)}else{note(m,ERR[j.err]||ERR.fail);g.disabled=false;if(j.err==='tries'||j.err==='expired')setTimeout(step1,1500)}}catch(e){note(m,ERR.fail);g.disabled=false}};
   g.onclick=go;cd.onkeydown=e=>{if(e.key==='Enter')go()}
  }
  function panel(initial){
   B.innerHTML='';setTop(true);
-  if(initial){const w=E('p','처음 비밀번호를 쓰고 있어요. 「비밀번호」 탭에서 꼭 바꿔 주세요.');w.className='onote';B.appendChild(w)}
+  if(initial){const w=E('p',AK('처음 비밀번호를 쓰고 있어요. 「비밀번호」 탭에서 꼭 바꿔 주세요.'));w.className='onote';B.appendChild(w)}
   const tabs=E('div');tabs.style.cssText='display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap';B.appendChild(tabs);
   const PO=E('div'),PS=E('div'),PP=E('div');B.append(PO,PS,PP);
-  [['주문',PO],['보관 설정',PS],['비밀번호',PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(i===0));
+  [[AK('주문'),PO],[AK('보관 설정'),PS],[AK('비밀번호'),PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(i===0));
    b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PO,PS,PP].forEach((x,k)=>{x.hidden=k!==i})};tabs.appendChild(b);el.hidden=i!==0});
   {const bar=E('div');bar.style.cssText='margin:0 0 14px;padding:10px 12px;border:1px solid var(--line)';
    const r1=E('div');r1.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
-   const dot=E('span');dot.style.cssText='width:10px;height:10px;border-radius:50%;background:#2e9e5b;flex:none';const tx=E('span','주문 접수 중');tx.style.cssText='font-size:13px;flex:1;min-width:150px';
-   const tg=E('button','주문 닫기');tg.className='btn';r1.append(dot,tx,tg);
+   const dot=E('span');dot.style.cssText='width:10px;height:10px;border-radius:50%;background:#2e9e5b;flex:none';const tx=E('span',AK('주문 접수 중'));tx.style.cssText='font-size:13px;flex:1;min-width:150px';
+   const tg=E('button',AK('주문 닫기'));tg.className='btn';r1.append(dot,tx,tg);
    const r2=E('div');r2.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px';
-   const ni=E('input');ni.type='number';ni.min='0';ni.max='9999';ni.step='1';ni.placeholder='제한 없음';ni.setAttribute('aria-label','남은 주문 수량');ni.style.cssText='width:110px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';
-   const mi=E('button','−'),pl=E('button','+'),ap=E('button','적용');[mi,pl,ap].forEach(x=>{x.className='btn'});
-   r2.append(E('span','남은 주문 수량'),mi,ni,pl,ap);
-   const hint=E('p','주문이 접수될 때마다 1씩 줄고, 0이 되면 자동으로 닫혀요. 숫자를 바꾸고 「적용」을 누르면 그 수량으로 주문이 열려요(0이면 닫혀요). 칸을 비우고 적용하면 수량 제한 없이 열려요.');hint.className='st';hint.style.margin='8px 0 0';
+   const ni=E('input');ni.type='number';ni.min='0';ni.max='9999';ni.step='1';ni.placeholder=AK('제한 없음');ni.setAttribute('aria-label',AK('남은 주문 수량'));ni.style.cssText='width:110px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';
+   const mi=E('button','−'),pl=E('button','+'),ap=E('button',AK('적용'));[mi,pl,ap].forEach(x=>{x.className='btn'});
+   r2.append(E('span',AK('남은 주문 수량')),mi,ni,pl,ap);
+   const hint=E('p',AK('주문이 접수될 때마다 1씩 줄고, 0이 되면 자동으로 닫혀요. 숫자를 바꾸고 「적용」을 누르면 그 수량으로 주문이 열려요(0이면 닫혀요). 칸을 비우고 적용하면 수량 제한 없이 열려요.'));hint.className='st';hint.style.margin='8px 0 0';
    bar.append(r1,r2,hint);PO.appendChild(bar);
    let manual=false,autoC=false,armed=0;
    window.__setState=j=>{manual=!!j.manual;const auto=!!j.closed&&!manual;autoC=auto;const rem=(j.remain===null||j.remain===undefined)?null:j.remain;
     dot.style.background=j.closed?'#d33':'#2e9e5b';
-    tx.textContent=manual?'주문이 닫혀 있어요 (직접 닫음 · 손님이 주문할 수 없어요)':auto?'수량이 모두 찼어요 · 주문이 자동으로 닫혔어요':'주문 접수 중'+(rem!==null?' · 남은 수량 '+rem+'건':' · 수량 제한 없음');
-    tg.textContent=j.closed?'주문 다시 열기':'주문 닫기';
+    tx.textContent=manual?AK('주문이 닫혀 있어요 (직접 닫음 · 손님이 주문할 수 없어요)'):auto?AK('수량이 모두 찼어요 · 주문이 자동으로 닫혔어요'):AK('주문 접수 중')+(rem!==null?AK(' · 남은 수량 ')+rem+AK('건'):AK(' · 수량 제한 없음'));
+    tg.textContent=j.closed?AK('주문 다시 열기'):AK('주문 닫기');
     if(document.activeElement!==ni)ni.value=rem===null?'':String(rem)};
-   tg.onclick=async()=>{if(!manual&&autoC){if(!(parseInt(ni.value,10)>0))ni.value='1';ni.focus();tx.textContent='수량이 0이라 닫혀 있어요. 열 수량을 정한 뒤 「적용」을 눌러 주세요.';return}
-    if(!manual&&!armed){armed=setTimeout(()=>{armed=0;tg.textContent='주문 닫기'},4000);tg.textContent='정말 닫을까요? 한 번 더 누르세요';return}
+   tg.onclick=async()=>{if(!manual&&autoC){if(!(parseInt(ni.value,10)>0))ni.value='1';ni.focus();tx.textContent=AK('수량이 0이라 닫혀 있어요. 열 수량을 정한 뒤 「적용」을 눌러 주세요.');return}
+    if(!manual&&!armed){armed=setTimeout(()=>{armed=0;tg.textContent=AK('주문 닫기')},4000);tg.textContent=AK('정말 닫을까요? 한 번 더 누르세요');return}
     clearTimeout(armed);armed=0;tg.disabled=true;try{const j=await call({action:'setClosed',token,closed:!manual});if(j.ok)window.__setState(j);else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}tg.disabled=false};
    mi.onclick=()=>{ni.value=String(Math.max(0,(parseInt(ni.value,10)||0)-1))};pl.onclick=()=>{ni.value=String(Math.min(9999,(parseInt(ni.value,10)||0)+1))};
-   ap.onclick=async()=>{const v=ni.value.trim();if(v!==''&&!(+v>=0&&isFinite(+v))){tx.textContent='수량은 0 이상의 숫자로 적어 주세요.';return}
+   ap.onclick=async()=>{const v=ni.value.trim();if(v!==''&&!(+v>=0&&isFinite(+v))){tx.textContent=AK('수량은 0 이상의 숫자로 적어 주세요.');return}
     ap.disabled=true;try{const j=await call({action:'setRemain',token,n:v===''?null:Math.floor(+v)});if(j.ok){ni.blur();window.__setState(j)}else{if(j.err==='auth'){clearSess();step1();return}tx.textContent=ERR[j.err]||ERR.fail}}catch(e){tx.textContent=ERR.fail}ap.disabled=false}}
-  {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3','최근 주문');h3.style.margin='0';const rf=E('button','새로고침');rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf;const kh=E('p','');kh.className='st';kh.style.margin='4px 0 0';PO.appendChild(kh);window.__kh=kh;const kt=E('p','');kt.className='st';kt.style.margin='2px 0 0';PO.appendChild(kt);window.__kt=kt}
-  const sf=E('input');sf.type='search';sf.placeholder='이름으로 검색';sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
+  {const hr=E('div');hr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h3=E('h3',AK('최근 주문'));h3.style.margin='0';const rf=E('button',AK('새로고침'));rf.className='btn';rf.style.marginLeft='auto';hr.append(h3,rf);PO.appendChild(hr);window.__rf=rf;const kh=E('p','');kh.className='st';kh.style.margin='4px 0 0';PO.appendChild(kh);window.__kh=kh;const kt=E('p','');kt.className='st';kt.style.margin='2px 0 0';PO.appendChild(kt);window.__kt=kt}
+  const sf=E('input');sf.type='search';sf.placeholder=AK('이름으로 검색');sf.autocomplete='off';sf.style.cssText='display:block;width:100%;max-width:320px;margin:8px 0 6px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';PO.appendChild(sf);
   const ol=E('div');PO.appendChild(ol);let seq=0;
   /* 엑셀(.xlsx) 파일 만들기: 외부 라이브러리 없이 직접 묶어요 */
   const xlsxBlob=(rows,widths)=>{const enc=new TextEncoder(),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',NS='http://schemas.openxmlformats.org/',
@@ -1664,22 +1671,22 @@ function openAdmin(){
   const SO=['주문확인중','제작중','배송준비중','배송중','배송완료'],SC={'주문확인중':'#9a9a9a','제작중':'#e6892b','배송준비중':'#c9a400','배송중':'#2f7fd1','배송완료':'#2e9e5b'},WD=['일','월','화','수','목','금','토'];
   const ORD=new Map(),SEL=new Set(),REG={};let GS=[]; /* 불러온 주문, 선택한 주문, 주문별 화면 요소 */
   const bar=E('div');bar.style.cssText='position:sticky;bottom:0;z-index:5;display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;background:var(--bg);border-top:2px solid var(--ink);margin-top:8px';
-  const bc=E('b');bc.style.fontSize='13px';const bs=E('select');bs.setAttribute('aria-label','한꺼번에 바꿀 상태');SO.forEach(x=>{const op=E('option',x);op.value=x;bs.appendChild(op)});
+  const bc=E('b');bc.style.fontSize='13px';const bs=E('select');bs.setAttribute('aria-label',AK('한꺼번에 바꿀 상태'));SO.forEach(x=>{const op=E('option',STL(x));op.value=x;bs.appendChild(op)});
   bs.style.cssText='font:inherit;font-size:12px;padding:6px;color:var(--ink);background:var(--panel);border:1px solid var(--line)';
-  const ba=E('button','상태 변경');ba.className='btn primary';const bx=E('button','엑셀 받기');bx.className='btn';const bz=E('button','선택 해제');bz.className='btn';
+  const ba=E('button',AK('상태 변경'));ba.className='btn primary';const bx=E('button',AK('엑셀 받기'));bx.className='btn';const bz=E('button',AK('선택 해제'));bz.className='btn';
   const bm=E('span');bm.className='st';bm.style.cssText='margin:0;font-size:11.5px;flex-basis:100%;overflow-wrap:anywhere';bar.append(bc,bs,ba,bx,bz,bm);
-  const refreshBar=()=>{bar.style.display=SEL.size?'flex':'none';bc.textContent=SEL.size+'건 선택';GS.forEach(f=>f())};
+  const refreshBar=()=>{bar.style.display=SEL.size?'flex':'none';bc.textContent=SEL.size+AK('건 선택');GS.forEach(f=>f())};
   bz.onclick=()=>{SEL.clear();Object.values(REG).forEach(g=>{g.cb.checked=false});bm.textContent='';refreshBar()};
-  ba.onclick=async()=>{const ids=[...SEL],v=bs.value;if(!ids.length)return;ba.disabled=true;bm.textContent='저장 중…';bm.style.color='';let okN=0,bad=0;
+  ba.onclick=async()=>{const ids=[...SEL],v=bs.value;if(!ids.length)return;ba.disabled=true;bm.textContent=AK('저장 중…');bm.style.color='';let okN=0,bad=0;
    try{for(let i=0;i<ids.length;i+=60){const part=ids.slice(i,i+60),r=await call({action:'setStatus',token,orderIds:part,status:v});
      if(r&&r.ok){const miss=new Set(r.missing||[]);part.forEach(id=>{if(miss.has(id)){bad++;return}okN++;if(REG[id])REG[id].set(v)})}
      else{if(r&&r.err==='auth'){clearSess();step1();return}bad+=ids.length-i;break}}}catch(e){bad=ids.length-okN}
-   ba.disabled=false;bm.textContent=(okN?okN+'건을 「'+v+'」(으)로 바꿨어요.':'')+(bad?' '+bad+'건은 저장하지 못했어요. (Apps Script를 새 버전으로 배포했는지 확인해 주세요)':'');bm.style.color=bad?'#c0392b':'#2e9e5b'};
+   ba.disabled=false;bm.textContent=(okN?okN+AK('건을 「')+v+AK('」(으)로 바꿨어요.'):'')+(bad?' '+bad+AK('건은 저장하지 못했어요. (Apps Script를 새 버전으로 배포했는지 확인해 주세요)'):'');bm.style.color=bad?'#c0392b':'#2e9e5b'};
   bx.onclick=()=>{const L=[...SEL].map(id=>ORD.get(id)).filter(Boolean).sort((a,b)=>String(a.t).localeCompare(String(b.t)));if(!L.length)return;
    const rows=[['주문번호','주문일시','제품명','상태','받는 분','연락처','배송지','요청사항','주문 내용','색상']].concat(L.map(o=>[o.id,o.t,'Mulle!',o.status||SO[0],o.name,o.contact,o.addr,o.note,o.summary,o.color]));
    const d=new Date(),z=n=>String(n).padStart(2,'0'),fn='mulle-주문-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'.xlsx';
    const u=URL.createObjectURL(xlsxBlob(rows,[16,17,9,11,10,15,42,28,38,9])),a=E('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-   bm.style.color='#2e9e5b';bm.textContent=L.length+'건을 엑셀 파일로 저장했어요. ('+fn+')'};
+   bm.style.color='#2e9e5b';bm.textContent=L.length+AK('건을 엑셀 파일로 저장했어요. (')+fn+')'};
   PO.appendChild(bar);
   let THS={};const TK='mulle_adm_th';
   const thGet=()=>{try{return JSON.parse(sessionStorage.getItem(TK)||'{}')}catch(e){return{}}};
@@ -1689,105 +1696,105 @@ function openAdmin(){
    try{const j=await call({action:'thumbs',token,ids:need});if(my!==seq||!j.ok)return;Object.keys(j.thumbs||{}).forEach(id=>{thPut(id,j.thumbs[id]);thShow(id,j.thumbs[id])});
     const miss=need.filter(id=>!(j.thumbs&&j.thumbs[id]));if(miss.length)genThumbs(miss,my)}catch(e){}};
   /* 미리보기가 저장돼 있지 않은 주문(예전 주문 등): 서버에서 드라이브 썸네일을 5건씩 받아 작게 줄여 보여 주고, 줄인 것을 저장해 둬요 → 다음부터는 바로 떠요 */
-  const genThumbs=async(ids,my)=>{const st=window.__kt;let bad=0,why='';if(st)st.textContent='미리보기를 만드는 중이에요… ('+ids.length+'건)';
-   for(let i=0;i<ids.length;i+=3){if(my!==seq)return;const part=ids.slice(i,i+3);let j;try{j=await call({action:'thumbGen',token,ids:part})}catch(e){bad+=ids.length-i;why='서버에 연결하지 못했어요';break}
-    if(!j||!j.ok){bad+=ids.length-i;why=(j&&j.err)||'서버 응답 오류 (Apps Script를 새 버전으로 배포했는지 확인해 주세요)';break}if(j.dbg&&j.dbg.length)why=String(j.dbg[0]);const put={};
+  const genThumbs=async(ids,my)=>{const st=window.__kt;let bad=0,why='';if(st)st.textContent=AK('미리보기를 만드는 중이에요… (')+ids.length+AK('건)');
+   for(let i=0;i<ids.length;i+=3){if(my!==seq)return;const part=ids.slice(i,i+3);let j;try{j=await call({action:'thumbGen',token,ids:part})}catch(e){bad+=ids.length-i;why=AK('서버에 연결하지 못했어요');break}
+    if(!j||!j.ok){bad+=ids.length-i;why=(j&&j.err)||AK('서버 응답 오류 (Apps Script를 새 버전으로 배포했는지 확인해 주세요)');break}if(j.dbg&&j.dbg.length)why=String(j.dbg[0]);const put={};
     for(const id of part){const g=(j.gen||{})[id];if(!g||!/^image\/(png|jpeg|jpg|webp)$/.test(g.ct||'')||!/^[A-Za-z0-9+\/=]+$/.test(g.b||'')){thPut(id,'-');bad++;continue}
      const t=await makeThumb('data:'+g.ct+';base64,'+g.b);if(t){put[id]=t;thPut(id,t);thShow(id,t)}else bad++}
     if(Object.keys(put).length){try{await call({action:'thumbPut',token,thumbs:put})}catch(e){}}}
-   if(my===seq&&st)st.textContent=bad?'일부 주문은 미리보기를 만들지 못했어요(사진이 없거나 삭제된 주문일 수 있어요).'+(why?' '+why:''):''};
-  const load=q=>{const my=++seq;THS={};ol.innerHTML='';const om=E('p','불러오는 중이에요…');om.className='st';ol.appendChild(om);
+   if(my===seq&&st)st.textContent=bad?AK('일부 주문은 미리보기를 만들지 못했어요(사진이 없거나 삭제된 주문일 수 있어요).')+(why?' '+why:''):''};
+  const load=q=>{const my=++seq;THS={};ol.innerHTML='';const om=E('p',AK('불러오는 중이에요…'));om.className='st';ol.appendChild(om);
   call({action:'orders',token,q:q||''}).then(j=>{
-   if(my!==seq)return;if(j.ok&&window.__setState)window.__setState(j);if(j.ok&&j.keepDays&&window.__kh)window.__kh.textContent='작품 사진은 접수 후 '+j.keepDays+'일이 지나면 자동으로 삭제돼요. (주문 메일에 첨부된 사진은 그대로 남아요.)';
+   if(my!==seq)return;if(j.ok&&window.__setState)window.__setState(j);if(j.ok&&j.keepDays&&window.__kh)window.__kh.textContent=AK('작품 사진은 접수 후 ')+j.keepDays+AK('일이 지나면 자동으로 삭제돼요. (주문 메일에 첨부된 사진은 그대로 남아요.)');
    ol.innerHTML='';
    if(!j.ok){if(j.err==='auth'){clearSess();step1();const m0=B.querySelector('.st');if(m0)note(m0,ERR.auth);return}const m=E('p',ERR[j.err]||ERR.fail);m.className='st';ol.appendChild(m);return}
-   if(!j.orders.length){const m=E(q?'p':'p',q?'검색 결과가 없어요.':'아직 들어온 주문이 없어요.');m.className='st';ol.appendChild(m);return}
+   if(!j.orders.length){const m=E(q?'p':'p',q?AK('검색 결과가 없어요.'):AK('아직 들어온 주문이 없어요.'));m.className='st';ol.appendChild(m);return}
    GS=[];const G=[];j.orders.forEach(o=>{const dk=String(o.t||'').slice(0,10);let g=G[G.length-1];if(!g||g.d!==dk){g={d:dk,list:[]};G.push(g)}g.list.push(o)}); /* 날짜별로 묶기 (최근 날짜가 위) */
    G.forEach((g,gi)=>{const det=E('details');det.open=gi<3||!!q;det.style.cssText='margin:0 0 6px';
     const sum=E('summary');sum.style.cssText='cursor:pointer;padding:9px 0 7px;font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)';det.appendChild(sum);
-    const gcb=E('input');gcb.type='checkbox';gcb.setAttribute('aria-label',g.d+' 전체 선택');gcb.style.cssText='width:18px;height:18px;margin:0 8px -3px 0;cursor:pointer';const gt=E('span');sum.append(gcb,gt);
+    const gcb=E('input');gcb.type='checkbox';gcb.setAttribute('aria-label',g.d+AK(' 전체 선택'));gcb.style.cssText='width:18px;height:18px;margin:0 8px -3px 0;cursor:pointer';const gt=E('span');sum.append(gcb,gt);
     gcb.onclick=ev=>ev.stopPropagation();gcb.onchange=()=>{g.list.forEach(x=>{if(gcb.checked)SEL.add(x.id);else SEL.delete(x.id);if(REG[x.id])REG[x.id].cb.checked=gcb.checked});refreshBar()};
     GS.push(()=>{const n=g.list.filter(x=>SEL.has(x.id)).length;gcb.checked=n>0&&n===g.list.length;gcb.indeterminate=n>0&&n<g.list.length});
-    const mm=/^(\d{4})\.(\d\d)\.(\d\d)$/.exec(g.d),wd=mm?WD[new Date(+mm[1],+mm[2]-1,+mm[3]).getDay()]:'';
-    const upd=()=>{const act=g.list.filter(x=>(x.status||SO[0])!=='배송완료').length;gt.textContent=g.d+(wd?' ('+wd+')':'')+' · '+g.list.length+'건'+(act?' · 진행 중 '+act+'건':' · 모두 완료')};upd();
+    const mm=/^(\d{4})\.(\d\d)\.(\d\d)$/.exec(g.d),wd=mm?(LANG==='ko'?WD:WDE)[new Date(+mm[1],+mm[2]-1,+mm[3]).getDay()]:'';
+    const upd=()=>{const act=g.list.filter(x=>(x.status||SO[0])!=='배송완료').length;gt.textContent=g.d+(wd?' ('+wd+')':'')+' · '+g.list.length+AK('건')+(act?AK(' · 진행 중 ')+act+AK('건'):AK(' · 모두 완료'))};upd();
     g.list.forEach(o=>{
     ORD.set(o.id,o);
-    const cb=E('input');cb.type='checkbox';cb.setAttribute('aria-label',o.id+' 선택');cb.style.cssText='flex:none;width:18px;height:18px;margin:2px 0 0;cursor:pointer';cb.checked=SEL.has(o.id);cb.onchange=()=>{if(cb.checked)SEL.add(o.id);else SEL.delete(o.id);refreshBar()};
+    const cb=E('input');cb.type='checkbox';cb.setAttribute('aria-label',o.id+AK(' 선택'));cb.style.cssText='flex:none;width:18px;height:18px;margin:2px 0 0;cursor:pointer';cb.checked=SEL.has(o.id);cb.onchange=()=>{if(cb.checked)SEL.add(o.id);else SEL.delete(o.id);refreshBar()};
     const outer=E('div');outer.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)';
-    const th=E('div');th.style.cssText='flex:none;width:64px;height:64px;border:1px solid var(--line);background:var(--stage);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mute);overflow:hidden';th.textContent=o.img?'':'사진 없음';if(o.img)THS[o.id]=th;
+    const th=E('div');th.style.cssText='flex:none;width:64px;height:64px;border:1px solid var(--line);background:var(--stage);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mute);overflow:hidden';th.textContent=o.img?'':AK('사진 없음');if(o.img)THS[o.id]=th;
     const row=E('div');row.style.cssText='flex:1;min-width:0';
     const top=E('div');top.style.cssText='display:flex;align-items:center;gap:10px;font-size:13px';
     if(/^#[0-9a-fA-F]{6}$/.test(o.color)){const ch=E('span');ch.className='ochip';ch.style.background=o.color;ch.style.width=ch.style.height='18px';top.appendChild(ch)}
     const id=E('b',o.id);top.appendChild(id);if(o.name){const nm=E('span',o.name);nm.style.cssText='font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';top.appendChild(nm)}
-    const cs=o.status||SO[0],sel=E('select');sel.setAttribute('aria-label','진행 상태');(SO.includes(cs)?SO:SO.concat([cs])).forEach(x=>{const op=E('option',x);op.value=x;sel.appendChild(op)});sel.value=cs;
+    const cs=o.status||SO[0],sel=E('select');sel.setAttribute('aria-label',AK('진행 상태'));(SO.includes(cs)?SO:SO.concat([cs])).forEach(x=>{const op=E('option',STL(x));op.value=x;sel.appendChild(op)});sel.value=cs;
     const paint=()=>{sel.style.borderLeft='5px solid '+(SC[sel.value]||'#999')};paint();
     sel.style.cssText+=';font:inherit;font-size:12px;padding:5px 6px;color:var(--ink);background:var(--panel);border:1px solid var(--line)';paint();
     const fb=E('span');fb.style.cssText='margin:0 0 0 auto;min-width:0;font-size:11px';
-    sel.onchange=async()=>{const prev=o.status||SO[0],nv=sel.value;sel.disabled=true;fb.textContent='저장 중…';fb.style.color='';
+    sel.onchange=async()=>{const prev=o.status||SO[0],nv=sel.value;sel.disabled=true;fb.textContent=AK('저장 중…');fb.style.color='';
      try{const r=await call({action:'setStatus',token,orderId:o.id,status:nv});
-      if(r&&r.ok){o.status=nv;paint();upd();fb.textContent='저장했어요';fb.style.color='#2e9e5b';setTimeout(()=>{if(fb.textContent==='저장했어요')fb.textContent=''},1600)}
-      else{if(r&&r.err==='auth'){clearSess();step1();return}sel.value=prev;paint();fb.textContent=r&&r.err==='none'?'주문을 시트에서 찾지 못했어요':'저장 실패 · Apps Script 새 버전 배포 확인';fb.style.color='#c0392b'}}
-     catch(e){sel.value=prev;paint();fb.textContent='저장하지 못했어요 (연결 오류)';fb.style.color='#c0392b'}
+      if(r&&r.ok){o.status=nv;paint();upd();fb.textContent=AK('저장했어요');fb.style.color='#2e9e5b';setTimeout(()=>{if(fb.textContent===AK('저장했어요'))fb.textContent=''},1600)}
+      else{if(r&&r.err==='auth'){clearSess();step1();return}sel.value=prev;paint();fb.textContent=r&&r.err==='none'?AK('주문을 시트에서 찾지 못했어요'):AK('저장 실패 · Apps Script 새 버전 배포 확인');fb.style.color='#c0392b'}}
+     catch(e){sel.value=prev;paint();fb.textContent=AK('저장하지 못했어요 (연결 오류)');fb.style.color='#c0392b'}
      sel.disabled=false};
     REG[o.id]={cb,set:v=>{o.status=v;sel.value=v;paint();upd()}};
     top.append(fb,sel);row.appendChild(top);
     const sub=E('div',o.t+(o.summary?' · '+o.summary:''));sub.className='st';sub.style.margin='3px 0 4px';row.appendChild(sub);
-    [['연락처',o.contact],['배송지',o.addr],['요청사항',o.note]].forEach(([k,v])=>{if(!v)return;const d1=E('div',k+' '+v);d1.className='st';d1.style.cssText='margin:0 0 3px;overflow-wrap:anywhere';row.appendChild(d1)});
+    [[AK('연락처'),o.contact],[AK('배송지'),o.addr],[AK('요청사항'),o.note]].forEach(([k,v])=>{if(!v)return;const d1=E('div',k+' '+v);d1.className='st';d1.style.cssText='margin:0 0 3px;overflow-wrap:anywhere';row.appendChild(d1)});
     row.lastChild.style.marginBottom='6px';
-    if(o.img){const b=E('button','작품 이미지 보기');b.className='btn';row.appendChild(b);let shown=null;
-     const NM=['기본','정면','우','후면','좌'];
-     b.onclick=async()=>{if(shown){shown.remove();shown=null;b.textContent='작품 이미지 보기';return}
-      b.disabled=true;b.textContent='불러오는 중…';
+    if(o.img){const b=E('button',AK('작품 이미지 보기'));b.className='btn';row.appendChild(b);let shown=null;
+     const NM=[AK('기본'),AK('정면'),AK('우'),AK('후면'),AK('좌')];
+     b.onclick=async()=>{if(shown){shown.remove();shown=null;b.textContent=AK('작품 이미지 보기');return}
+      b.disabled=true;b.textContent=AK('불러오는 중…');
       try{const r=await call({action:'orderImg',token,orderId:o.id});
        if(r.ok&&Array.isArray(r.imgs)&&r.imgs.length){
         shown=E('div');shown.style.marginTop='8px';
         const tb=E('div');tb.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px';
-        const all=E('button','전체 선택');all.className='btn';const sv=E('button','선택한 이미지 저장 (0)');sv.className='btn primary';sv.disabled=true;tb.append(all,sv);
+        const all=E('button',AK('전체 선택'));all.className='btn';const sv=E('button',AK('선택한 이미지 저장 (0)'));sv.className='btn primary';sv.disabled=true;tb.append(all,sv);
         const gd=E('div');gd.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px';shown.append(tb,gd);
-        const items=[],upd=()=>{if(items.length===1)return;const n=items.filter(x=>x.cb.checked).length;sv.textContent='선택한 이미지 저장 ('+n+')';sv.disabled=!n;all.textContent=items.length&&n===items.length?'선택 해제':'전체 선택'};
+        const items=[],upd=()=>{if(items.length===1)return;const n=items.filter(x=>x.cb.checked).length;sv.textContent=AK('선택한 이미지 저장 (')+n+')';sv.disabled=!n;all.textContent=items.length&&n===items.length?AK('선택 해제'):AK('전체 선택')};
         r.imgs.filter(u=>/^data:image\/jpeg;base64,/.test(u)).forEach((u,k)=>{
          const lb=r.imgs.length===5?NM[k]:String(k+1);
          const f=E('figure');f.style.cssText='margin:0;cursor:zoom-in;position:relative';const im=E('img');im.src=u;im.alt=o.id+' '+(r.imgs.length===5?NM[k]:'');im.style.cssText='display:block;width:100%;border:1px solid var(--line)';f.appendChild(im);
-         const cb=E('input');cb.type='checkbox';cb.setAttribute('aria-label',lb+' 선택');cb.style.cssText='position:absolute;top:6px;left:6px;width:20px;height:20px;margin:0;cursor:pointer';cb.onclick=ev=>ev.stopPropagation();cb.onchange=upd;f.appendChild(cb);items.push({u,fn:'mulle-'+o.id+'_'+(r.imgs.length===5?['base','front','right','back','left'][k]:k+1)+'.jpg',cb});
+         const cb=E('input');cb.type='checkbox';cb.setAttribute('aria-label',lb+AK(' 선택'));cb.style.cssText='position:absolute;top:6px;left:6px;width:20px;height:20px;margin:0;cursor:pointer';cb.onclick=ev=>ev.stopPropagation();cb.onchange=upd;f.appendChild(cb);items.push({u,fn:'mulle-'+o.id+'_'+(r.imgs.length===5?['base','front','right','back','left'][k]:k+1)+'.jpg',cb});
          if(r.imgs.length===5){const cp=E('figcaption',NM[k]);cp.className='st';cp.style.cssText='margin:2px 0 0;text-align:center';f.appendChild(cp)}
          f.onclick=()=>{const big=f.style.gridColumn==='1 / -1';f.style.gridColumn=big?'':'1 / -1';f.style.cursor=big?'zoom-in':'zoom-out'};gd.appendChild(f)});
         if(!thGet()[o.id]&&r.imgs[0])makeThumb(String(r.imgs[0]).split(',')[1]).then(t=>{if(t){thPut(o.id,t);thShow(o.id,t)}}); /* 예전 주문은 사진을 연 김에 미리보기를 만들어 둬요 */
-        if(items.length===1){items[0].cb.checked=true;items[0].cb.style.display='none';all.hidden=true;sv.textContent='이미지 저장';sv.disabled=false}
+        if(items.length===1){items[0].cb.checked=true;items[0].cb.style.display='none';all.hidden=true;sv.textContent=AK('이미지 저장');sv.disabled=false}
         all.onclick=()=>{const on=items.some(x=>!x.cb.checked);items.forEach(x=>{x.cb.checked=on});upd()};
         sv.onclick=async()=>{sv.disabled=true;for(const x of items.filter(x=>x.cb.checked)){const a=E('a');a.href=x.u;a.download=x.fn;document.body.appendChild(a);a.click();a.remove();await new Promise(z=>setTimeout(z,400))}upd();if(items.length===1)sv.disabled=false};
-        row.appendChild(shown);b.textContent='이미지 닫기'}
-       else b.textContent=ERR[r.err]||'이미지를 불러오지 못했어요'}catch(e){b.textContent='이미지를 불러오지 못했어요'}
+        row.appendChild(shown);b.textContent=AK('이미지 닫기')}
+       else b.textContent=ERR[r.err]||AK('이미지를 불러오지 못했어요')}catch(e){b.textContent=AK('이미지를 불러오지 못했어요')}
       b.disabled=false}}
-    else{const n=E('span','저장된 사진이 없어요 (보관 기간이 지났거나 이전 주문)');n.className='st';row.appendChild(n)}
+    else{const n=E('span',AK('저장된 사진이 없어요 (보관 기간이 지났거나 이전 주문)'));n.className='st';row.appendChild(n)}
     outer.append(cb,th,row);det.appendChild(outer)});ol.appendChild(det)});refreshBar();
    loadThumbs(j.orders.filter(o=>o.img).map(o=>o.id),my);
   }).catch(()=>{if(my!==seq)return;ol.innerHTML='';const m=E('p',ERR.fail);m.className='st';ol.appendChild(m)})};
   window.__rf.onclick=()=>load(sf.value.trim());
   load('');let dt=0;sf.addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(()=>load(sf.value.trim()),350)});
-  PS.appendChild(E('p','체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).')).className='st';
+  PS.appendChild(E('p',AK('체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).'))).className='st';
   const chk={colors:new Set(HIDE.colors),samples:new Set(HIDE.samples)};
-  const CL={pot:'화분',vase:'화병',tray:'트레이'},cats=[...new Set(PRE.map(x=>x.cat))]; /* 샘플 종류가 늘면 종류별로 열이 나뉜다 */
-  const SGR=[];cats.forEach(c=>[[0,'원형'],[1,'사각형']].forEach(([q,n])=>SGR.push({name:(CL[c]||c)+' · '+n,items:PRE.filter(x=>x.cat===c).map(x=>({id:smpId(x,!!q),k:x.k}))}))); /* 종류 × 모양(원형/사각형)마다 열 하나 */
+  const CL={pot:AK('화분'),vase:AK('화병'),tray:AK('트레이')},cats=[...new Set(PRE.map(x=>x.cat))]; /* 샘플 종류가 늘면 종류별로 열이 나뉜다 */
+  const SGR=[];cats.forEach(c=>[[0,AK('원형')],[1,AK('사각형')]].forEach(([q,n])=>SGR.push({name:(CL[c]||c)+' · '+n,items:PRE.filter(x=>x.cat===c).map(x=>({id:smpId(x,!!q),k:x.k}))}))); /* 종류 × 모양(원형/사각형)마다 열 하나 */
   const sec=(title,groups,key,idOf,labelOf,colorOf)=>{PS.appendChild(E('h3',title)).style.marginTop='16px';
    const row=E('div');row.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;align-items:start';PS.appendChild(row); /* 분류마다 열 하나 */
    groups.forEach(gp=>{const col=E('div');row.appendChild(col);const gh=E('div',gp.name);gh.style.cssText='margin:10px 0 2px;padding-bottom:4px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line)';col.appendChild(gh);
     gp.items.forEach(it=>{const l=E('label');l.style.cssText='display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px';const c=E('input');c.type='checkbox';c.checked=!chk[key].has(idOf(it));
      c.onchange=()=>{if(c.checked)chk[key].delete(idOf(it));else chk[key].add(idOf(it))};l.appendChild(c);
      if(colorOf){const s=E('span');s.className='ochip';s.style.background=colorOf(it);l.appendChild(s)}l.appendChild(E('span',labelOf(it)));col.appendChild(l)})})};
-  sec('색상',[['유광',33],['무광',42]].map(([n,g])=>({name:n,items:COLORS_ALL.filter(x=>x.g===g)})).filter(x=>x.items.length),'colors',x=>x.n,x=>x.k+' ('+x.n+')',x=>x.c);
-  sec('샘플',SGR,'samples',x=>x.id,x=>x.k);
+  sec(AK('색상'),[[AK('유광'),33],[AK('무광'),42]].map(([n,g])=>({name:n,items:COLORS_ALL.filter(x=>x.g===g)})).filter(x=>x.items.length),'colors',x=>x.n,x=>LANG==='ko'?x.k+' ('+x.n+')':x.n,x=>x.c);
+  sec(AK('샘플'),SGR,'samples',x=>x.id,x=>LANG==='ko'?x.k:(PRE.find(p=>p.k===x.k)||{n:x.k}).n);
   const m1=E('p');m1.className='st';m1.style.marginTop='10px';PS.appendChild(m1);
-  const sv=E('button','보관 설정 저장');sv.className='btn primary';PS.appendChild(sv);
+  const sv=E('button',AK('보관 설정 저장'));sv.className='btn primary';PS.appendChild(sv);
   sv.onclick=async()=>{const h={colors:[...chk.colors],samples:[...chk.samples]};
    if(COLORS_ALL.every(x=>chk.colors.has(x.n))||SGR.some(g=>g.items.every(x=>chk.samples.has(x.id)))){note(m1,ERR.keep);return}
-   sv.disabled=true;note(m1,'저장하는 중이에요…');try{const j=await call({action:'saveConfig',token,hidden:h});if(j.ok){applyHide(h);try{localStorage.setItem('mulle_cfg',JSON.stringify(h))}catch(e){}note(m1,'저장했어요. 손님 화면에 바로 반영돼요.',1)}else{if(j.err==='auth'){clearSess();step1();return}note(m1,ERR[j.err]||ERR.fail)}}catch(e){note(m1,ERR.fail)}sv.disabled=false};
-  PP.appendChild(E('h3','비밀번호 변경')).style.marginTop='22px';
+   sv.disabled=true;note(m1,AK('저장하는 중이에요…'));try{const j=await call({action:'saveConfig',token,hidden:h});if(j.ok){applyHide(h);try{localStorage.setItem('mulle_cfg',JSON.stringify(h))}catch(e){}note(m1,AK('저장했어요. 손님 화면에 바로 반영돼요.'),1)}else{if(j.err==='auth'){clearSess();step1();return}note(m1,ERR[j.err]||ERR.fail)}}catch(e){note(m1,ERR.fail)}sv.disabled=false};
+  PP.appendChild(E('h3',AK('비밀번호 변경'))).style.marginTop='22px';
   const f=(t,ac)=>{const l=E('label');l.className='fld';l.appendChild(E('span',t));const i=E('input');i.type='password';i.autocomplete=ac;l.appendChild(i);PP.appendChild(l);return i};
-  const o=f('현재 비밀번호','current-password'),n1=f('새 비밀번호 (8자 이상)','new-password'),n2=f('새 비밀번호 확인','new-password');
+  const o=f(AK('현재 비밀번호'),'current-password'),n1=f(AK('새 비밀번호 (8자 이상)'),'new-password'),n2=f(AK('새 비밀번호 확인'),'new-password');
   const m2=E('p');m2.className='st';PP.appendChild(m2);
-  const cp=E('button','비밀번호 변경');cp.className='btn';PP.appendChild(cp);
-  cp.onclick=async()=>{if(n1.value!==n2.value){note(m2,'새 비밀번호가 서로 달라요.');return}if(n1.value.length<8){note(m2,ERR.weak);return}
-   cp.disabled=true;note(m2,'변경하는 중이에요…');try{const j=await call({action:'changePw',token,oldPw:o.value,newPw:n1.value});if(j.ok){note(m2,'비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰세요.',1);o.value=n1.value=n2.value='';wasInit=false;saveSess()}else{if(j.err==='auth'){clearSess();step1();return}note(m2,ERR[j.err]||ERR.fail)}}catch(e){note(m2,ERR.fail)}cp.disabled=false};
+  const cp=E('button',AK('비밀번호 변경'));cp.className='btn';PP.appendChild(cp);
+  cp.onclick=async()=>{if(n1.value!==n2.value){note(m2,AK('새 비밀번호가 서로 달라요.'));return}if(n1.value.length<8){note(m2,ERR.weak);return}
+   cp.disabled=true;note(m2,AK('변경하는 중이에요…'));try{const j=await call({action:'changePw',token,oldPw:o.value,newPw:n1.value});if(j.ok){note(m2,AK('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰세요.'),1);o.value=n1.value=n2.value='';wasInit=false;saveSess()}else{if(j.err==='auth'){clearSess();step1();return}note(m2,ERR[j.err]||ERR.fail)}}catch(e){note(m2,ERR.fail)}cp.disabled=false};
  }
  if(token)panel(wasInit);else step1();
 }

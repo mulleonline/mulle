@@ -66,7 +66,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 <div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div>
 </header>
 <div class="wrap">
-<a class="ban" id="go" href="studio.html"><span><span class="k">Make</span><span class="t" id="banT"></span></span><span class="r" id="banR"></span></a>
+<a class="ban" id="go" href="studio.html"><span><span class="k" id="banK">Make</span><span class="t" id="banT"></span></span><span class="r" id="banR"></span></a>
 <div class="shop" id="shop">
 <div class="cats" id="tabs"><button type="button" data-c="all" aria-pressed="true"></button><button type="button" data-c="pots" aria-pressed="false"></button><button type="button" data-c="acc" aria-pressed="false"></button></div>
 <div class="grid" id="grid"></div>
@@ -76,14 +76,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 <script>
 /* 예전 주소(index.html?admin 등)로 들어와도 스튜디오로 넘겨 준다 */
 if(location.search||location.hash){if(location.hash!=='#shop'&&location.hash!=='#cs')location.replace('studio.html'+location.search+location.hash)}
-var T={ko:{banT:'나만의 화분 직접 만들기',banR:'시작하기 →',nShop:'shop',nMk:'make',all:'all',pots:'화분',acc:'소품',name:'상품 이름',price:'가격 미정'},
-en:{banT:'Design your own pot',banR:'Start →',nShop:'shop',nMk:'make',all:'all',pots:'pots',acc:'accessories',name:'Product name',price:'TBA'}};
+var T={ko:{banT:'나만의 화분 직접 만들기',banR:'시작하기 →',nShop:'쇼핑',nMk:'만들기',nAdm:'관리자',banK:'만들기',all:'전체',aCart:'장바구니',aLang:'언어',aMenu:'메뉴',pots:'화분',acc:'소품',name:'상품 이름',price:'가격 미정'},
+en:{banT:'Design your own pot',banR:'Start →',nShop:'shop',nMk:'make',nAdm:'admin',banK:'Make',all:'all',aCart:'Cart',aLang:'Language',aMenu:'Menu',pots:'pots',acc:'accessories',name:'Product name',price:'TBA'}};
 var L='en';try{if(localStorage.getItem('lang')==='ko')L='ko'}catch(e){}
 var cat='all';
 /* 초안용 숫자 이미지 상품 — 나중에 실제 상품으로 바꿔요 */
 var P=[];for(var i=1;i<=9;i++)P.push({n:(i<10?'0':'')+i,c:i<=5?'pots':'acc'});
 function render(){var t=T[L];document.documentElement.lang=L;
 for(var k in t){var el=document.getElementById(k);if(el)el.textContent=t[k]}
+document.getElementById('cartBtn').setAttribute('aria-label',t.aCart);document.getElementById('menuBtn').setAttribute('aria-label',t.aMenu);document.querySelector('.lang').setAttribute('aria-label',t.aLang);
 var tb=document.querySelectorAll('#tabs button');for(var i=0;i<tb.length;i++){var c=tb[i].getAttribute('data-c');tb[i].textContent=t[c];tb[i].setAttribute('aria-pressed',String(c===cat))}
 var lb=document.querySelectorAll('.lang button');for(i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
 var h='';for(i=0;i<P.length;i++){if(cat==='all'||cat===P[i].c)h+='<a class="card" href="#"><div class="img">'+P[i].n+'</div><div class="row"><h3>'+t.name+' '+P[i].n+'</h3><span class="pr">'+t.price+'</span></div></a>'}
