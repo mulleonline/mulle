@@ -30,6 +30,7 @@ h2{font-size:11px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var
 .btn[aria-pressed="true"]{background:var(--acc);color:var(--accT);border-color:var(--acc)}
 header .btn{background:#fff;color:var(--ink);border-color:#bdbdbd}
 header .btn:hover:not(:disabled){border-color:var(--ink)}
+header .btn{min-height:34px}
 header .btn.primary{background:var(--acc);border-color:var(--acc)}
 .pre .btn{padding:0 12px}
 #lcase .btn,#lfont .btn,.lgrid .btn{text-transform:none}
@@ -113,7 +114,7 @@ main.deco #v3{position:sticky;top:0;z-index:2}
 #dialRow{flex-direction:column;gap:8px}#dialRow #sizeBox{width:100%}#dsl .row{width:100%;height:auto;position:static}#dsl .row label{position:static;width:auto;height:auto;overflow:visible;clip:auto}#dsl .row input{position:static;width:100%;height:auto;transform:none}
 header{padding:8px 10px;gap:6px}
 header .acts{gap:5px;width:100%}
-header .btn{min-height:36px;padding:0 8px;font-size:11px;letter-spacing:0}
+header .btn{min-height:34px;padding:0 8px;font-size:11px;letter-spacing:0}
 header #goDeco,header #goResult{right:20px;bottom:22px;min-height:54px;padding:0 26px;font-size:16px}
 main{padding-bottom:78px}
 header .acts{justify-content:flex-end}
@@ -196,7 +197,7 @@ ap();pk.hidden=false})();
 </div>
 <div>
 <div id="bodyB"><h2>02 / Dimensions (mm)</h2><div id="sl"></div></div>
-<div id="brushBox" hidden><h2 data-ko="02 / 영역 크기" data-en="02 / Brush size">02 / Brush size</h2><div class="row"><label for="s_brush" data-ko="한 번에 누르는 범위" data-en="Area pressed at once">Area pressed at once<output id="o_brush"></output></label><input id="s_brush" type="range" min="1" max="10" step="1" value="4"></div><div class="row" style="display:block"><label style="display:flex;justify-content:space-between"><span id="t_sharp">Sharpness</span><output id="o_sharp"></output></label><div style="height:8px;border-radius:4px;background:#e5e5e0;overflow:hidden;margin-top:6px"><i id="bar_sharp" style="display:block;height:100%;width:0;background:#6b9a6b;transition:width .12s"></i></div><p class="note" id="n_sharp" style="margin-top:6px"></p></div><p class="note" data-ko="작게 하면 좁은 곳을 세밀하게, 크게 하면 넓은 곳을 부드럽게 눌러요." data-en="Smaller presses a narrow spot precisely; larger presses a wide area smoothly.">Smaller presses a narrow spot precisely; larger presses a wide area smoothly.</p></div>
+<div id="brushBox" hidden><h2 data-ko="02 / 영역 크기" data-en="02 / Brush size">02 / Brush size</h2><div class="row"><label for="s_brush" data-ko="한 번에 누르는 범위" data-en="Area pressed at once">Area pressed at once<output id="o_brush"></output></label><input id="s_brush" type="range" min="1" max="10" step="1" value="4"></div><div class="row" style="display:block"><label style="display:flex;justify-content:space-between"><span id="t_sharp">Sharpness</span><output id="o_sharp"></output></label><div style="height:8px;border-radius:4px;background:#eeeeee;overflow:hidden;margin-top:6px"><i id="bar_sharp" style="display:block;height:100%;width:0;background:#6b9a6b;transition:width .12s"></i></div><p class="note" id="n_sharp" style="margin-top:6px"></p></div><p class="note" data-ko="작게 하면 좁은 곳을 세밀하게, 크게 하면 넓은 곳을 부드럽게 눌러요." data-en="Smaller presses a narrow spot precisely; larger presses a wide area smoothly.">Smaller presses a narrow spot precisely; larger presses a wide area smoothly.</p></div>
 <div id="rndS" hidden><h2>04 / Rounding</h2><div id="rsl2"></div><p class="note" id="rndNote" data-ko="구연부(입구)와 굽(바닥) 모서리를 둥글게 깎아요." data-en="Rounds the rim (top edge) and the foot (bottom edge).">Rounds the rim (top edge) and the foot (bottom edge).</p></div>
 <div id="holeS" hidden><h2>05 / Drain holes</h2><div id="hsl"></div></div>
 <div id="resB" hidden><h2>04 / Adjust</h2><div class="row"><label for="s_plant">Plant size<output id="o_plant"></output></label><input id="s_plant" type="range" min="60" max="130" step="5"></div><div class="row"><label for="s_soil">Fill level<output id="o_soil"></output></label><input id="s_soil" type="range" min="50" max="92" step="2"></div></div>
@@ -403,10 +404,15 @@ function wSharp(){
    const base=1/Math.max(r0,1),ctd=Math.abs(ct-base); /* 둥근 화분 자체의 곡률(1/반지름)은 빼고 잰다 */
    const m=Math.max(cy,ctd);if(m>k){k=m;ka=a;kj=j}}}
  return{k,a:ka,y:kj/(N-1)*H}}
+/* 게이지 색: 50%까지 민트, 75% 코랄, 100% 이상 포인트 빨강. 사이는 눈으로 보기에 고르게 섞는다(OKLab) */
+const okl=h=>{const f=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)},r=f(parseInt(h.slice(1,3),16)),g=f(parseInt(h.slice(3,5),16)),b=f(parseInt(h.slice(5,7),16)),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
+const oks=([L,A,B])=>{const l=Math.pow(L+.3963377774*A+.2158037573*B,3),m=Math.pow(L-.1055613458*A-.0638541728*B,3),s=Math.pow(L-.0894841775*A-1.291485548*B,3),g=c=>{c=Math.max(0,Math.min(1,c));c=c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055;return Math.round(c*255)};return'rgb('+g(4.0767416621*l-3.3077115913*m+.2309699292*s)+','+g(-1.2684380046*l+2.6097574011*m-.3413193965*s)+','+g(-.0041960863*l-.7034186147*m+1.707614701*s)+')'};
+const SC=[[.5,okl('#88ecc1')],[.75,okl('#f2a196')],[1,okl('#e5321f')]];
+function sharpCol(r){if(r<=SC[0][0])return oks(SC[0][1]);for(let i=1;i<SC.length;i++)if(r<=SC[i][0]){const[a,ca]=SC[i-1],[b,cb]=SC[i],u=(r-a)/(b-a);return oks(ca.map((v,k)=>v+(cb[k]-v)*u))}return oks(SC[SC.length-1][1])}
 function showSharp(){const o=document.getElementById('o_sharp');if(!o)return;const t=document.getElementById('t_sharp');if(t)t.textContent=Tr('뾰족한 정도','Sharpness');if(!(WHEEL&&wph===2&&WF&&stage==='body')){spotM.visible=false;return}
  const sp=wSharp(),k=sp.k,r=k/SHARP_MAX,bar=document.getElementById('bar_sharp'),n=document.getElementById('n_sharp');
  sharpSpot(sp,r>.75,r>1);o.textContent=k.toFixed(2)+' / '+SHARP_MAX.toFixed(2);bar.style.width=Math.min(100,r*100)+'%';
- bar.style.background=r>1?'#c0504d':r>.75?'#d9a441':'#6b9a6b';
+ bar.style.background=sharpCol(r);
  n.textContent=r>1?Tr('너무 뾰족해서 다음 단계로 갈 수 없어요.','Too sharp to continue to the next step.'):r>.75?Tr('거의 한계예요. 조금 더 완만하게 해 주세요.','Close to the limit. Smooth it a little more.'):Tr('괜찮아요.','Looks fine.')}
 /* 화면 표시: 영역 크기 고리(주황) · 가장 뾰족한 자리(점) */
 const ringL=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xe8892b,depthTest:false,transparent:true}));ringL.renderOrder=9;ringL.visible=false;ringL.frustumCulled=false;pot.add(ringL);
@@ -417,7 +423,7 @@ function brushRing(th,y,sg,sy){if(!WF){ringL.visible=false;return}sg=sg||brushSg
  ringL.geometry.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ringL.geometry.computeBoundingSphere();ringL.visible=true}
 function brushRingHide(){ringL.visible=false}
 function brushRingFlash(){if(!(WHEEL&&WF&&wph===2))return;brushRing(Math.PI/2,S.H*.6);clearTimeout(ringT);ringT=setTimeout(brushRingHide,1400)}
-function sharpSpot(sp,show,bad){if(!show||!WF){spotM.visible=false;return}const th=2*Math.PI*sp.a/NA,r=WF.R[sp.a*N+Math.round(sp.y/S.H*(N-1))]+.5;spotM.position.set(r*Math.sin(th),sp.y,r*Math.cos(th));spotM.material.color.set(bad?0xc0504d:0xd9a441);spotM.visible=true}
+function sharpSpot(sp,show,bad){if(!show||!WF){spotM.visible=false;return}const th=2*Math.PI*sp.a/NA,r=WF.R[sp.a*N+Math.round(sp.y/S.H*(N-1))]+.5;spotM.position.set(r*Math.sin(th),sp.y,r*Math.cos(th));spotM.material.color.set(bad?0xe5321f:0xf2a196);spotM.visible=true}
 function limit1D(r){const dy=S.H/(N-1);for(let it=0;it<14;it++)for(let j=0;j<N-1;j++){const d=r[j+1]-r[j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h}}return r}
 /* 시문·출요 단계: 각 각도마다 입구·굽을 둥글게 깎은 옆선을 만들어 두고(캐시), 배수구멍을 뚫는다 */
 let WRC=null;
