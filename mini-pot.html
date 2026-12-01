@@ -391,7 +391,7 @@ function wSharp(){
    const base=1/Math.max(r0,1),ctd=Math.abs(ct-base); /* 둥근 화분 자체의 곡률(1/반지름)은 빼고 잰다 */
    const m=Math.max(cy,ctd);if(m>k){k=m;ka=a;kj=j}}}
  return{k,a:ka,y:kj/(N-1)*H}}
-function showSharp(){const o=document.getElementById('o_sharp');if(!o)return;const t=document.getElementById('t_sharp');if(t)t.textContent=Tr('뾰족한 정도','Sharpness');if(!(WHEEL&&wph===2&&WF)){spotM.visible=false;return}
+function showSharp(){const o=document.getElementById('o_sharp');if(!o)return;const t=document.getElementById('t_sharp');if(t)t.textContent=Tr('뾰족한 정도','Sharpness');if(!(WHEEL&&wph===2&&WF&&stage==='body')){spotM.visible=false;return}
  const sp=wSharp(),k=sp.k,r=k/SHARP_MAX,bar=document.getElementById('bar_sharp'),n=document.getElementById('n_sharp');
  sharpSpot(sp,r>.75,r>1);o.textContent=k.toFixed(2)+' / '+SHARP_MAX.toFixed(2);bar.style.width=Math.min(100,r*100)+'%';
  bar.style.background=r>1?'#c0504d':r>.75?'#d9a441':'#6b9a6b';
@@ -686,7 +686,7 @@ function drawTop(){
 /* 물레 돌리기 1단계: 지금 화분의 단면을 최대 크기 틀 안에 그려서, 최대 대비 얼마나 큰지 보여 준다 (위에서 본 모습 카드와 같은 모양) */
 const SCH=150,SV=document.createElement('canvas');SV.id='secv';SV.setAttribute('role','img');SV.setAttribute('aria-label','Cross section');
 SV.style.cssText='position:absolute;inset:auto;top:48px;right:8px;left:auto;bottom:auto;width:'+TVW+'px;height:'+SCH+'px;z-index:3;pointer-events:none;background:var(--panel);border:1px solid var(--line);opacity:.96;display:none';
-document.addEventListener('DOMContentLoaded',()=>{});
+{const st=document.createElement('style');st.textContent='@media (max-width:819px){#secv{width:'+Math.round(TVW*.6)+'px!important;height:'+Math.round(SCH*.6)+'px!important;top:44px!important;right:6px!important}}';document.head.appendChild(st)}
 (function(){const host=document.getElementById('v3');if(host)host.appendChild(SV)})();
 function drawSec(){
  const c=$('secv');if(!c)return;const on=WHEEL&&stage==='body'&&!WF&&S.prof&&S.prof.length;c.style.display=on?'block':'none';if(!on)return;
@@ -1087,7 +1087,7 @@ function refreshDeco(){
 
 /* 단계 전환 */
 function setStage(s){
- stage=s;wBody=WHEEL&&s==='body';if(WHEEL&&WF)build();pv=null;pvPending=false;blank=false;
+ stage=s;wBody=WHEEL&&s==='body';spotM.visible=false;ringL.visible=false;if(WHEEL&&WF)build();pv=null;pvPending=false;blank=false;
  {const mn=document.querySelector('main'),sm=s==='body'&&!custom;const wl=WHEEL&&s==='body';mn.classList.toggle('deco',s!=='body'||sm||wl);mn.classList.toggle('simple',sm)}
  [['shapeBox',s==='body'&&!WHEEL],['bodyA',false],['bodyB',s==='body'&&custom&&(!WHEEL||wph===1)],['rndS',s==='body'&&custom&&!WHEEL],['holeS',s==='body'&&custom&&!WHEEL],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
  $('goResult').hidden=s!=='decorate';$('backDeco').hidden=s!=='result';
