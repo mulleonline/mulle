@@ -379,6 +379,17 @@ function limitSlope(R){const dy=S.H/(N-1),dA=2*Math.PI/NA;
  for(let it=0;it<14;it++){
   for(let a=0;a<NA;a++){const o=a*N;for(let j=0;j<N-1;j++){const d=R[o+j+1]-R[o+j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);R[o+j]+=h;R[o+j+1]-=h}}}
   for(let a=0;a<NA;a++){const b=(a+1)%NA;for(let j=0;j<N;j++){const i=a*N+j,k=b*N+j,d=R[k]-R[i],L=SLOPE*.5*(R[i]+R[k])*dA,ex=Math.abs(d)-L;if(ex>0){const h=ex/2*Math.sign(d);R[i]+=h;R[k]-=h}}}}}
+/* 뾰족한 정도: 표면 곡률(1/mm)의 가장 큰 값. 높이 방향 단면과 둘레 방향 단면을 모두 잰다 (곡률 반지름이 작을수록 뾰족해서 출력하기 어려워요) */
+const SHARP_MAX=.55;
+function wSharp(){
+ const R=WF.R,H=S.H,dy=H/(N-1),dt=2*Math.PI/NA;let k=0,ka=0,kj=0;
+ for(let a=0;a<NA;a++){const a0=(a+NA-1)%NA,a2=(a+1)%NA;
+  for(let j=1;j<N-1;j++){const r0=R[a*N+j],rp=R[a2*N+j],rm=R[a0*N+j],up=R[a*N+j+1],dn=R[a*N+j-1];
+   const gy=(up-dn)/(2*dy),cy=Math.abs(up-2*r0+dn)/(dy*dy)/Math.pow(1+gy*gy,1.5);
+   const rt=(rp-rm)/(2*dt),rtt=(rp-2*r0+rm)/(dt*dt),ct=Math.abs((r0*r0+2*rt*rt-r0*rtt)/Math.pow(r0*r0+rt*rt,1.5));
+   const base=1/Math.max(r0,1),ctd=Math.abs(ct-base); /* 둥근 화분 자체의 곡률(1/반지름)은 빼고 잰다 */
+   const m=Math.max(cy,ctd);if(m>k){k=m;ka=a;kj=j}}}
+ return{k,a:ka,y:kj/(N-1)*H}}
 function limit1D(r){const dy=S.H/(N-1);for(let it=0;it<14;it++)for(let j=0;j<N-1;j++){const d=r[j+1]-r[j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h}}return r}
 /* 시문·출요 단계: 각 각도마다 입구·굽을 둥글게 깎은 옆선을 만들어 두고(캐시), 배수구멍을 뚫는다 */
 let WRC=null;
@@ -1079,6 +1090,7 @@ function ask(text,no,yes){return new Promise(res=>{
  document.addEventListener('keydown',kd);$('dlgNo').onclick=()=>done(false);$('dlgYes').onclick=()=>done(true);
 })}
 $('goDeco').addEventListener('click',async()=>{
+ if(WHEEL&&wph===2&&WF){const sp=wSharp();if(sp.k>SHARP_MAX){msg(Tr('뾰족한 부분이 있어서 이대로는 제작하기 어려워요. 완만하게 다듬어 주세요. (높이 약 '+Math.round(sp.y)+'mm 근처)','There are sharp points that are hard to make. Please smooth the shape out. (around '+Math.round(sp.y)+'mm height)'),1);return}}
  if(WHEEL&&wph===2&&WF){const mn=[];for(let j=0;j<N;j++){let m=1e9;for(let a=0;a<NA;a++)m=Math.min(m,WF.R[a*N+j]);mn.push(m)}setMM(mn,S.H);sync()}
  if(WHEEL&&wph===1){wph=2;WF={R:new Float32Array(NA*N)};const hw=S.W/2;for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF.R[a*N+j]=S.prof[j]*hw;WF0={R:WF.R.slice(),prof:S.prof.slice(),W:S.W};hist.length=0;wNote='';$('bodyB').hidden=true;sync();msg('');return}
  if(G.bad){msg(Tr('안쪽 공간이 너무 좁은 부분이 있어서 확정할 수 없어요. 벽을 얇게 하거나 모양을 넓혀 주세요.','Inner space is too narrow in places. Thin the wall or widen the shape.'),1);return}
