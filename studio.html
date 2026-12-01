@@ -144,9 +144,29 @@ main:not(.deco) #bodyB{order:4}main:not(.deco) #rndS{order:5}main:not(.deco) #ho
 
 main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.deco) #rndS,main:not(.deco) #holeS{background:var(--panel);border:1px solid var(--line);padding:12px}
 }
+#pick{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,monospace}
+#pick[hidden]{display:none}
+#pick .go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 20px;background:none;border:0;color:var(--acc);font-weight:500;font-size:16px;line-height:1;font-family:inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pick .go.alt{color:var(--ink)}
+#pick .go:hover{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+#pick .go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#pick .pl{position:absolute;top:14px;right:16px;display:flex;border:1px solid var(--ink)}
+#pick .pl button{min-width:44px;min-height:36px;padding:0 10px;border:0;background:transparent;color:var(--ink);font-weight:600;font-size:12px;line-height:1;font-family:inherit;letter-spacing:.1em;cursor:pointer}
+#pick .pl button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
+<div id="pick" hidden><div class="pl" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div><button class="go" id="pkW" type="button">Spin the wheel</button><button class="go alt" id="pkD" type="button">Designer mode</button></div>
+<script>
+/* 첫 화면(Make) 다음 단계: 물레 돌리기 / 디자이너 모드 고르기. 주소에 mode가 없으면 보여 준다 */
+(function(){var q=new URLSearchParams(location.search);if(q.get('mode')||q.has('admin'))return;
+var pk=document.getElementById('pick'),T={ko:{pkW:'물레 돌리기',pkD:'디자이너 모드'},en:{pkW:'Spin the wheel',pkD:'Designer mode'}},L='en';try{if(localStorage.getItem('lang')==='ko')L='ko'}catch(e){}
+function ap(){document.documentElement.lang=L;for(var k in T[L])document.getElementById(k).textContent=T[L][k];var b=pk.querySelectorAll('.pl button');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',String(b[i].getAttribute('data-l')===L))}
+var b=pk.querySelectorAll('.pl button');for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){L=this.getAttribute('data-l');try{localStorage.setItem('lang',L)}catch(e){}ap()});
+function go(m){location.href=location.pathname+'?mode='+m+location.hash}
+document.getElementById('pkW').addEventListener('click',function(){go('wheel')});document.getElementById('pkD').addEventListener('click',function(){go('designer')});
+ap();pk.hidden=false})();
+</script>
 <header>
 <div class="hl"><h1>Mulle!</h1><span class="pill" id="stageTag">01 / Shaping</span><button class="btn" id="toSample" hidden>Reset to basics</button></div>
 <div class="acts"><button class="btn" id="fresh">Freehand</button><button class="btn" id="smooth">Smooth</button><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button><button class="btn" id="libBtn">My library</button><button class="btn" id="saveBtn">Save</button><button class="btn" id="lang">한국어</button><button class="btn primary" id="goDeco">Next step</button><button class="btn primary" id="goResult" hidden>Next step</button></div>
