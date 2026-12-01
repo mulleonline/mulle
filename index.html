@@ -32,7 +32,7 @@ header{position:relative;display:flex;align-items:center;justify-content:center;
 .menu button{border:0;background:none;padding:0;cursor:pointer;font-size:12px;letter-spacing:.08em;color:var(--mute)}
 .menu button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .wrap{padding:0 56px;width:100%;max-width:830px;margin:0 auto}
-.ban{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 0;padding:18px 32px;border:1px solid var(--line)}
+.ban{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 0;padding:11px 32px;border:1px solid var(--line)}
 .ban .k{display:block;color:var(--acc);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .ban .t{display:block;margin-top:4px;font-size:18px}
 .ban .r{font-size:12px;white-space:nowrap}
@@ -54,7 +54,7 @@ footer .soc{display:flex;gap:16px;text-transform:uppercase}
 footer .soc a:hover{color:var(--ink)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (max-width:1180px){.cats{position:static;flex-direction:row;gap:16px;margin-bottom:22px}}
-@media (max-width:900px){header{padding:14px 54px 12px}.logo{font-size:21px}#menuBtn{left:10px}#cartBtn{right:10px}.lang{right:54px}.menu{left:10px}.wrap{padding:0 14px}.ban{padding:18px 18px}.ban .t{font-size:15px}.shop{display:block;margin-top:34px}.cats{flex-direction:row;gap:16px;position:static;margin-bottom:22px}.grid{grid-template-columns:repeat(2,1fr);gap:40px 14px}.card h3{font-size:12px}.card .img{font-size:42px}footer{padding:18px 14px;margin-top:50px}}
+@media (max-width:900px){header{padding:14px 54px 12px}.logo{font-size:21px}#menuBtn{left:10px}#cartBtn{right:10px}.lang{right:54px}.menu{left:10px}.wrap{padding:0 14px}.ban{padding:11px 18px}.ban .t{font-size:15px}.shop{display:block;margin-top:34px}.cats{flex-direction:row;gap:16px;position:static;margin-bottom:22px}.grid{grid-template-columns:repeat(2,1fr);gap:40px 14px}.card h3{font-size:12px}.card .img{font-size:42px}footer{padding:18px 14px;margin-top:50px}}
 </style>
 </head>
 <body>
@@ -66,7 +66,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 <div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div>
 </header>
 <div class="wrap">
-<a class="ban" id="go" href="studio.html"><span><span class="k" id="banK">Make</span><span class="t" id="banT"></span></span><span class="r" id="banR"></span></a>
+<a class="ban" id="go" href="studio.html"><span><span class="k" id="banK">Make</span></span><span class="r" id="banR"></span></a>
 <div class="shop" id="shop">
 <div class="cats" id="tabs"><button type="button" data-c="all" aria-pressed="true"></button><button type="button" data-c="pots" aria-pressed="false"></button><button type="button" data-c="acc" aria-pressed="false"></button></div>
 <div class="grid" id="grid"></div>
