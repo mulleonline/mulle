@@ -262,7 +262,7 @@ function openAdmin(){
    cn.onclick=()=>show();
    sv.onclick=async()=>{if(!nk.value.trim()){note(m,AK('한국어 이름을 입력해 주세요.'));return}sv.disabled=true;note(m,AK('저장하는 중이에요… (사진이 많으면 조금 걸려요)'));
     try{const j=await call({action:'prodSave',token,id:p?p.id:'',cat:sel.value,nk:nk.value,ne:ne.value,price:pr.value,dk:dk.value,de:de.value,vis:vc.checked,thumb:thumbData||undefined,keepPhotos:keep,newPhotos:added});
-     if(j.ok){try{sessionStorage.removeItem('mulle_prods')}catch(e){}await load()}else{note(m,j.err==='auth'?AK('로그인이 만료됐어요. 다시 로그인해 주세요.'):AK('저장하지 못했어요. Apps Script에 새 Code.gs를 「새 버전」으로 배포했는지 확인해 주세요.'));sv.disabled=false}}catch(e){note(m,AK('저장하지 못했어요. 잠시 뒤에 다시 해 주세요.'));sv.disabled=false}};
+     if(j.ok){try{sessionStorage.removeItem('mulle_prods')}catch(e){}await load()}else{note(m,j.err==='auth'?AK('로그인이 만료됐어요. 다시 로그인해 주세요.'):AK('저장하지 못했어요. Apps Script에 새 Code.gs를 「새 버전」으로 배포했는지 확인해 주세요.')+(j.msg?' ['+j.msg+']':j.err?' ['+j.err+']':''));sv.disabled=false}}catch(e){note(m,AK('저장하지 못했어요. 잠시 뒤에 다시 해 주세요.'));sv.disabled=false}};
   }
   load();
  }
