@@ -80,6 +80,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 .dial{display:flex;align-items:center;gap:14px;margin:6px 0}
 #dial{width:84px;height:84px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:grab;touch-action:none;flex:none}
 .stack{display:grid;gap:14px}
+.angv{font-size:22px;font-weight:700}
 .gd{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 .gd li{font-size:12px;line-height:1.5;color:var(--mute);padding:6px 8px;border:1px solid var(--line);border-radius:6px}
 .gd li b{color:var(--ink,inherit);font-weight:700;margin-right:4px}
@@ -139,7 +140,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div id="shapeBox"><div class="pre" id="shapes"></div></div>
 <div id="textBox" hidden><div class="pre" id="lfont"></div><div class="pre" id="lcase"></div><div class="lgrid" id="lgrid"></div></div>
 <div class="row"><label for="sz"><span id="lSz"></span><output id="oSz"></output></label><input id="sz" type="range" min="6" max="14" step="1" value="10"></div>
-<div class="dial"><canvas id="dial" width="168" height="168" tabindex="0" aria-label="rotate"></canvas><div class="note" id="nDial" style="margin:0"></div></div>
+<div class="dial"><canvas id="dial" width="168" height="168" tabindex="0" aria-label="rotate"></canvas><div><div class="angv"><output id="oAng">0°</output></div><div class="pre" style="margin:6px 0"><button class="btn" id="a45" type="button">+45°</button><button class="btn" id="a90" type="button">+90°</button></div><div class="note" id="nDial" style="margin:0"></div></div></div>
 <button class="btn wide" id="clr" type="button"></button>
 <p class="note" id="nDeco"></p>
 </div>
@@ -228,7 +229,7 @@ function render(){var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.do
  document.querySelector('.lang').setAttribute('aria-label',L==='ko'?'언어':'Language');
  var lb=document.querySelectorAll('.lang button');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
  $('oEz').textContent=t.ease(S.ease);
- var gd=$('gd');gd.innerHTML='';t.gd.forEach(function(g){var li=document.createElement('li');li.innerHTML='<b>'+g[2]+'</b>'+g[3];if(S.ease>=g[0]&&S.ease<g[1])li.className='on';gd.appendChild(li)});
+ var gd=$('gd');gd.innerHTML='';t.gd.forEach(function(g){if(!(S.ease>=g[0]&&S.ease<g[1]))return;var li=document.createElement('li');li.innerHTML='<b>'+g[2]+'</b>'+g[3];li.className='on';gd.appendChild(li)});
  $('nEz').textContent=ok?t.nEz(S.ease,pathLen()):'';$('nTl').textContent=ok?t.nTl(pathLen(),S.wrist):t.bad;$('nTl').className='note'+(ok?'':' warn');
  var ch=$('chips');ch.innerHTML='';o.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t.chipT(x.n,x.w);b.setAttribute('aria-pressed',String(x.n===S.n));b.onclick=function(){S.n=x.n;render()};ch.appendChild(b)});
  var has=S.n>0&&ok;$('mn').disabled=$('pl').disabled=!has;$('next').disabled=!has;
@@ -310,9 +311,9 @@ function drawFlat(){var f=fit($('cf')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);FL
   if(ST.stage===2){var d=ST.parts[i];if(d){x.save();x.translate(x0+w*sc/2,cy);x.scale(sc,-sc);paintDeco(x,d,{part:C.part,edge:C.edge});x.restore()}
    if(ST.scope==='each'){x.fillStyle=C.str;x.font='10px sans-serif';x.textAlign='center';x.fillText(String(i+1),x0+w*sc/2,cy+H/2+11);if(i===ST.sel){x.lineWidth=2;x.strokeStyle=C.sel;x.strokeRect(x0-1,cy-H/2-1,w*sc+2,H+2)}}}}}
 /* 회전 다이얼: 화분 시문 단계와 같은 방식(5도 단위) */
-function drawDial(){var c=$('dial');if(!c)return;var x=c.getContext('2d'),W=c.width,C=col();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,W);x.translate(W/2,W/2);
+function drawDial(){var c=$('dial');if(!c)return;$('oAng').textContent=ST.ang+'°';var x=c.getContext('2d'),W=c.width,C=col();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,W);x.translate(W/2,W/2);
  x.strokeStyle='#bbb';x.lineWidth=2;x.beginPath();x.arc(0,0,W/2-8,0,7);x.stroke();for(var k=0;k<12;k++){var a=k*Math.PI/6;x.beginPath();x.moveTo(Math.sin(a)*(W/2-8),-Math.cos(a)*(W/2-8));x.lineTo(Math.sin(a)*(W/2-18),-Math.cos(a)*(W/2-18));x.stroke()}
- var a=ST.ang*Math.PI/180;x.fillStyle=C.sel;x.beginPath();x.arc(Math.sin(a)*(W/2-8),-Math.cos(a)*(W/2-8),6,0,7);x.fill();
+ var a=ST.ang*Math.PI/180;x.fillStyle=C.sel;x.beginPath();x.arc(-Math.sin(a)*(W/2-8),-Math.cos(a)*(W/2-8),6,0,7);x.fill();
  var d=curDeco()||{kind:'star',ch:'A',font:ST.font,size:10,ang:a};d.ang=a;var k2=(W/2-34)/Math.max(d.size,8);x.save();x.scale(k2,-k2);paintDeco(x,d,{part:[239,236,228],edge:'#9a968c'});x.restore()}
 /* ===== 입력 ===== */
 $('wr').addEventListener('input',function(){var v=parseFloat(this.value);if(!isFinite(v))return;S.wrist=v;if(v>=10&&v<=30)ensure();syncParts();render()});
@@ -321,12 +322,13 @@ function step(d){var o=options();var i=o.findIndex(function(x){return x.n===S.n}
 $('mn').onclick=function(){step(-1)};$('pl').onclick=function(){step(1)};
 $('next').onclick=function(){if(S.n<1)return;ST.stage=2;syncParts();if(ST.scope==='each')loadSel();render()};
 $('prev').onclick=function(){ST.stage=1;render()};
+[45,90].forEach(function(d){$('a'+d).onclick=function(){ST.ang=(ST.ang+d)%360;applyCur();draw()}});
 $('clr').onclick=function(){clearDeco();render()};
 $('sz').addEventListener('input',function(){ST.size=+this.value;$('oSz').textContent=ST.size+'mm';applyCur();draw()});
-(function(){var cv=$('dial'),on=false;function set(e){var b=cv.getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2);var v=Math.round(((Math.atan2(-dy,dx)*180/Math.PI-90)%360+360)%360/5)*5;if(v>=360)v=0;ST.ang=(360-v)%360;applyCur();draw()}
+(function(){var cv=$('dial'),on=false;function set(e){var b=cv.getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2);var v=Math.round(((Math.atan2(-dy,dx)*180/Math.PI-90)%360+360)%360/5)*5;if(v>=360)v=0;ST.ang=v;applyCur();draw()}
  cv.addEventListener('pointerdown',function(e){on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';set(e)});cv.addEventListener('pointermove',function(e){if(on)set(e)});
  var end=function(){on=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
- cv.addEventListener('keydown',function(e){var m={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(m){e.preventDefault();ST.ang=((ST.ang+m)%360+360)%360;applyCur();draw()}})})();
+ cv.addEventListener('keydown',function(e){var m={ArrowRight:-5,ArrowDown:-5,ArrowLeft:5,ArrowUp:5}[e.key];if(m){e.preventDefault();ST.ang=((ST.ang+m)%360+360)%360;applyCur();draw()}})})();
 $('cf').addEventListener('pointerdown',function(e){if(ST.stage!==2||ST.scope!=='each')return;var b=this.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;for(var i=0;i<FL.length;i++){var r=FL[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){ST.sel=i;loadSel();render();return}}});
 document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;L=b.getAttribute('data-l');MULLE.setLang(L);render()});
 (function(){var c=$('c3'),dr=null;c.addEventListener('pointerdown',function(e){dr=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
