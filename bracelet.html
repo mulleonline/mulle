@@ -125,12 +125,13 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div>
 <h2 id="hE"></h2>
 <div class="row"><label for="ez"><span id="lEz"></span><output id="oEz"></output></label><input id="ez" type="range" min="0" max="3" step="0.1" value="1"></div>
-<p class="note" id="nEz"></p>
 <ul class="gd" id="gd"></ul>
 </div>
 <div>
 <h2 id="hR"></h2>
 <div class="row"><label for="rd"><span id="lRd"></span><output id="oRd"></output></label><input id="rd" type="range" min="0" max="8" step="0.5" value="0"></div>
+<div class="row"><label for="rd2"><span id="lRd2"></span><output id="oRd2"></output></label><input id="rd2" type="range" min="0" max="2.5" step="0.5" value="0"></div>
+<div class="row"><label for="rd3"><span id="lRd3"></span><output id="oRd3"></output></label><input id="rd3" type="range" min="0" max="2.5" step="0.5" value="0"></div>
 <p class="note" id="nRd"></p>
 </div>
 <div>
@@ -204,7 +205,7 @@ var T={ko:{home:'← 만들기',tag3:'3D 미리보기',tagP:'평면도 (위에�
  big:'큰 파츠',ball:'공',cnt:'개',total:'파츠 합계 길이',size:'큰 파츠 크기',bsize:'공 지름',hole:'줄 구멍',holeV:'옆면 2개 (간격 10mm)',w:'가로',hh:'세로',tk:'두께',
  nTl:function(t,w){return '평면도의 빨간 점선이 이 둘레('+w+'cm)예요.'},nEz:function(e,t){return '팔찌 안쪽이 둘레보다 '+(e/10).toFixed(1)+'cm 넉넉해요. 두께를 반영한 줄 길이는 '+t.toFixed(1)+'mm예요.'},
  fit:function(w){return '둘레에 맞게 파츠 가로가 '+w.toFixed(1)+'mm로 계산돼요.'},range:'가로는 12~20mm 사이로 맞출 수 있어요.',
- chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레',hC:'색상·재질',glossy:'유광',matte:'무광',nCol:'색상은 언제든 바꿀 수 있고, 큰 파츠와 공, 장식에 함께 적용돼요.',hR:'라운드',lRd:'모서리 라운드',nRd:'큰 파츠 앞면 모서리를 둥글게 해요. 0이면 각진 모양이에요.',rr:'모서리 라운드',gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
+ chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레',hC:'색상·재질',glossy:'유광',matte:'무광',nCol:'색상은 언제든 바꿀 수 있고, 큰 파츠와 공, 장식에 함께 적용돼요.',hR:'라운드',lRd:'앞면 모서리',lRd2:'옆면 모서리',lRd3:'윗면 모서리',nRd:'큰 파츠의 모서리를 둥글게 해요. 앞면은 앞에서 본 네 귀퉁이, 옆면은 좌우 세로 모서리, 윗면은 위아래 가로 모서리예요. 0이면 각진 모양이에요.',rr:'라운드',gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
 en:{home:'← Make',tag3:'3D preview',tagP:'Top view',tagF:'Front layout',st1:'01 / Size',st2:'02 / Decorating',h1:'Circumference',h2:'Number of parts',hE:'Ease',h3:'Build',lWr:'Circumference',lEz:'Ease',lCnt:'Large parts',next:'Next step',prev:'← Back to Size',
  hS:'Apply to',mAll:'All parts',mEach:'Each part',hD:'Decoration',tShape:'Shape',tText:'Letter',fSerif:'Serif',fSans:'Sans',cU:'ABC',cL:'abc',cS:'123 &',lSz:'Size',nDial:'Turn the dial to rotate the decoration.',clr:'Clear decoration',
  nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Relief height is fixed at 1 mm.',
@@ -213,12 +214,14 @@ en:{home:'← Make',tag3:'3D preview',tagP:'Top view',tagF:'Front layout',st1:'0
  big:'Large part',ball:'Ball',cnt:'pcs',total:'Total parts length',size:'Large part size',bsize:'Ball diameter',hole:'Cord holes',holeV:'2 on the side face (10 mm apart)',w:'W',hh:'H',tk:'T',
  nTl:function(t,w){return 'The red dashed line in the top view is this circumference ('+w+' cm).'},nEz:function(e,t){return 'The inside of the bracelet is '+(e/10).toFixed(1)+' cm looser than the circumference. Cord path including thickness: '+t.toFixed(1)+' mm.'},
  fit:function(w){return 'Part width comes out at '+w.toFixed(1)+' mm for this circumference.'},range:'Width can be set between 12 and 20 mm.',
- chipT:function(n,w){return n+' pcs · '+w.toFixed(1)+' mm'},none:'No combination fits this size. Try another circumference or ease.',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',circ:'Circ.',hC:'Color',glossy:'Glossy',matte:'Matte',nCol:'You can change the color any time. It applies to the large parts, balls and decorations together.',hR:'Rounding',lRd:'Corner radius',nRd:'Rounds the corners of the large part\'s front. 0 means sharp corners.',rr:'Corner radius',gd:[[0,5,'Under 0.5 cm','Very snug. May feel tight on the wrist.'],[5,10,'0.5–1 cm','Snug fit that hugs the wrist. Common for thin chains and cord bracelets.'],[10,15,'1–1.5 cm','The most common everyday fit. Moves a little but won\'t slip off.'],[15,26,'1.5–2.5 cm','Loose fit that slides around and turns with your wrist.'],[26,99,'Over 2.5 cm','Very loose. Slips off easily and slides a lot.']]}};
+ chipT:function(n,w){return n+' pcs · '+w.toFixed(1)+' mm'},none:'No combination fits this size. Try another circumference or ease.',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',circ:'Circ.',hC:'Color',glossy:'Glossy',matte:'Matte',nCol:'You can change the color any time. It applies to the large parts, balls and decorations together.',hR:'Rounding',lRd:'Front corners',lRd2:'Side edges',lRd3:'Top edges',nRd:'Rounds the large part\'s edges. Front = the four corners seen from the front, Side = the left/right vertical edges, Top = the upper/lower horizontal edges. 0 means sharp.',rr:'Rounding',gd:[[0,5,'Under 0.5 cm','Very snug. May feel tight on the wrist.'],[5,10,'0.5–1 cm','Snug fit that hugs the wrist. Common for thin chains and cord bracelets.'],[10,15,'1–1.5 cm','The most common everyday fit. Moves a little but won\'t slip off.'],[15,26,'1.5–2.5 cm','Loose fit that slides around and turns with your wrist.'],[26,99,'Over 2.5 cm','Very loose. Slips off easily and slides a lot.']]}};
 var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
-var S={wrist:16,ease:10,n:0,round:0};
+var S={wrist:16,ease:10,n:0,round:0,r2:0,r3:0};
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
 var ST={color:'#f2efe6',gloss:1,stage:1,scope:'all',sel:0,tool:'shape',kind:null,ch:'A',cs:'U',font:'serif',size:10,ang:0,parts:[]};
 function rad(w){return Math.max(0,Math.min(S.round,w/2,SPEC.H/2))}
+function rad2(w){return Math.max(0,Math.min(S.r2,w/2,SPEC.TH/2))}
+function rad3(){return Math.max(0,Math.min(S.r3,SPEC.H/2,SPEC.TH/2))}
 function roundOutline(hw,hh,R){if(R<.05)return [[hw,-hh],[hw,hh],[-hw,hh],[-hw,-hh]];var o=[],cs=[[hw-R,-(hh-R),-90],[hw-R,hh-R,0],[-(hw-R),hh-R,90],[-(hw-R),-(hh-R),180]];cs.forEach(function(c){for(var k=0;k<=6;k++){var a=(c[2]+k*15)*Math.PI/180;o.push([c[0]+R*Math.cos(a),c[1]+R*Math.sin(a)])}});return o}
 function innerLen(){return S.wrist*10+S.ease} /* 팔찌 안쪽 면 둘레 = 둘레 + 여유 */
 function pathLen(){return innerLen()+Math.PI*SPEC.TH} /* 줄이 지나는 길이 = 안쪽 둘레 + 두께의 절반만큼 바깥으로 도는 길이(2π×두께/2) */
@@ -236,7 +239,7 @@ function clearDeco(){syncParts();if(ST.scope==='all'){ST.parts=ST.parts.map(func
 function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch||ST.ch;ST.font=d.font||ST.font;ST.size=Math.min(d.size,maxSize());ST.ang=Math.round(d.ang*180/Math.PI/5)*5%360;ST.tool=d.kind==='text'?'text':'shape'}
 /* ===== 화면 ===== */
 function render(){var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.documentElement.lang=L;
- ['h1','h2','hE','hC','hR','lRd','h3','hS','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
+ ['h1','h2','hE','hC','hR','lRd','lRd2','lRd3','h3','hS','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
  $('back').innerHTML=t.home;$('next').textContent=t.next;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
  $('stageTag').textContent=ST.stage===1?t.st1:t.st2;$('hint').textContent=ST.stage===1?t.hint1:t.hint2;
  $('p1').hidden=ST.stage!==1;$('p2').hidden=ST.stage!==2;
@@ -244,20 +247,21 @@ function render(){var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.do
  var lb=document.querySelectorAll('.lang button');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
  $('oEz').textContent=t.ease(S.ease);
  if(S.n>0){var rm=Math.floor(Math.min(widthFor(S.n),SPEC.H)/2*2)/2;if(S.round>rm)S.round=rm;var rdE=$('rd');rdE.max=rm;rdE.value=S.round}
+ var rm2=Math.floor(Math.min(widthFor(S.n),SPEC.TH)/2*2)/2,rm3=Math.floor(Math.min(SPEC.H,SPEC.TH)/2*2)/2;if(S.r2>rm2)S.r2=rm2;if(S.r3>rm3)S.r3=rm3;$('rd2').max=rm2;$('rd2').value=S.r2;$('rd3').max=rm3;$('rd3').value=S.r3;$('oRd2').textContent=S.r2.toFixed(1)+'mm';$('oRd3').textContent=S.r3.toFixed(1)+'mm';
  $('oRd').textContent=S.round.toFixed(1)+'mm';$('nRd').textContent=t.nRd;
  var gd=$('gd');gd.innerHTML='';t.gd.forEach(function(g){if(!(S.ease>=g[0]&&S.ease<g[1]))return;var li=document.createElement('li');li.innerHTML='<b>'+g[2]+'</b>'+g[3];li.className='on';gd.appendChild(li)});
- $('nEz').textContent=ok?t.nEz(S.ease,pathLen()):'';$('nTl').textContent=ok?t.nTl(pathLen(),S.wrist):t.bad;$('nTl').className='note'+(ok?'':' warn');
+$('nTl').textContent=ok?t.nTl(pathLen(),S.wrist):t.bad;$('nTl').className='note'+(ok?'':' warn');
  var ch=$('chips');ch.innerHTML='';o.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t.chipT(x.n,x.w);b.setAttribute('aria-pressed',String(x.n===S.n));b.onclick=function(){S.n=x.n;render()};ch.appendChild(b)});
  var has=S.n>0&&ok;$('mn').disabled=$('pl').disabled=!has;$('next').disabled=!has;
  if(has){var w=widthFor(S.n);$('oN').textContent=S.n;$('nFit').textContent=t.fit(w)+' '+t.range;$('nFit').className='note';
-  $('res').innerHTML='<dt>'+t.big+'</dt><dd>'+S.n+t.cnt+'</dd><dt>'+t.size+'</dt><dd>'+t.w+' '+w.toFixed(1)+' × '+t.hh+' '+SPEC.H+' × '+t.tk+' '+SPEC.TH+' mm</dd><dt>'+t.ball+'</dt><dd>'+(2*S.n)+t.cnt+' ('+t.bsize+' '+SPEC.BALL+'mm)</dd>'+(S.round>0?'<dt>'+t.rr+'</dt><dd>R '+S.round.toFixed(1)+' mm</dd>':'')}
+  $('res').innerHTML='<dt>'+t.big+'</dt><dd>'+S.n+t.cnt+'</dd><dt>'+t.size+'</dt><dd>'+t.w+' '+w.toFixed(1)+' × '+t.hh+' '+SPEC.H+' × '+t.tk+' '+SPEC.TH+' mm</dd><dt>'+t.ball+'</dt><dd>'+(2*S.n)+t.cnt+' ('+t.bsize+' '+SPEC.BALL+'mm)</dd>'+((S.round>0||S.r2>0||S.r3>0)?'<dt>'+t.rr+'</dt><dd>R '+S.round.toFixed(1)+' / '+S.r2.toFixed(1)+' / '+S.r3.toFixed(1)+' mm</dd>':'')}
  else{$('oN').textContent='–';$('nFit').textContent=ok?t.none:t.bad;$('nFit').className='note warn';$('res').innerHTML=''}
  if(ST.stage===2)renderDecoPanel();
  renderColors();draw()}
 function renderColors(){var t=T[L],g=$('swG'),m=$('swM');g.innerHTML='';m.innerHTML='';
  COLORS.forEach(function(c){if(HIDE.indexOf(c[0])>=0)return;var b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c[1];b.title=L==='ko'?c[2]:c[0];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(c[1]===ST.color));b.onclick=function(){ST.color=c[1];ST.gloss=c[3];render()};(c[3]?g:m).appendChild(b)});
  $('glG').textContent=t.glossy;$('glM').textContent=t.matte;$('glG').hidden=!g.children.length;$('glM').hidden=!m.children.length;
- var cb=$('colBox'),anchor=ST.stage===1?$('next'):$('prev');if(anchor.previousElementSibling!==cb)anchor.parentNode.insertBefore(cb,anchor)}
+}
 function applyHide(l){HIDE=(l&&l.colors)||[];var vis=COLORS.filter(function(c){return HIDE.indexOf(c[0])<0});if(vis.length&&!vis.some(function(c){return c[1]===ST.color})){ST.color=vis[0][1];ST.gloss=vis[0][3]}}
 function renderDecoPanel(){var t=T[L];
  var sc=$('scope');sc.innerHTML='';[['all',t.mAll],['each',t.mEach]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.scope===a[0]));b.onclick=function(){ST.scope=a[0];if(a[0]==='each')loadSel();render()};sc.appendChild(b)});
@@ -302,9 +306,24 @@ function draw3(){var f=fit($('c3')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);if(S.
   [-1,1].forEach(function(s){var pc=[Rr*c2,s*SPEC.GAP/2,Rr*s2];items.push({k:'b',c:P(pc)})})}
  items.sort(function(a,b){return a.c[2]-b.c[2]});
  var L0=[-.35,.55,.76];
+ var o0=P([0,0,0]);
+ function gp(half,Rb){if(Rb<.05)return [-half,half];var r=[half-Rb];for(var k=1;k<=4;k++)r.push(half-Rb+Rb*Math.sin(k*Math.PI/8));var l=r.map(function(v){return -v}).reverse();return l.concat(r)}
+ function mesh(it){var hw=w/2,hh=H/2,c=TH/2,R1=rad(w),R2=rad2(w),R3=rad3(),us=gp(hw,Math.max(R1,R2)),vs=gp(hh,Math.max(R1,R3));
+  function ff(xv,half,R){var t=Math.abs(xv)-(half-R);return (R>=.05&&t>0)?c-R+Math.sqrt(Math.max(0,R*R-t*t)):c}
+  function sm(u,v){return Math.min(c,ff(u,hw,R2),ff(v,hh,R3))}
+  function mp(u,v){if(R1>=.05){var cu=hw-R1,cv=hh-R1,au=Math.abs(u)-cu,av=Math.abs(v)-cv;if(au>0&&av>0){var d=Math.hypot(au,av);if(d>R1){var k=R1/d;return [(u<0?-1:1)*(cu+au*k),(v<0?-1:1)*(cv+av*k)]}}}return [u,v]}
+  function Wp(u,v,s){return P([it.cen[0]+it.tg[0]*u+it.up[0]*v+it.ra[0]*s,it.cen[1]+it.tg[1]*u+it.up[1]*v+it.ra[1]*s,it.cen[2]+it.tg[2]*u+it.up[2]*v+it.ra[2]*s])}
+  function shd(a,b,cn){var nn=P([it.tg[0]*a+it.up[0]*b+it.ra[0]*cn,it.tg[1]*a+it.up[1]*b+it.ra[1]*cn,it.tg[2]*a+it.up[2]*b+it.ra[2]*cn]),nx=nn[0]-o0[0],ny=nn[1]-o0[1],nz=nn[2]-o0[2];return nz<=0?-1:.62+.38*Math.max(0,nx*L0[0]+ny*L0[1]+nz*L0[2])}
+  function poly(pts,sh,line){var q=pts.map(function(p){return [f.w/2+p[0]*sc,f.h/2-p[1]*sc]});x.beginPath();q.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();x.fillStyle=rgb(C.part,sh);x.fill();x.lineWidth=.7;x.strokeStyle=line||rgb(C.part,sh);x.stroke()}
+  var O=roundOutline(hw,hh,R1),N=O.length;
+  for(var k=0;k<N;k++){var a=O[k],b=O[(k+1)%N],du=b[0]-a[0],dv=b[1]-a[1],ln=Math.hypot(du,dv)||1,sa=sm(a[0],a[1]),sb=sm(b[0],b[1]),s2=shd(dv/ln,-du/ln,0);if(s2<0)continue;poly([Wp(a[0],a[1],-sa),Wp(b[0],b[1],-sb),Wp(b[0],b[1],sb),Wp(a[0],a[1],sa)],s2)}
+  [1,-1].forEach(function(sg){var G=[];for(var i=0;i<us.length;i++){G.push([]);for(var j=0;j<vs.length;j++){var m=mp(us[i],vs[j]),sv=sg*sm(m[0],m[1]);G[i].push({l:[m[0],m[1],sv],p:Wp(m[0],m[1],sv)})}}
+   for(var i=0;i<us.length-1;i++)for(var j=0;j<vs.length-1;j++){var A=G[i][j],B=G[i+1][j],Cc=G[i+1][j+1],D=G[i][j+1],d1=[Cc.l[0]-A.l[0],Cc.l[1]-A.l[1],Cc.l[2]-A.l[2]],d2=[D.l[0]-B.l[0],D.l[1]-B.l[1],D.l[2]-B.l[2]],n=[d1[1]*d2[2]-d1[2]*d2[1],d1[2]*d2[0]-d1[0]*d2[2],d1[0]*d2[1]-d1[1]*d2[0]],ln=Math.hypot(n[0],n[1],n[2]);if(ln<1e-6){n=[0,0,sg];ln=1}else if(n[2]*sg<0)n=[-n[0],-n[1],-n[2]];var s3=shd(n[0]/ln,n[1]/ln,n[2]/ln);if(s3<0)continue;poly([A.p,B.p,Cc.p,D.p],s3)}
+   if(sg===1&&ST.stage===2&&ST.parts[it.i]){var cs0=sm(0,0),c0=Wp(0,0,cs0),cx1=Wp(-1,0,cs0),cy1=Wp(0,1,cs0),Ox=f.w/2+c0[0]*sc,Oy=f.h/2-c0[1]*sc,Xx=(cx1[0]-c0[0])*sc,Xy=-(cx1[1]-c0[1])*sc,Yx=(cy1[0]-c0[0])*sc,Yy=-(cy1[1]-c0[1])*sc;x.save();x.transform(Xx,Xy,Yx,Yy,Ox,Oy);paintDeco(x,ST.parts[it.i],{part:C.part,edge:C.edge});x.restore()}})}
  items.forEach(function(it){
   if(it.k==='b'){var px=f.w/2+it.c[0]*sc,py=f.h/2-it.c[1]*sc,r=B/2*sc,g=x.createRadialGradient(px-r*.35,py-r*.35,r*.1,px,py,r);g.addColorStop(0,hl(C));g.addColorStop(1,rgb(C.ball,.62));x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=g;x.fill();x.lineWidth=.8;x.strokeStyle=C.edge;x.stroke();return}
-  var hw=w/2,hh=H/2,ht=TH/2,R=rad(w),O=roundOutline(hw,hh,R),N=O.length,o0=P([0,0,0]);
+  if(S.r2>=.05||S.r3>=.05){mesh(it);return}
+  var hw=w/2,hh=H/2,ht=TH/2,R=rad(w),O=roundOutline(hw,hh,R),N=O.length;
   function pt(u,v,s){return P([it.cen[0]+it.tg[0]*u+it.up[0]*v+it.ra[0]*ht*s,it.cen[1]+it.tg[1]*u+it.up[1]*v+it.ra[1]*ht*s,it.cen[2]+it.tg[2]*u+it.up[2]*v+it.ra[2]*ht*s])}
   var defs=[{n:it.ra,s:1,pts:O.map(function(q){return pt(q[0],q[1],1)}),front:1,cap:1},{n:it.ra,s:-1,pts:O.map(function(q){return pt(q[0],q[1],-1)}),cap:1}];
   for(var k=0;k<N;k++){var a=O[k],b=O[(k+1)%N],du=b[0]-a[0],dv=b[1]-a[1],ln=Math.hypot(du,dv)||1,nu=dv/ln,nv=-du/ln;
@@ -316,7 +335,7 @@ function draw3(){var f=fit($('c3')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);if(S.
 function drawPlan(){var f=fit($('cp')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);if(S.n<1)return;
  var n=S.n,w=widthFor(n),TH=SPEC.TH,B=SPEC.BALL,ri=innerLen()/(2*Math.PI),rc=ri+TH/2,rw=S.wrist*10/(2*Math.PI),
   sc=Math.min(f.w,f.h)/(2*(ri+TH+3))*.92,cx=f.w/2,cy=f.h/2;
- function rect(th,hw,rin,rout,fill){var ct=Math.cos(th),st=Math.sin(th),pts=[[-hw,rin],[hw,rin],[hw,rout],[-hw,rout]].map(function(q){return [cx+(ct*q[1]-st*q[0])*sc,cy-(st*q[1]+ct*q[0])*sc]});x.beginPath();pts.forEach(function(p,k){k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();x.fillStyle=fill;x.fill();x.lineWidth=.8;x.strokeStyle=C.edge;x.stroke()}
+ function rect(th,hw,rin,rout,fill){var ct=Math.cos(th),st=Math.sin(th),mid=(rin+rout)/2,pts=roundOutline(hw,(rout-rin)/2,rad2(hw*2)).map(function(o){return [o[0],mid+o[1]]}).map(function(q){return [cx+(ct*q[1]-st*q[0])*sc,cy-(st*q[1]+ct*q[0])*sc]});x.beginPath();pts.forEach(function(p,k){k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();x.fillStyle=fill;x.fill();x.lineWidth=.8;x.strokeStyle=C.edge;x.stroke()}
  for(var i=0;i<n;i++){var th=i*2*Math.PI/n;rect(th,w/2,ri,ri+TH,rgb(C.part,1));
   var t2=th+(w/2+B/2)/rc,bx=cx+rc*Math.cos(t2)*sc,by=cy-rc*Math.sin(t2)*sc,r=B/2*sc,g=x.createRadialGradient(bx-r*.35,by-r*.35,r*.1,bx,by,r);g.addColorStop(0,hl(C));g.addColorStop(1,rgb(C.ball,.68));x.beginPath();x.arc(bx,by,r,0,7);x.fillStyle=g;x.fill();x.lineWidth=.8;x.strokeStyle=C.edge;x.stroke()}
  /* 둘레선(빨간 점선): 이 반지름이 입력한 둘레. 팔찌 안쪽 면이 여유만큼 바깥에 놓인다 */
@@ -342,6 +361,8 @@ function drawDial(){var c=$('dial');if(!c)return;$('oAng').textContent=ST.ang+'�
 /* ===== 입력 ===== */
 $('wr').addEventListener('input',function(){var v=parseFloat(this.value);if(!isFinite(v))return;S.wrist=v;if(v>=10&&v<=30)ensure();syncParts();render()});
 $('rd').addEventListener('input',function(){S.round=parseFloat(this.value)||0;render()});
+$('rd2').addEventListener('input',function(){S.r2=parseFloat(this.value)||0;render()});
+$('rd3').addEventListener('input',function(){S.r3=parseFloat(this.value)||0;render()});
 $('ez').addEventListener('input',function(){S.ease=Math.round(parseFloat(this.value)*10);ensure();syncParts();render()});
 function step(d){var o=options();var i=o.findIndex(function(x){return x.n===S.n});if(i<0)return;i=Math.max(0,Math.min(o.length-1,i+d));S.n=o[i].n;syncParts();render()}
 $('mn').onclick=function(){step(-1)};$('pl').onclick=function(){step(1)};

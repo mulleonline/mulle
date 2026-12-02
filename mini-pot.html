@@ -171,6 +171,11 @@ header .lang button{color:#6f6f6f}header .lang button[aria-pressed="true"]{color
 #saveBtn{background:var(--acc);color:#111;border-color:transparent}
 .sw{border-radius:50%}
 .shapeBtn{border-color:transparent!important}
+#navBox{display:flex;flex-direction:column;gap:8px;position:sticky;bottom:0;background:var(--panel);padding:10px 0 2px;z-index:2;order:99}
+#navBox>.btn{position:static!important;width:100%;min-height:40px;right:auto;bottom:auto;box-shadow:none;font-size:13px;letter-spacing:.05em}
+#navBox>.btn[hidden]{display:none}
+main:not(.deco) .panel>#navBox{display:flex}
+@media (min-width:820px){main:not(.deco) .panel>#navBox{grid-column:3;grid-row:3;align-self:end}}
 #stageTag.stg{background:none;border-color:transparent;padding:4px 2px;color:var(--mute)}
 </style>
 </head>
@@ -189,12 +194,12 @@ ap();pk.hidden=false})();
 </script>
 <header>
 <div class="hl"><h1><a href="index.html" style="color:inherit;text-decoration:none" title="Main" id="logoA">Mulle!</a></h1><a class="pill" id="backMake" href="make.html" data-ko="← 만들기" data-en="← Make" style="text-decoration:none">← Make</a><span class="pill stg" id="stageTag">Shaping</span><button class="btn" id="toSample" hidden>Reset to basics</button></div>
-<div class="acts"><button class="btn" id="fresh">Freehand</button><button class="btn" id="smooth">Smooth</button><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button><button class="btn" id="libBtn">My library</button><button class="btn" id="saveBtn">Save</button><span class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></span><button class="btn primary" id="goDeco">Next step</button><button class="btn primary" id="goResult" hidden>Next step</button></div>
+<div class="acts"><button class="btn" id="fresh">Freehand</button><button class="btn" id="smooth">Smooth</button><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="libBtn">My library</button><button class="btn" id="saveBtn">Save</button><span class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></span></div>
 </header>
 <main>
 <section class="stage grid" id="e2" aria-label="Form editor"><canvas id="c2"></canvas><span class="tag" id="tag2">Form</span><div class="mtools" id="mtools"><button class="btn" id="fresh2">Freehand</button><button class="btn" id="smooth2">Smooth</button></div><p class="hint" id="msg" role="status"></p></section>
 <section class="stage grid" id="v3" aria-label="3D preview"><div class="vtools"><button class="btn shapeBtn" id="shapeBtn" aria-label="Base plate" title="Base plate" aria-haspopup="true"></button><input type="color" class="chip" id="bgCol" value="#fafafa" aria-label="Background color" title="Background color"><button class="btn" id="gridBtn" aria-pressed="true">Grid</button><button class="btn" id="spinBtn" aria-pressed="false" hidden>Spin</button><button class="btn" id="capBtn" hidden>Capture</button></div>
-<div class="pop" id="basePop" hidden><div class="pl">Base shape</div><div class="prow" id="baseShapes"><button class="pc" data-s="round" style="border-radius:50%" aria-label="Round" title="Round"></button><button class="pc" data-s="square" aria-label="Square" title="Square"></button><button class="pc" data-s="none" aria-label="None" title="None"></button></div><div class="pl" hidden>Base color</div><div class="prow" id="baseSw" hidden></div></div><span class="tag">3D view · Drag to rotate · Scroll or pinch to zoom</span><button class="btn primary ovl" id="placeBtn" hidden>Place here</button><div id="v3c"></div><p class="hint" id="sum"></p><button class="btn primary" id="orderBtn" hidden>Request to make</button></section>
+<div class="pop" id="basePop" hidden><div class="pl">Base shape</div><div class="prow" id="baseShapes"><button class="pc" data-s="round" style="border-radius:50%" aria-label="Round" title="Round"></button><button class="pc" data-s="square" aria-label="Square" title="Square"></button><button class="pc" data-s="none" aria-label="None" title="None"></button></div><div class="pl" hidden>Base color</div><div class="prow" id="baseSw" hidden></div></div><span class="tag">3D view · Drag to rotate · Scroll or pinch to zoom</span><button class="btn primary ovl" id="placeBtn" hidden>Place here</button><div id="v3c"></div><p class="hint" id="sum"></p></section>
 <section class="panel">
 <div>
 <div id="bodyA" hidden><h2 id="smpH" hidden></h2></div>
@@ -219,6 +224,7 @@ ap();pk.hidden=false})();
 <div id="simpleBox" hidden><button class="btn primary" id="customBtn">Customize</button><p class="note">Freely change the shape and dimensions.</p></div>
 <div id="holeBox" hidden><h2>Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote"></p></div>
 </div>
+<div id="navBox"><button class="btn primary" id="goDeco">Next step</button><button class="btn primary" id="goResult" hidden>Next step</button><button class="btn primary" id="orderBtn" hidden>Request to make</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button></div>
 </section>
 </main>
 <div class="dlg" id="ord" role="dialog" aria-modal="true" hidden><div class="box" id="ordBox"></div></div>
