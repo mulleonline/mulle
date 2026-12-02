@@ -399,7 +399,7 @@ function drawFlat(){var f=fit($('cf')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);FL
    var bl=BL()*sc,bx=x0+w*sc+bl/2,r=SPEC.BALL*sc/2,by=cy+s*G;x.save();x.beginPath();x.rect(bx-bl/2,by-r,bl,2*r);x.clip();
    if(S.bead==='cyl'){var g=x.createLinearGradient(0,by-r,0,by+r);g.addColorStop(0,rgb(C.ball,.62));g.addColorStop(.35,hl(C));g.addColorStop(1,rgb(C.ball,.62));x.fillStyle=g;x.fillRect(bx-bl/2,by-r,bl,2*r)}
    else{var g2=x.createRadialGradient(bx-r*.35,by-r*.35,r*.1,bx,by,r);g2.addColorStop(0,hl(C));g2.addColorStop(1,rgb(C.ball,.7));x.beginPath();x.arc(bx,by,r,0,7);x.fillStyle=g2;x.fill();x.strokeStyle=C.edge;x.stroke()}
-   x.restore();x.strokeStyle=C.edge;x.lineWidth=.8;var hh=S.bead==='cyl'?r:Math.sqrt(Math.max(0,r*r-bl*bl/4));x.beginPath();x.rect(bx-bl/2,by-hh,bl,2*hh);if(S.bead==='cyl')x.stroke();else{x.moveTo(bx-bl/2,by-hh);x.lineTo(bx-bl/2,by+hh);x.moveTo(bx+bl/2,by-hh);x.lineTo(bx+bl/2,by+hh);x.stroke()}});
+   x.restore();x.strokeStyle=C.edge;x.lineWidth=.8;var hh=S.bead==='cyl'?r:Math.sqrt(Math.max(0,r*r-bl*bl/4));x.beginPath();if(S.bead==='cyl'){x.rect(bx-bl/2,by-hh,bl,2*hh);x.stroke()}else{x.moveTo(bx-bl/2,by-hh);x.lineTo(bx-bl/2,by+hh);x.moveTo(bx+bl/2,by-hh);x.lineTo(bx+bl/2,by+hh);x.stroke()}});
   if(ST.stage===2){var d=ST.parts[i];if(d){x.save();x.translate(x0+w*sc/2,cy);x.scale(sc,-sc);paintDeco(x,d,{part:C.part,edge:C.edge});x.restore()}
    if(ST.scope==='each'){x.fillStyle=C.str;x.font='10px sans-serif';x.textAlign='center';x.fillText(String(i+1),x0+w*sc/2,cy+H/2+11);if(i===ST.sel){x.lineWidth=2;x.strokeStyle=C.sel;x.strokeRect(x0-1,cy-H/2-1,w*sc+2,H+2)}}}}}
 /* 회전 다이얼: 화분 시문 단계와 같은 방식(5도 단위) */
