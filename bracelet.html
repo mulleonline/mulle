@@ -174,7 +174,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <script>
 
 /* ===== 규격 (여기 숫자만 바꾸면 전체가 따라 바뀜) ===== */
-var SPEC={HOLE:1.2,CUT:.6,RELIEF:1,SINK:.8,EDGE:1,H:20,TH:5.6,GAP:10,BALL:6,WMIN:12,WMAX:20,WPREF:15,NMIN:3,NMAX:60}; /* 큰 파츠 세로 20·두께 5.6 고정, 줄 간격 10, 공 지름 6, 가로 기본 15(12~20) (mm) */
+var SPEC={HOLE:1.2,CUT:.6,RELIEF:1,SINK:.8,EDGE:1,H:20,TH:6,GAP:10,BALL:6,WMIN:12,WMAX:20,WPREF:15,NMIN:3,NMAX:60}; /* 큰 파츠 세로 20·두께 6 고정, 줄 간격 10, 공 지름 6, 가로 기본 15(12~20) (mm) */
 /* ===== 장식 모양: 화분 만들기 시문 단계와 같은 정의 ===== */
 const polarU=(f,M)=>{M=M||160;const p=[];for(let i=0;i<M;i++){const a=Math.PI/2+2*Math.PI*i/M,r=f(a);p.push([r*Math.cos(a),r*Math.sin(a)])}return p};
 const fitU=p=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;p.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});const sc=1/Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2;return p.map(q=>[(q[0]-cx)*sc,(q[1]-cy)*sc])};
@@ -215,7 +215,7 @@ var T={ko:{home:'← 만들기',tag3:'3D 미리보기',tagP:'평면도 (위에�
  big:'큰 파츠',ball:'공',cnt:'개',total:'파츠 합계 길이',size:'큰 파츠 크기',bsize:'공 지름',hole:'줄 구멍',holeV:'옆면 2개 (간격 10mm)',w:'가로',hh:'세로',tk:'두께',
  nTl:function(t,w){return '평면도의 빨간 점선이 이 둘레('+w+'cm)예요.'},nEz:function(e,t){return '팔찌 안쪽이 둘레보다 '+(e/10).toFixed(1)+'cm 넉넉해요. 두께를 반영한 줄 길이는 '+t.toFixed(1)+'mm예요.'},
  fit:function(w){return '둘레에 맞게 파츠 가로가 '+w.toFixed(1)+'mm로 계산돼요.'},range:'가로는 12~20mm 사이로 맞출 수 있어요.',
- chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레',hC:'색상·재질',glossy:'유광',matte:'무광',nCol:'색상은 언제든 바꿀 수 있고, 큰 파츠와 공, 장식에 함께 적용돼요.',hBd:'공 모양',bBall:'구',bCyl:'원통 (가로)',hR:'라운드',lRd:'앞면 모서리',nRd:'큰 파츠의 모서리를 둥글게 해요. 앞면은 앞에서 본 네 귀퉁이, 옆면은 좌우 세로 모서리, 윗면은 위아래 가로 모서리예요. 0이면 각진 모양이에요.',rr:'앞면 모서리 라운드',gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
+ chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레',hC:'색상·재질',glossy:'유광',matte:'무광',nCol:'색상은 언제든 바꿀 수 있고, 큰 파츠와 공, 장식에 함께 적용돼요.',hBd:'구슬 형태',bBall:'구',bCyl:'원통',hR:'라운드',lRd:'앞면 모서리',nRd:'큰 파츠의 모서리를 둥글게 해요. 앞면은 앞에서 본 네 귀퉁이, 옆면은 좌우 세로 모서리, 윗면은 위아래 가로 모서리예요. 0이면 각진 모양이에요.',rr:'앞면 모서리 라운드',gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
 en:{home:'← Make',tag3:'3D preview',tagP:'Top view',tagF:'Front layout',st1:'01 / Size',st2:'02 / Decorating',h1:'Circumference',h2:'Number of parts',hE:'Ease',h3:'Build',lWr:'Circumference',lEz:'Ease',lCnt:'Large parts',next:'Next step',lib:'My library',save:'Save',order:'Request to make',prev:'← Back to Size',
  hS:'Apply to',mAll:'All parts',mEach:'Each part',hD:'Decoration',tShape:'Shape',tText:'Letter',fSerif:'Serif',fSans:'Sans',cU:'ABC',cL:'abc',cS:'123 &',lSz:'Size',nDial:'Turn the dial to rotate the decoration.',clr:'Clear decoration',
  nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Relief height is fixed at 1 mm.',
@@ -224,7 +224,7 @@ en:{home:'← Make',tag3:'3D preview',tagP:'Top view',tagF:'Front layout',st1:'0
  big:'Large part',ball:'Ball',cnt:'pcs',total:'Total parts length',size:'Large part size',bsize:'Ball diameter',hole:'Cord holes',holeV:'2 on the side face (10 mm apart)',w:'W',hh:'H',tk:'T',
  nTl:function(t,w){return 'The red dashed line in the top view is this circumference ('+w+' cm).'},nEz:function(e,t){return 'The inside of the bracelet is '+(e/10).toFixed(1)+' cm looser than the circumference. Cord path including thickness: '+t.toFixed(1)+' mm.'},
  fit:function(w){return 'Part width comes out at '+w.toFixed(1)+' mm for this circumference.'},range:'Width can be set between 12 and 20 mm.',
- chipT:function(n,w){return n+' pcs · '+w.toFixed(1)+' mm'},none:'No combination fits this size. Try another circumference or ease.',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',circ:'Circ.',hC:'Color',glossy:'Glossy',matte:'Matte',nCol:'You can change the color any time. It applies to the large parts, balls and decorations together.',hBd:'Bead shape',bBall:'Sphere',bCyl:'Cylinder (horizontal)',hR:'Rounding',lRd:'Front corners',nRd:'Rounds the large part\'s edges. Front = the four corners seen from the front, Side = the left/right vertical edges, Top = the upper/lower horizontal edges. 0 means sharp.',rr:'Front corner radius',gd:[[0,5,'Under 0.5 cm','Very snug. May feel tight on the wrist.'],[5,10,'0.5–1 cm','Snug fit that hugs the wrist. Common for thin chains and cord bracelets.'],[10,15,'1–1.5 cm','The most common everyday fit. Moves a little but won\'t slip off.'],[15,26,'1.5–2.5 cm','Loose fit that slides around and turns with your wrist.'],[26,99,'Over 2.5 cm','Very loose. Slips off easily and slides a lot.']]}};
+ chipT:function(n,w){return n+' pcs · '+w.toFixed(1)+' mm'},none:'No combination fits this size. Try another circumference or ease.',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',circ:'Circ.',hC:'Color',glossy:'Glossy',matte:'Matte',nCol:'You can change the color any time. It applies to the large parts, balls and decorations together.',hBd:'Bead style',bBall:'Sphere',bCyl:'Cylinder',hR:'Rounding',lRd:'Front corners',nRd:'Rounds the large part\'s edges. Front = the four corners seen from the front, Side = the left/right vertical edges, Top = the upper/lower horizontal edges. 0 means sharp.',rr:'Front corner radius',gd:[[0,5,'Under 0.5 cm','Very snug. May feel tight on the wrist.'],[5,10,'0.5–1 cm','Snug fit that hugs the wrist. Common for thin chains and cord bracelets.'],[10,15,'1–1.5 cm','The most common everyday fit. Moves a little but won\'t slip off.'],[15,26,'1.5–2.5 cm','Loose fit that slides around and turns with your wrist.'],[26,99,'Over 2.5 cm','Very loose. Slips off easily and slides a lot.']]}};
 var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
 var S={wrist:16,ease:10,n:0,round:1,bead:'ball'};
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
@@ -235,6 +235,7 @@ function rad2(w){return Math.min(SPEC.EDGE,w/2,SPEC.TH/2)}
 function innerLen(){return S.wrist*10+S.ease} /* 팔찌 안쪽 면 둘레 = 둘레 + 여유 */
 function pathLen(){return innerLen()+Math.PI*SPEC.TH} /* 줄이 지나는 길이 = 안쪽 둘레 + 두께의 절반만큼 바깥으로 도는 길이(2π×두께/2) */
 /* 줄 방향으로 공이 차지하는 길이: 구는 위아래를 CUT씩 잘라 낸 만큼 짧아지고, 원통은 그대로(=지름) */
+function beadR(rc,w,n){var hw=w/2,re=Math.sqrt(rc*rc+hw*hw);return re*Math.cos(Math.PI/n-Math.atan(hw/rc))}
 function BL(){return S.bead==='cyl'?SPEC.BALL:SPEC.BALL-2*SPEC.CUT}
 function widthFor(n){return pathLen()/n-BL()}
 function options(){var o=[];for(var n=SPEC.NMIN;n<=SPEC.NMAX;n++){var w=widthFor(n);if(w>=SPEC.WMIN&&w<=SPEC.WMAX)o.push({n:n,w:w})}return o}
@@ -320,7 +321,7 @@ function draw3(){var f=fit($('c3')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);if(S.
   var cen=[Rr*ct,0,Rr*st],tg=[st,0,-ct],ra=[ct,0,st],up=[0,1,0];
   items.push({k:'p',i:i,c:P(cen),cen:cen,tg:tg,ra:ra,up:up});
   var th2=th-(w/2+BL()/2)/Rr,c2=Math.cos(th2),s2=Math.sin(th2);
-  [-1,1].forEach(function(s){var Rb=Rr/Math.cos(Math.PI/n),pc=[Rb*c2,s*SPEC.GAP/2,Rb*s2]; /* 줄은 파츠 가운데를 직선으로 지나므로, 공은 이웃한 두 파츠의 줄이 만나는 꼭짓점(원 둘레보다 조금 바깥)에 놓인다 */items.push({k:'b',c:P(pc),pc:pc,t2:th2})})}
+  [-1,1].forEach(function(s){var Rb=beadR(Rr,w,n),pc=[Rb*c2,s*SPEC.GAP/2,Rb*s2]; /* 공은 이웃한 두 파츠의 줄 구멍(끝점) 사이에 줄이 팽팽하게 이어지는 자리, 곧 두 끝점의 가운데에 놓인다 */items.push({k:'b',c:P(pc),pc:pc,t2:th2})})}
  items.sort(function(a,b){return a.c[2]-b.c[2]});
  var L0=[-.35,.55,.76];
  var o0=P([0,0,0]);
@@ -372,7 +373,7 @@ function drawPlan(){var f=fit($('cp')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);if
   sc=Math.min(f.w,f.h)/(2*(ri+TH+3))*.92,cx=f.w/2,cy=f.h/2;
  function rect(th,hw,rin,rout,fill){var ct=Math.cos(th),st=Math.sin(th),mid=(rin+rout)/2,pts=roundOutline(hw,(rout-rin)/2,rad2(hw*2)).map(function(o){return [o[0],mid+o[1]]}).map(function(q){return [cx+(ct*q[1]-st*q[0])*sc,cy-(st*q[1]+ct*q[0])*sc]});x.beginPath();pts.forEach(function(p,k){k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();x.fillStyle=fill;x.fill();x.lineWidth=.8;x.strokeStyle=C.edge;x.stroke()}
  for(var i=0;i<n;i++){var th=i*2*Math.PI/n;rect(th,w/2,ri,ri+TH,rgb(C.part,1));
-  var t2=th+(w/2+BL()/2)/rc,rcb=rc/Math.cos(Math.PI/n),bx=cx+rcb*Math.cos(t2)*sc,by=cy-rcb*Math.sin(t2)*sc,r=B/2*sc,bh=BL()/2*sc,tx=-Math.sin(t2),ty=-Math.cos(t2),rx=Math.cos(t2),ry=-Math.sin(t2);
+  var t2=th+(w/2+BL()/2)/rc,rcb=beadR(rc,w,n),bx=cx+rcb*Math.cos(t2)*sc,by=cy-rcb*Math.sin(t2)*sc,r=B/2*sc,bh=BL()/2*sc,tx=-Math.sin(t2),ty=-Math.cos(t2),rx=Math.cos(t2),ry=-Math.sin(t2);
   x.save();x.translate(bx,by);x.rotate(Math.atan2(ty,tx));x.beginPath();x.rect(-bh,-r,2*bh,2*r);x.clip();x.rotate(-Math.atan2(ty,tx));x.translate(-bx,-by);
   var g=S.bead==='cyl'?x.createLinearGradient(bx-rx*r,by-ry*r,bx+rx*r,by+ry*r):x.createRadialGradient(bx-r*.35,by-r*.35,r*.1,bx,by,r);
   if(S.bead==='cyl'){g.addColorStop(0,rgb(C.ball,.62));g.addColorStop(.35,hl(C));g.addColorStop(1,rgb(C.ball,.62));x.fillStyle=g;x.fillRect(bx-r-bh-r,by-r-bh-r,2*(r+bh+r),2*(r+bh+r))}
