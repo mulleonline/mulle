@@ -651,7 +651,10 @@ function confirmOrder(f){var m=ordBox(),B=m.B;B.append(mk('h3',X2('주문 정보
     var a2=mk('div',null,'acts'),ok=mk('button',X2('확인','OK'),'btn primary');a2.appendChild(ok);BB.appendChild(a2);ok.onclick=mm.close}).catch(function(){go.disabled=false;bk.disabled=false;msg.textContent=X2('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')})},30)}}
 
 /* ===== 입력 ===== */
-$('wr').addEventListener('input',function(){var v=parseFloat(this.value);if(!isFinite(v))return;S.wrist=v;if(v>=10&&v<=30)ensure();syncParts();render()});
+$('wr').addEventListener('input',function(){var v=parseFloat(this.value);if(!isFinite(v))return;
+ if(v<10||v>30){var nf=$('nFit');nf.textContent=T[L].bad;nf.className='note warn';return} /* 10~30cm를 벗어난 값은 미리보기에 적용하지 않고 마지막 정상 값을 그대로 둔다 */
+ S.wrist=v;ensure();syncParts();render()});
+$('wr').addEventListener('change',function(){var v=parseFloat(this.value);if(!isFinite(v)||v<10||v>30){this.value=S.wrist;render()}});
 $('rd').addEventListener('input',function(){S.round=parseFloat(this.value)||0;render()});
 $('ez').addEventListener('input',function(){S.ease=Math.round(parseFloat(this.value)*10);ensure();syncParts();render()});
 function step(d){var o=options();var i=o.findIndex(function(x){return x.n===S.n});if(i<0)return;i=Math.max(0,Math.min(o.length-1,i+d));S.n=o[i].n;syncParts();render()}
