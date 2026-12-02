@@ -25,8 +25,9 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;display:flex;flex-direction:column}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--bar);color:var(--barT);border-bottom:2px solid var(--acc)}
-h1{font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.1em;font-weight:600;display:flex;align-items:center;gap:8px}
-h1::before{content:"";width:10px;height:10px;background:var(--acc);display:inline-block}
+h1{font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.1em;font-weight:600;display:flex;align-items:center}
+header{position:relative}
+header h1{position:absolute;left:50%;top:10px;height:34px;transform:translateX(-50%);z-index:1}
 h2{font-size:11px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .btn{min-height:34px;padding:0 14px;border:1px solid #bdbdbd;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
@@ -120,6 +121,7 @@ main.deco #v3{position:sticky;top:0;z-index:2}
 header{padding:8px 10px;gap:6px}
 header .acts{gap:5px;width:100%}
 header .btn{min-height:34px;padding:0 14px;font-size:12px}
+header h1{top:8px;height:25px}
 header #goDeco,header #goResult{right:20px;bottom:22px;min-height:34px;padding:0 14px;font-size:12px}
 main{padding-bottom:78px}
 header .acts{justify-content:flex-end}
@@ -1537,22 +1539,22 @@ if(LANG==='ko')applyLang();else numsRefresh();
 /* ---------- 주문 이미지 1장(기본, 살짝 내려다봄): 화분만. 예전에는 5장:  기본(살짝 내려다봄) → 정면 → 우 → 후면 → 좌 (수평, 화분을 시계방향으로 90°씩) ---------- */
 /* 주문 목록용 작은 미리보기(96px) — 첫 번째 사진에서 만든다 */
 function makeThumb(b64,z){z=z||96;return new Promise(res=>{if(!b64)return res('');const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,0,0,z,z);res(c.toDataURL('image/jpeg',.7).split(',')[1])}catch(e){res('')}};im.onerror=()=>res('');im.src=String(b64).indexOf('data:')===0?b64:'data:image/jpeg;base64,'+b64})}
-function orderImages(){
- if(!R)return[];
+function orderImages(o){
+ o=o||{};if(!R)return[];
  const hid=[],keep={yaw:pot.rotation.y,pv:R.getPixelRatio(),pg:plantGrp.visible};
  try{
   plantGrp.visible=false;pot.traverse(m=>{if(m.isMesh&&(m.material===wmat||m===wheelMark)&&m.visible){m.visible=false;hid.push(m)}});
-  const Z=640,t=.6306,TH=S.H,d=Math.max(TH*1.5/t,(S.W+2*Math.max(S.ex||0,S.ez||0)+34)*1.12/t);
+  const Z=o.Z||640,t=.6306,TH=S.H,d=Math.max(TH*1.5/t,(S.W+2*Math.max(S.ex||0,S.ez||0)+34)*1.12/t);
   let sx=0,sz=0;decos.forEach(q=>{sx+=Math.sin(q.th);sz+=Math.cos(q.th)});
   const base=(sx||sz)?-Math.atan2(sx,sz):0; /* 장식이 있으면 장식들의 가운데가 정면 */
   R.setPixelRatio(1);R.setSize(Z,Z,false);cam.aspect=1;cam.updateProjectionMatrix();
   const shot=(pit,yw)=>{
    pot.rotation.y=yw;cam.position.set(0,TH/2+Math.sin(pit)*d,Math.cos(pit)*d);cam.lookAt(0,TH/2,0);R.render(scene,cam);
    const c=document.createElement('canvas');c.width=c.height=Z;const g=c.getContext('2d');
-   const gr=g.createLinearGradient(0,0,0,Z);gr.addColorStop(0,'#f6f3ec');gr.addColorStop(1,'#e6e1d6');g.fillStyle=gr;g.fillRect(0,0,Z,Z);
-   g.drawImage(R.domElement,0,0,Z,Z);return c.toDataURL('image/jpeg',.85).split(',')[1];
+   if(o.bg){g.fillStyle=o.bg}else{const gr=g.createLinearGradient(0,0,0,Z);gr.addColorStop(0,'#f6f3ec');gr.addColorStop(1,'#e6e1d6');g.fillStyle=gr}g.fillRect(0,0,Z,Z);
+   g.drawImage(R.domElement,0,0,Z,Z);return c.toDataURL('image/jpeg',o.q||.85).split(',')[1];
   },H=Math.PI/2;
-  return[shot(.42,base)]; /* 첫 사진 1장만 (예전에는 정면·우·후면·좌까지 5장) */
+  return[shot(o.pit!=null?o.pit:.42,base)]; /* 첫 사진 1장만 (예전에는 정면·우·후면·좌까지 5장) */
  }catch(e){return[]}
  finally{hid.forEach(m=>{m.visible=true});plantGrp.visible=keep.pg;pot.rotation.y=keep.yaw;R.setPixelRatio(keep.pv);fit()}
 }
@@ -1569,7 +1571,9 @@ function snap(){
   decos:decos.map(d=>({kind:d.kind,ch:d.ch,font:d.font,th:rd3(d.th),s0:rd3(d.s0),size:d.size,ang:rd3(d.ang)})),
   res:{soil:soilKind,plant:plantKind,plantPct,soilPct,seed}};
 }
+/* 보관함 사진: 화면 각도와 상관없이 항상 정면 살짝 위(15°)에서, 장식이 정면, 화분만(식물·흙·바닥판 제외) */
 function thumb(){
+ try{const a=orderImages({Z:160,pit:.26,bg:'#fafafa',q:.8});if(a[0])return'data:image/jpeg;base64,'+a[0]}catch(e){}
  try{if(!R)return'';R.render(scene,cam);const src=R.domElement,w=120,h=Math.max(1,Math.round(w*src.height/src.width)),c=document.createElement('canvas');c.width=w;c.height=h;
   const g=c.getContext('2d');g.fillStyle=getComputedStyle($('v3')).backgroundColor||'#fafafa';g.fillRect(0,0,w,h);g.drawImage(src,0,0,w,h);return c.toDataURL('image/jpeg',.7)}catch(e){return''}
 }
