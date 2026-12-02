@@ -269,7 +269,7 @@ function renderColors(){var t=T[L],g=$('swG'),m=$('swM');g.innerHTML='';m.innerH
 }
 function applyHide(l){HIDE=(l&&l.colors)||[];var vis=COLORS.filter(function(c){return HIDE.indexOf(c[0])<0});if(vis.length&&!vis.some(function(c){return c[1]===ST.color})){ST.color=vis[0][1];ST.gloss=vis[0][3]}}
 function renderDecoPanel(){var t=T[L];
- var sc=$('scope');sc.innerHTML='';[['all',t.mAll],['each',t.mEach]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.scope===a[0]));b.onclick=function(){ST.scope=a[0];render()};sc.appendChild(b)});
+ var sc=$('scope');sc.innerHTML='';[['all',t.mAll],['each',t.mEach]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.scope===a[0]));b.onclick=function(){ST.scope=a[0];if(a[0]==='each')loadSel();render()};sc.appendChild(b)});
  var tl=$('tools');tl.innerHTML='';[['shape',t.tShape],['text',t.tText]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.tool===a[0]));b.onclick=function(){ST.tool=a[0];render()};tl.appendChild(b)});
  $('shapeBox').hidden=ST.tool!=='shape';$('textBox').hidden=ST.tool!=='text';
  var sh=$('shapes');sh.innerHTML='';SHAPES.forEach(function(s){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=s[2];b.title=L==='ko'?s[3]:s[1];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(ST.kind===s[0]));
@@ -588,7 +588,7 @@ $('rd').addEventListener('input',function(){S.round=parseFloat(this.value)||0;re
 $('ez').addEventListener('input',function(){S.ease=Math.round(parseFloat(this.value)*10);ensure();syncParts();render()});
 function step(d){var o=options();var i=o.findIndex(function(x){return x.n===S.n});if(i<0)return;i=Math.max(0,Math.min(o.length-1,i+d));S.n=o[i].n;syncParts();render()}
 $('mn').onclick=function(){step(-1)};$('pl').onclick=function(){step(1)};
-$('next').onclick=function(){if(S.n<1)return;ST.stage=2;syncParts();render()};
+$('next').onclick=function(){if(S.n<1)return;ST.stage=2;syncParts();if(ST.scope==='each')loadSel();render()};
 $('libBtn').onclick=openLib;$('saveBtn').onclick=openSave;$('order').onclick=openOrder;
 $('prev').onclick=function(){ST.stage=1;render()};
 [45,90].forEach(function(d){$('a'+d).onclick=function(){ST.ang=(ST.ang+d)%360;applyCur();draw()}});
@@ -598,7 +598,7 @@ $('sz').addEventListener('input',function(){ST.size=+this.value;$('oSz').textCon
  cv.addEventListener('pointerdown',function(e){on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';set(e)});cv.addEventListener('pointermove',function(e){if(on)set(e)});
  var end=function(){on=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('keydown',function(e){var m={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(m){e.preventDefault();ST.ang=((ST.ang+m)%360+360)%360;applyCur();draw()}})})();
-$('cf').addEventListener('pointerdown',function(e){if(ST.stage!==2||ST.scope!=='each')return;var b=this.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;for(var i=0;i<FL.length;i++){var r=FL[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){ST.sel=i;render();return}}});
+$('cf').addEventListener('pointerdown',function(e){if(ST.stage!==2||ST.scope!=='each')return;var b=this.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;for(var i=0;i<FL.length;i++){var r=FL[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){ST.sel=i;loadSel();render();return}}});
 document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;L=b.getAttribute('data-l');MULLE.setLang(L);render()});
 (function(){var c=$('c3'),dr=null;c.addEventListener('pointerdown',function(e){dr=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
  c.addEventListener('pointermove',function(e){if(!dr)return;V.yaw+=(e.clientX-dr[0])*.01;V.pit=Math.max(.05,Math.min(1.45,V.pit+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];draw3()});
