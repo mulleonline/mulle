@@ -80,6 +80,18 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 .dial{display:flex;align-items:center;gap:14px;margin:6px 0}
 #dial{width:84px;height:84px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:grab;touch-action:none;flex:none}
 .stack{display:grid;gap:14px}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#libBtn{background:#eee;border-color:transparent;color:#111}
+#saveBtn{background:var(--acc);color:#111;border-color:transparent}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg .box{background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--acc);padding:18px;max-width:480px;max-height:92vh;overflow-y:auto;width:100%}
+.dlg h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.dlg p{margin:0;line-height:1.6;white-space:pre-line;font-size:13px}
+.dlg .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.dlg .st{font-size:11.5px;color:var(--mute);line-height:1.55;margin:0 0 12px}
+.ocol{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12px}.ochip{width:28px;height:28px;border:1px solid #888;border-radius:50%;display:inline-block}
+.onote{font-size:11.5px!important;line-height:1.55;margin:0 0 12px!important;padding:8px 10px;border-left:3px solid var(--acc);background:var(--stage);color:var(--ink)}
+.fld{display:block;margin:0 0 10px;font-size:11px;letter-spacing:.04em;color:var(--mute)}.fld input,.fld textarea{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.fld textarea{min-height:56px;resize:vertical}
 .navb{position:sticky;bottom:0;z-index:5;background:var(--panel);padding:10px 0 2px}
 .gl{font-size:11px;color:var(--mute);letter-spacing:.06em;margin:2px 0 6px}
 .sws{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -93,13 +105,14 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 .gd li.on{background:var(--acc);color:var(--accT);border-color:transparent}
 .gd li.on b{color:inherit}
 @media(max-width:560px){#stageTag{display:none}}
+@media(max-width:640px){h1{display:none}.hr .btn{padding:6px 10px;font-size:11px}}
 </style>
 </head>
 <body>
 <header>
 <div class="hl"><a class="pill" href="make.html" id="back" style="text-decoration:none">&larr; Make</a><span id="stageTag"></span></div>
 <h1><a href="index.html" title="Main">Mulle!</a></h1>
-<div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div>
+<div class="hr"><button class="btn" id="libBtn" type="button"></button><button class="btn" id="saveBtn" type="button"></button><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div></div>
 </header>
 <main>
 <section class="stage">
@@ -149,7 +162,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <button class="btn wide" id="clr" type="button"></button>
 <p class="note" id="nDeco"></p>
 </div>
-<div class="navb"><button class="btn wide" id="prev" type="button"></button></div>
+<div class="navb"><button class="btn primary wide" id="order" type="button"></button><button class="btn wide" id="prev" type="button" style="margin-top:8px"></button></div>
 </div>
 </section>
 </main>
@@ -157,7 +170,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <script>
 
 /* ===== 규격 (여기 숫자만 바꾸면 전체가 따라 바뀜) ===== */
-var SPEC={EDGE:1,H:20,TH:5,GAP:10,BALL:6,WMIN:12,WMAX:20,WPREF:15,NMIN:3,NMAX:60}; /* 큰 파츠 세로 20·두께 5 고정, 줄 간격 10, 공 지름 6, 가로 기본 15(12~20) (mm) */
+var SPEC={HOLE:1.2,CUT:.2,RELIEF:1,SINK:.8,EDGE:1,H:20,TH:5,GAP:10,BALL:6,WMIN:12,WMAX:20,WPREF:15,NMIN:3,NMAX:60}; /* 큰 파츠 세로 20·두께 5 고정, 줄 간격 10, 공 지름 6, 가로 기본 15(12~20) (mm) */
 /* ===== 장식 모양: 화분 만들기 시문 단계와 같은 정의 ===== */
 const polarU=(f,M)=>{M=M||160;const p=[];for(let i=0;i<M;i++){const a=Math.PI/2+2*Math.PI*i/M,r=f(a);p.push([r*Math.cos(a),r*Math.sin(a)])}return p};
 const fitU=p=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;p.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});const sc=1/Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2;return p.map(q=>[(q[0]-cx)*sc,(q[1]-cy)*sc])};
@@ -190,7 +203,7 @@ function unitOutline(kind){
 const SHAPES=[['star','Star','★','별'],['heart','Heart','♥','하트'],['circle','Circle','●','원'],['square','Square','■','네모'],['tri','Triangle','▲','삼각형'],['dia','Diamond','◆','마름모'],['sun','Sun','☀︎','해'],['cloud','Cloud','☁︎','구름'],['flower','Flower','✿','꽃']];
 const SETS={U:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',L:'abcdefghijklmnopqrstuvwxyz',S:'0123456789!?&@#%+-=*.,:;\'"()/~$<>[]'};
 const FAMS={serif:'"Noto Serif",Georgia,"Times New Roman",serif',sans:'"Noto Sans","Helvetica Neue",Arial,sans-serif'};
-var T={ko:{home:'← 만들기',tag3:'3D 미리보기',tagP:'평면도 (위에서 본 모습)',tagF:'전개도 (정면)',st1:'01 / 사이즈',st2:'02 / 시문',h1:'둘레',h2:'파츠 개수',hE:'여유',h3:'구성',lWr:'둘레',lEz:'여유',lCnt:'큰 파츠 개수',next:'다음 단계',prev:'← 이전 단계 (사이즈)',
+var T={ko:{home:'← 만들기',tag3:'3D 미리보기',tagP:'평면도 (위에서 본 모습)',tagF:'전개도 (정면)',st1:'01 / 사이즈',st2:'02 / 시문',h1:'둘레',h2:'파츠 개수',hE:'여유',h3:'구성',lWr:'둘레',lEz:'여유',lCnt:'큰 파츠 개수',next:'다음 단계',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',
  hS:'적용 범위',mAll:'전체',mEach:'각자',hD:'장식',tShape:'모양',tText:'글자',fSerif:'세리프',fSans:'산세리프',cU:'ABC',cL:'abc',cS:'123 &',lSz:'크기',nDial:'동그라미를 돌려서 장식을 돌려요.',clr:'장식 지우기',
  nScopeAll:'고른 장식이 모든 파츠 정면 가운데에 같이 달려요.',nScopeEach:'아래 전개도에서 파츠를 눌러 고르면, 그 파츠에만 달려요.',nDeco:'장식은 큰 파츠 정면 가운데에만 달 수 있어요. 양각 높이는 1mm로 고정이에요.',
  hint1:'끌어서 돌려볼 수 있어요. (미리보기이며 실제 파츠 모양과 조금 다를 수 있어요) 큰 파츠 사이마다 공이 한 쌍씩 들어가요.',hint2:'장식은 파츠 정면 가운데에 달려요. 전체에 같이 달거나, 파츠를 눌러 각자 다르게 달 수 있어요.',
@@ -199,7 +212,7 @@ var T={ko:{home:'← 만들기',tag3:'3D 미리보기',tagP:'평면도 (위에�
  nTl:function(t,w){return '평면도의 빨간 점선이 이 둘레('+w+'cm)예요.'},nEz:function(e,t){return '팔찌 안쪽이 둘레보다 '+(e/10).toFixed(1)+'cm 넉넉해요. 두께를 반영한 줄 길이는 '+t.toFixed(1)+'mm예요.'},
  fit:function(w){return '둘레에 맞게 파츠 가로가 '+w.toFixed(1)+'mm로 계산돼요.'},range:'가로는 12~20mm 사이로 맞출 수 있어요.',
  chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레',hC:'색상·재질',glossy:'유광',matte:'무광',nCol:'색상은 언제든 바꿀 수 있고, 큰 파츠와 공, 장식에 함께 적용돼요.',hR:'라운드',lRd:'앞면 모서리',nRd:'큰 파츠의 모서리를 둥글게 해요. 앞면은 앞에서 본 네 귀퉁이, 옆면은 좌우 세로 모서리, 윗면은 위아래 가로 모서리예요. 0이면 각진 모양이에요.',rr:'앞면 모서리 라운드',gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
-en:{home:'← Make',tag3:'3D preview',tagP:'Top view',tagF:'Front layout',st1:'01 / Size',st2:'02 / Decorating',h1:'Circumference',h2:'Number of parts',hE:'Ease',h3:'Build',lWr:'Circumference',lEz:'Ease',lCnt:'Large parts',next:'Next step',prev:'← Back to Size',
+en:{home:'← Make',tag3:'3D preview',tagP:'Top view',tagF:'Front layout',st1:'01 / Size',st2:'02 / Decorating',h1:'Circumference',h2:'Number of parts',hE:'Ease',h3:'Build',lWr:'Circumference',lEz:'Ease',lCnt:'Large parts',next:'Next step',lib:'My library',save:'Save',order:'Request to make',prev:'← Back to Size',
  hS:'Apply to',mAll:'All parts',mEach:'Each part',hD:'Decoration',tShape:'Shape',tText:'Letter',fSerif:'Serif',fSans:'Sans',cU:'ABC',cL:'abc',cS:'123 &',lSz:'Size',nDial:'Turn the dial to rotate the decoration.',clr:'Clear decoration',
  nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Relief height is fixed at 1 mm.',
  hint1:'Drag to rotate. (Preview only — the real parts may look slightly different) One pair of balls sits between each large part.',hint2:'Decorations sit at the center of each part\'s front. Apply to all parts at once, or tap a part to decorate each one differently.',
@@ -212,7 +225,7 @@ var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
 var S={wrist:16,ease:10,n:0,round:1};
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
 var ST={color:'#f2efe6',gloss:1,stage:1,scope:'all',sel:0,tool:'shape',kind:null,ch:'A',cs:'U',font:'serif',size:10,ang:0,parts:[]};
-function rad(w){return Math.max(SPEC.EDGE,Math.min(S.round,w/2,SPEC.H/2))}
+function rad(w){return Math.max(SPEC.EDGE,Math.min(S.round,w/2,SPEC.H/2,rMax()))}
 function roundOutline(hw,hh,R){if(R<.05)return [[hw,-hh],[hw,hh],[-hw,hh],[-hw,-hh]];var o=[],cs=[[hw-R,-(hh-R),-90],[hw-R,hh-R,0],[-(hw-R),hh-R,90],[-(hw-R),-(hh-R),180]];cs.forEach(function(c){for(var k=0;k<=6;k++){var a=(c[2]+k*15)*Math.PI/180;o.push([c[0]+R*Math.cos(a),c[1]+R*Math.sin(a)])}});return o}
 function rad2(w){return Math.min(SPEC.EDGE,w/2,SPEC.TH/2)}
 function innerLen(){return S.wrist*10+S.ease} /* 팔찌 안쪽 면 둘레 = 둘레 + 여유 */
@@ -233,13 +246,13 @@ function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch
 function clampDeco(){if(S.n<1)return;var mx=maxSize();if(ST.size>mx)ST.size=mx;ST.parts.forEach(function(d){if(d&&d.size>mx)d.size=mx})}
 function render(){clampDeco();var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.documentElement.lang=L;
  ['h1','h2','hE','hC','hR','lRd','h3','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
- $('back').innerHTML=t.home;$('next').textContent=t.next;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
+ $('back').innerHTML=t.home;$('next').textContent=t.next;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;$('order').textContent=t.order;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
  $('stageTag').textContent=ST.stage===1?t.st1:t.st2;$('hint').textContent=ST.stage===1?t.hint1:t.hint2;
  $('p1').hidden=ST.stage!==1;$('p2').hidden=ST.stage!==2;
  document.querySelector('.lang').setAttribute('aria-label',L==='ko'?'언어':'Language');
  var lb=document.querySelectorAll('.lang button');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
  $('oEz').textContent=t.ease(S.ease);
- if(S.n>0){var rm=Math.floor(Math.min(widthFor(S.n),SPEC.H)/2*2)/2;if(S.round>rm)S.round=rm;if(S.round<SPEC.EDGE)S.round=SPEC.EDGE;var rdE=$('rd');rdE.max=rm;rdE.value=S.round}
+ if(S.n>0){var rm=Math.min(Math.floor(Math.min(widthFor(S.n),SPEC.H)/2*2)/2,rMax());if(S.round>rm)S.round=rm;if(S.round<SPEC.EDGE)S.round=SPEC.EDGE;var rdE=$('rd');rdE.max=rm;rdE.value=S.round}
  $('oRd').textContent=S.round.toFixed(1)+'mm';
  var gd=$('gd');gd.innerHTML='';t.gd.forEach(function(g){if(!(S.ease>=g[0]&&S.ease<g[1]))return;var li=document.createElement('li');li.innerHTML='<b>'+g[2]+'</b>'+g[3];li.className='on';gd.appendChild(li)});
 
@@ -256,7 +269,7 @@ function renderColors(){var t=T[L],g=$('swG'),m=$('swM');g.innerHTML='';m.innerH
 }
 function applyHide(l){HIDE=(l&&l.colors)||[];var vis=COLORS.filter(function(c){return HIDE.indexOf(c[0])<0});if(vis.length&&!vis.some(function(c){return c[1]===ST.color})){ST.color=vis[0][1];ST.gloss=vis[0][3]}}
 function renderDecoPanel(){var t=T[L];
- var sc=$('scope');sc.innerHTML='';[['all',t.mAll],['each',t.mEach]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.scope===a[0]));b.onclick=function(){ST.scope=a[0];if(a[0]==='each')loadSel();render()};sc.appendChild(b)});
+ var sc=$('scope');sc.innerHTML='';[['all',t.mAll],['each',t.mEach]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.scope===a[0]));b.onclick=function(){ST.scope=a[0];render()};sc.appendChild(b)});
  var tl=$('tools');tl.innerHTML='';[['shape',t.tShape],['text',t.tText]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.tool===a[0]));b.onclick=function(){ST.tool=a[0];render()};tl.appendChild(b)});
  $('shapeBox').hidden=ST.tool!=='shape';$('textBox').hidden=ST.tool!=='text';
  var sh=$('shapes');sh.innerHTML='';SHAPES.forEach(function(s){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=s[2];b.title=L==='ko'?s[3]:s[1];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(ST.kind===s[0]));
@@ -271,7 +284,7 @@ var col=function(){var d=matchMedia('(prefers-color-scheme:dark)').matches&&inne
  return {part:c,ball:c,gloss:ST.gloss,edge:lum<.3?'#8a847c':(d?'#555':'#9a968c'),str:d?'#bbb':'#555',bg:d?'#0e0e0e':'#ffffff',dash:d?'#ff4a36':'#e5321f',sel:d?'#ff4a36':'#e5321f'}};
 var V={yaw:.55,pit:.5};
 function fit(c){var r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x:x,w:r.width,h:r.height}}
-function hl(C){var k=C.gloss?.5:.18;return 'rgb('+C.ball.map(function(v){return Math.round(v+(255-v)*k)}).join(',')+')'}
+function hl(C){var dk=(C.ball[0]+C.ball[1]+C.ball[2])<330,k=dk?(C.gloss?.2:.08):(C.gloss?.5:.18);return 'rgb('+C.ball.map(function(v){return Math.round(v+(255-v)*k)}).join(',')+')'}
 function rgb(c,s){return 'rgb('+Math.round(c[0]*s)+','+Math.round(c[1]*s)+','+Math.round(c[2]*s)+')'}
 var mctx=document.createElement('canvas').getContext('2d'),capR={};
 function capRatio(f){if(!capR[f]){mctx.font='600 100px '+FAMS[f];capR[f]=(mctx.measureText('H').actualBoundingBoxAscent||72)/100}return capR[f]}
@@ -351,13 +364,232 @@ function drawDial(){var c=$('dial');if(!c)return;$('oAng').textContent=ST.ang+'�
  x.strokeStyle='#bbb';x.lineWidth=2;x.beginPath();x.arc(0,0,W/2-8,0,7);x.stroke();for(var k=0;k<12;k++){var a=k*Math.PI/6;x.beginPath();x.moveTo(Math.sin(a)*(W/2-8),-Math.cos(a)*(W/2-8));x.lineTo(Math.sin(a)*(W/2-18),-Math.cos(a)*(W/2-18));x.stroke()}
  var a=ST.ang*Math.PI/180;x.fillStyle=C.sel;x.beginPath();x.arc(Math.sin(a)*(W/2-8),-Math.cos(a)*(W/2-8),6,0,7);x.fill();
  var d=curDeco()||{kind:'star',ch:'A',font:ST.font,size:10,ang:a};d.ang=a;var k2=(W/2-34)/Math.max(d.size,8);x.save();x.scale(k2,-k2);paintDeco(x,d,{part:C.part,edge:C.edge});x.restore()}
+/* ===== 출력용 STL: 큰 파츠와 공을 각자 세워서(구멍이 세로) 줄 맞춰 늘어놓는다 ===== */
+var PXMM=10;
+function Mesh(){this.t=[]}
+Mesh.prototype.tri=function(a,b,c,h){var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+ if(Math.abs(nx)+Math.abs(ny)+Math.abs(nz)<1e-9)return;
+ if(!h)h=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3]; /* 힌트가 없으면 중심에서 바깥쪽 */
+ if(nx*h[0]+ny*h[1]+nz*h[2]<0)this.t.push([a,c,b]);else this.t.push([a,b,c])};
+Mesh.prototype.quad=function(a,b,c,d,h){this.tri(a,b,c,h);this.tri(a,c,d,h)};
+function rMax(){return SPEC.H/2-SPEC.GAP/2-(SPEC.TH/2-SPEC.EDGE)-.5} /* 줄 구멍이 들어갈 평평한 자리를 남기려면 앞면 모서리 라운드는 이 값 이하 */
+/* 큰 파츠 몸체(좌표: x=가로, y=세로, n=두께, 가운데가 원점, 앞면이 +n). 앞면·뒷면 가장자리 1mm 라운드 + 앞면 귀퉁이 라운드 + 옆면의 줄 구멍 2개 */
+function bodyMesh(w){var M=new Mesh(),hw=w/2,hh=SPEC.H/2,c=SPEC.TH/2,E=Math.min(SPEC.EDGE,c),s0=c-E,R1=Math.max(E,Math.min(rad(w),rMax())),KC=6,KF=5,HR=SPEC.HOLE/2,BX=s0,tn=BX*Math.tan(Math.PI/8),vcs=[-SPEC.GAP/2,SPEC.GAP/2],VX=[],i,j,k;
+ vcs.forEach(function(vc){VX.push(vc-BX,vc-tn,vc,vc+tn,vc+BX)});
+ function ring(hwk,hhk,Rk){var o=[];function arc(cx,cy,a0){for(var q=0;q<=KC;q++){var a=(a0+q*90/KC)*Math.PI/180;o.push([cx+Rk*Math.cos(a),cy+Rk*Math.sin(a)])}}
+  arc(hwk-Rk,-(hhk-Rk),-90);VX.forEach(function(v){o.push([hwk,v])});arc(hwk-Rk,hhk-Rk,0);arc(-(hwk-Rk),hhk-Rk,90);for(var q=VX.length-1;q>=0;q--)o.push([-hwk,VX[q]]);arc(-(hwk-Rk),-(hhk-Rk),180);return o}
+ var rg=[];for(k=0;k<=KF;k++){var th=k/KF*Math.PI/2,e=E*(1-Math.cos(th));rg.push({p:ring(hw-e,hh-e,Math.max(0,R1-e)),s:s0+E*Math.sin(th)})}
+ var N=rg[0].p.length;
+ function P3(q,s){return [q[0],q[1],s]}
+ [1,-1].forEach(function(sg){
+  for(k=0;k<KF;k++)for(i=0;i<N;i++){j=(i+1)%N;M.quad(P3(rg[k].p[i],sg*rg[k].s),P3(rg[k].p[j],sg*rg[k].s),P3(rg[k+1].p[j],sg*rg[k+1].s),P3(rg[k+1].p[i],sg*rg[k+1].s))}
+  for(i=0;i<N;i++){j=(i+1)%N;M.tri([0,0,sg*c],P3(rg[KF].p[i],sg*c),P3(rg[KF].p[j],sg*c),[0,0,sg])}});
+ var P0=rg[0].p;
+ for(i=0;i<N;i++){j=(i+1)%N;var a=P0[i],b=P0[j];
+  if(Math.abs(Math.abs(a[0])-hw)<1e-9&&Math.abs(Math.abs(b[0])-hw)<1e-9&&a[0]*b[0]>0)continue; /* 가로 끝면은 아래에서 구멍과 함께 만든다 */
+  M.quad([a[0],a[1],-s0],[b[0],b[1],-s0],[b[0],b[1],s0],[a[0],a[1],s0])}
+ /* 가로 끝면(구멍이 뚫리는 면) */
+ var NH=16,V1=hh-R1;
+ function ang(kk){return kk*2*Math.PI/NH}
+ function sq(kk){var a=ang(kk),m=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));return [BX*Math.cos(a)/m,BX*Math.sin(a)/m]}
+ [1,-1].forEach(function(sx){var X=sx*hw,H=[sx,0,0];
+  function PT(q){return [X,q[0],q[1]]}
+  function zip(Lp,Rp){var ii=0,jj=0;while(ii<Lp.length-1||jj<Rp.length-1){var adv=(jj>=Rp.length-1)||(ii<Lp.length-1&&Lp[ii+1][1]<=Rp[jj+1][1]);if(adv){M.tri(PT(Lp[ii]),PT(Rp[jj]),PT(Lp[ii+1]),H);ii++}else{M.tri(PT(Lp[ii]),PT(Rp[jj]),PT(Rp[jj+1]),H);jj++}}}
+  function edge(vc,side){var ks=side>0?[14,15,0,1,2]:[10,9,8,7,6];return ks.map(function(kk){var q=sq(kk);return [vc+q[0],q[1]]})}
+  vcs.forEach(function(vc){for(var kk=0;kk<NH;kk++){var k2=(kk+1)%NH,a1=ang(kk),a2=ang(k2),q1=sq(kk),q2=sq(k2);
+    M.quad(PT([vc+HR*Math.cos(a1),HR*Math.sin(a1)]),PT([vc+HR*Math.cos(a2),HR*Math.sin(a2)]),PT([vc+q2[0],q2[1]]),PT([vc+q1[0],q1[1]]),H)}});
+  zip([[-V1,-s0],[-V1,s0]],edge(vcs[0],-1));zip(edge(vcs[0],1),edge(vcs[1],-1));zip(edge(vcs[1],1),[[V1,-s0],[V1,s0]])});
+ /* 줄 구멍(지름 HOLE) */
+ vcs.forEach(function(vc){for(var kk=0;kk<NH;kk++){var k2=(kk+1)%NH,a1=ang(kk),a2=ang(k2),y1=vc+HR*Math.cos(a1),n1=HR*Math.sin(a1),y2=vc+HR*Math.cos(a2),n2=HR*Math.sin(a2),h=[0,-((y1+y2)/2-vc),-(n1+n2)/2];
+   M.quad([hw,y1,n1],[hw,y2,n2],[-hw,y2,n2],[-hw,y1,n1],h)}});
+ return M}
+/* 공(지름 BALL, 가운데 구멍 HOLE, 위·아래를 CUT씩 잘라 평평하게). 구멍 방향이 z(세로) */
+function ballMesh(){var M=new Mesh(),R=SPEC.BALL/2,zc=R-SPEC.CUT,HR=SPEC.HOLE/2,LON=24,LAT=12,p0=Math.acos(zc/R),rg=[],i,j;
+ for(j=0;j<=LAT;j++){var ph=p0+(Math.PI-2*p0)*j/LAT,pts=[];for(i=0;i<LON;i++){var a=i*2*Math.PI/LON;pts.push([R*Math.sin(ph)*Math.cos(a),R*Math.sin(ph)*Math.sin(a),R*Math.cos(ph)])}rg.push(pts)}
+ for(j=0;j<LAT;j++)for(i=0;i<LON;i++){var i2=(i+1)%LON;M.quad(rg[j][i],rg[j][i2],rg[j+1][i2],rg[j+1][i])}
+ [1,-1].forEach(function(sg){var hz=sg*zc,ring=sg>0?rg[0]:rg[LAT];for(i=0;i<LON;i++){var i2=(i+1)%LON,a1=i*2*Math.PI/LON,a2=i2*2*Math.PI/LON;
+   M.quad([HR*Math.cos(a1),HR*Math.sin(a1),hz],[HR*Math.cos(a2),HR*Math.sin(a2),hz],ring[i2],ring[i],[0,0,sg])}});
+ for(i=0;i<LON;i++){var i2=(i+1)%LON,a1=i*2*Math.PI/LON,a2=i2*2*Math.PI/LON,h=[-Math.cos(a1+Math.PI/LON),-Math.sin(a1+Math.PI/LON),0];
+  M.quad([HR*Math.cos(a1),HR*Math.sin(a1),-zc],[HR*Math.cos(a2),HR*Math.sin(a2),-zc],[HR*Math.cos(a2),HR*Math.sin(a2),zc],[HR*Math.cos(a1),HR*Math.sin(a1),zc],h)}
+ return M}
+/* 장식(양각): 윤곽선을 만들어(모양은 그대로, 글자는 20px/mm로 그린 뒤 경계를 따라) 삼각분할해 위·아래·옆면을 가진 닫힌 입체로 만든다.
+   윗면은 파츠 앞면 위 RELIEF, 아랫면은 SINK만큼 파츠 안에 묻는다. */
+function polyArea(p){var s=0,n=p.length;for(var i=0;i<n;i++){var a=p[i],b=p[(i+1)%n];s+=a[0]*b[1]-b[0]*a[1]}return s/2}
+function inPoly(pt,p){var c=false,n=p.length;for(var i=0,j=n-1;i<n;j=i++){if(((p[i][1]>pt[1])!==(p[j][1]>pt[1]))&&(pt[0]<(p[j][0]-p[i][0])*(pt[1]-p[i][1])/(p[j][1]-p[i][1])+p[i][0]))c=!c}return c}
+function segHit(a,b,c,d){function o(p,q,r){return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])}var e=1e-12;return o(a,b,c)*o(a,b,d)<-e&&o(c,d,a)*o(c,d,b)<-e}
+function dpSimplify(p,tol){var n=p.length;if(n<8)return p;var a=0,b=0,best=-1;for(var i=1;i<n;i++){var d=Math.hypot(p[i][0]-p[0][0],p[i][1]-p[0][1]);if(d>best){best=d;b=i}}
+ function rec(P,lo,hi,out){var x0=P[lo],x1=P[hi],dx=x1[0]-x0[0],dy=x1[1]-x0[1],L=Math.hypot(dx,dy)||1,mi=-1,md=tol;for(var k=lo+1;k<hi;k++){var d=Math.abs((P[k][0]-x0[0])*dy-(P[k][1]-x0[1])*dx)/L;if(d>md){md=d;mi=k}}if(mi>=0){rec(P,lo,mi,out);out.push(P[mi]);rec(P,mi,hi,out)}}
+ var o1=[p[0]];rec(p,0,b,o1);o1.push(p[b]);var q=p.slice(b).concat([p[0]]),o2=[];rec(q,0,q.length-1,o2);return o1.concat(o2)}
+/* 구멍이 있는 다각형의 삼각분할(귀 자르기). outer는 반시계, holes는 시계 방향 */
+function triangulate(outer,holes){var V=outer.slice(),hs=holes.map(function(h){var m=0;h.forEach(function(q,i){if(q[0]>h[m][0])m=i});return {h:h,m:m}}).sort(function(a,b){return b.h[b.m][0]-a.h[a.m][0]});
+ hs.forEach(function(H){var h=H.h,hp=h[H.m],cand=V.map(function(q,i){return {i:i,d:Math.hypot(q[0]-hp[0],q[1]-hp[1])}}).sort(function(a,b){return a.d-b.d}),pick=-1;
+  for(var c=0;c<cand.length&&pick<0;c++){var q=V[cand[c].i],ok=true,mid=[(q[0]+hp[0])/2,(q[1]+hp[1])/2];
+   var chk=function(P){for(var i=0;i<P.length;i++){var a=P[i],b=P[(i+1)%P.length];if(segHit(hp,q,a,b))return false}return true};
+   ok=chk(V)&&chk(h);if(ok)hs.forEach(function(o){if(o!==H&&!chk(o.h))ok=false});
+   if(ok&&inPoly(mid,V)&&!hs.some(function(o){return o!==H&&inPoly(mid,o.h)}))pick=cand[c].i}
+  if(pick<0)pick=cand[0].i;
+  var rot=h.slice(H.m).concat(h.slice(0,H.m)).concat([h[H.m]]);V=V.slice(0,pick+1).concat(rot,V.slice(pick))});
+ var n=V.length,prev=[],next=[],tris=[],i;for(i=0;i<n;i++){prev[i]=(i+n-1)%n;next[i]=(i+1)%n}
+ function cr(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+ function same(a,b){return Math.abs(a[0]-b[0])<1e-9&&Math.abs(a[1]-b[1])<1e-9}
+ var left=n,cur=0,guard=0;
+ while(left>3&&guard++<20000){var found=false,s=cur;for(var t=0;t<left;t++){var b=s,a=prev[b],c=next[b],A=V[a],B=V[b],C=V[c];
+   if(cr(A,B,C)>1e-10){var ear=true;for(var k=next[c];k!==a;k=next[k]){var Q=V[k];if(same(Q,A)||same(Q,B)||same(Q,C))continue;if(cr(A,B,Q)>=-1e-12&&cr(B,C,Q)>=-1e-12&&cr(C,A,Q)>=-1e-12){ear=false;break}}
+    if(ear){tris.push([V[a],V[b],V[c]]);next[a]=c;prev[c]=a;left--;cur=a;found=true;break}}
+   s=next[s]}
+  if(!found){var b2=cur,a2=prev[b2],c2=next[b2];next[a2]=c2;prev[c2]=a2;left--;cur=a2}}
+ if(left===3){var a3=cur,b3=next[a3],c3=next[b3];if(Math.abs(cr(V[a3],V[b3],V[c3]))>1e-10)tris.push([V[a3],V[b3],V[c3]])}
+ return tris}
+function decoLoops(d){var PX=20,loops=[];
+ if(d.kind!=='text'){var O=unitOutline(d.kind),cs=Math.cos(d.ang),sn=Math.sin(d.ang);return [O.map(function(p){return [(p[0]*cs+p[1]*sn)*d.size,(-p[0]*sn+p[1]*cs)*d.size]})]}
+ var W=Math.ceil((d.size*2+6)*PX),H=W,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d',{willReadFrequently:true});
+ g.fillStyle='#000';g.translate(W/2,H/2);g.rotate(d.ang);var em=d.size*PX/capRatio(d.font);g.font='600 '+em+'px '+FAMS[d.font];g.textBaseline='alphabetic';var m=g.measureText(d.ch);
+ g.fillText(d.ch,-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+ var a=g.getImageData(0,0,W,H).data;function on(px,py){return px>=0&&py>=0&&px<W&&py<H&&a[(py*W+px)*4+3]>127}
+ var E={};function add(x0,y0,x1,y1){var k=x0+','+y0;(E[k]||(E[k]=[])).push([x1,y1])}
+ for(var py=0;py<H;py++)for(var px=0;px<W;px++){if(!on(px,py))continue;var xa=px,xb=px+1,yt=-py,yb=-(py+1);
+  if(!on(px,py+1))add(xa,yb,xb,yb);if(!on(px+1,py))add(xb,yb,xb,yt);if(!on(px,py-1))add(xb,yt,xa,yt);if(!on(px-1,py))add(xa,yt,xa,yb)}
+ Object.keys(E).forEach(function(k0){while(E[k0]&&E[k0].length){var s=k0.split(',').map(Number),loop=[s],cx=s[0],cy=s[1],guard=0;
+   var e=E[k0].pop();cx=e[0];cy=e[1];while(guard++<400000){if(cx===s[0]&&cy===s[1])break;loop.push([cx,cy]);var k=cx+','+cy,L=E[k];if(!L||!L.length)break;var nx=L.pop();cx=nx[0];cy=nx[1]}
+   if(loop.length>3)loops.push(loop.map(function(q){return [(q[0]-W/2)/PX,(q[1]+H/2)/PX]}))}});
+ return loops.map(function(l){return dpSimplify(l,.035)})}
+function decoShell(d){var M=new Mesh(),top=SPEC.TH/2+SPEC.RELIEF,bot=SPEC.TH/2-SPEC.SINK,loops=decoLoops(d).filter(function(l){return l.length>2&&Math.abs(polyArea(l))>1e-4}),outers=[],holes=[];
+ loops.forEach(function(l){(polyArea(l)>0?outers:holes).push(l)});
+ /* 구멍은 자기를 품은 가장 작은 바깥 윤곽에 붙인다 */
+ var own=outers.map(function(){return []});holes.forEach(function(h){var best=-1,ba=1e18;outers.forEach(function(o,i){if(inPoly(h[0],o)){var ar=Math.abs(polyArea(o));if(ar<ba){ba=ar;best=i}}});if(best>=0)own[best].push(h)});
+ outers.forEach(function(o,i){triangulate(o,own[i]).forEach(function(t){M.tri([t[0][0],t[0][1],top],[t[1][0],t[1][1],top],[t[2][0],t[2][1],top],[0,0,1]);M.tri([t[0][0],t[0][1],bot],[t[1][0],t[1][1],bot],[t[2][0],t[2][1],bot],[0,0,-1])})});
+ loops.forEach(function(l){for(var i=0;i<l.length;i++){var a=l[i],b=l[(i+1)%l.length];M.quad([a[0],a[1],bot],[b[0],b[1],bot],[b[0],b[1],top],[a[0],a[1],top],[b[1]-a[1],a[0]-b[0],0])}});
+ return M}
+/* 전체 삼각형 목록 (출력 좌표: X=세로, Y=두께(앞면 +), Z=가로 — 파츠를 가로 방향으로 세운 모습) */
+function buildTris(){var n=S.n,w=widthFor(n),hw=w/2,body=bodyMesh(w),ball=ballMesh(),out=[],dx=SPEC.H+4,dy=SPEC.TH+SPEC.RELIEF+3,cols=Math.max(1,Math.floor(180/dx)),cache={},zc=SPEC.BALL/2-SPEC.CUT;
+ function put(M,f){M.t.forEach(function(t){out.push([f(t[0]),f(t[1]),f(t[2])])})}
+ for(var i=0;i<n;i++){var ox=(i%cols)*dx+SPEC.H/2,oy=Math.floor(i/cols)*dy+SPEC.TH/2+.5,f=function(p){return [p[1]+ox,p[2]+oy,p[0]+hw]};
+  put(body,f);var d=ST.parts[i];if(d){var key=[d.kind,d.ch,d.font,d.size,d.ang].join('|');if(!cache[key])cache[key]=decoShell(d);put(cache[key],f)}}
+ var rows=Math.ceil(n/cols),by0=rows*dy+3,bc=Math.max(1,Math.floor(180/(SPEC.BALL+3)));
+ for(var b=0;b<2*n;b++){var bx=(b%bc)*(SPEC.BALL+3)+SPEC.BALL/2,by=by0+Math.floor(b/bc)*(SPEC.BALL+3)+SPEC.BALL/2;put(ball,function(p){return [p[0]+bx,p[1]+by,p[2]+zc]})}
+ return out}
+function stlBlob(){var T=buildTris(),buf=new ArrayBuffer(84+T.length*50),dv=new DataView(buf);
+ new TextEncoder().encode('Mulle! bracelet (mm)').forEach(function(b,i){dv.setUint8(i,b)});dv.setUint32(80,T.length,true);var o=84;
+ T.forEach(function(t){var a=t[0],b=t[1],c=t[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;
+  [nx/l,ny/l,nz/l].concat(a,b,c).forEach(function(v){dv.setFloat32(o,v,true);o+=4});o+=2});
+ return new Blob([buf],{type:'model/stl'})}
+/* ===== 저장(내 보관함) · 제작 요청 ===== */
+var ORDER_MAIL='mullemulleonline@gmail.com',ORDER_URL=MULLE.API,LIBK='mulle_lib_br',CLOSED=false,OF=null;
+function X2(ko,en){return L==='ko'?ko:en}
+function orderIdNew(){var d=new Date(),z=function(n){return String(n).padStart(2,'0')};return 'B'+String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())}
+var orderId=orderIdNew();
+function mk(t,txt,cls){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function modal(){var box=document.createElement('div');box.className='dlg';box.innerHTML='<div class="box"></div>';document.body.appendChild(box);
+ var kd=function(e){if(e.key==='Escape')close()},close=function(){document.removeEventListener('keydown',kd);box.remove()};
+ document.addEventListener('keydown',kd);box.addEventListener('mousedown',function(e){if(e.target===box)close()});return {B:box.firstChild,close:close}}
+function fmtT(t){var d=new Date(t);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
+function copyTxt(t){return navigator.clipboard.writeText(t).then(function(){return true},function(){return false})}
+function libRead(){try{var a=JSON.parse(localStorage.getItem(LIBK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function libWrite(a){try{localStorage.setItem(LIBK,JSON.stringify(a));return true}catch(e){return false}}
+function postJ(o){return fetch(ORDER_URL,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function askYN(text,no,yes){return new Promise(function(res){var m=modal(),B=m.B;B.appendChild(mk('p',text));var a=mk('div',null,'acts'),n=mk('button',no,'btn'),y=mk('button',yes,'btn primary');a.append(n,y);B.appendChild(a);n.onclick=function(){m.close();res(false)};y.onclick=function(){m.close();res(true)};y.focus()})}
+function snap(){return {v:1,kind:'bracelet',wr:S.wrist,ez:S.ease,n:S.n,rd:S.round,col:ST.color,gl:ST.gloss,parts:ST.parts.map(function(d){return d?{k:d.kind,c:d.ch,f:d.font,s:d.size,a:Math.round(d.ang*1000)/1000}:null})}}
+function restore(d){if(!d||d.v!==1||d.kind!=='bracelet')return false;var num=function(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b};
+ if(!num(d.wr,10,30)||!num(d.ez,0,30)||!num(d.rd,1,10))return false;
+ var cl=COLORS.filter(function(c){return c[1]===d.col})[0];if(!cl)return false;
+ S.wrist=d.wr;S.ease=Math.round(d.ez);S.round=d.rd;var o=options();if(!o.length)return false;S.n=o.some(function(x){return x.n===d.n})?d.n:pickDefault();
+ ST.color=cl[1];ST.gloss=cl[3];ST.parts=[];var kinds=SHAPES.map(function(s){return s[0]});
+ for(var i=0;i<S.n;i++){var p=Array.isArray(d.parts)?d.parts[i]:null,ok=p&&(p.k==='text'||kinds.indexOf(p.k)>=0)&&typeof p.c==='string'&&p.c.length>0&&p.c.length<=2&&(p.f==='serif'||p.f==='sans')&&num(p.s,6,40)&&num(p.a,-7,7);
+  ST.parts.push(ok?{kind:p.k,ch:p.c,font:p.f,size:p.s,ang:p.a}:null)}
+ $('wr').value=S.wrist;$('ez').value=S.ease/10;ST.stage=1;ST.scope='all';ST.sel=0;render();return true}
+function loadDesign(data,reopen){askYN(X2('지금 작업 중인 내용은 사라져요. 불러올까요?','Your current work will be replaced. Load this design?'),X2('취소','Cancel'),X2('불러오기','Load')).then(function(yes){
+ if(!yes){if(reopen)reopen();return}
+ if(!restore(data))askYN(X2('이 디자인은 불러올 수 없어요.','This design cannot be loaded.'),X2('닫기','Close'),X2('확인','OK'))})}
+function thumbUrl(){draw3();var c=$('c3'),z=160,t=document.createElement('canvas');t.width=t.height=z;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,z,z);var k=Math.min(z/c.width,z/c.height);g.drawImage(c,(z-c.width*k)/2,(z-c.height*k)/2,c.width*k,c.height*k);return t.toDataURL('image/jpeg',.7)}
+function openSave(){var m=modal(),B=m.B,close=m.close;
+ B.append(mk('h3',X2('디자인 저장','Save design')),mk('p',X2('이 기기의 내 보관함에 저장하고, 다른 기기에서 불러올 수 있는 6자리 코드도 만들어 드려요. 이름·연락처·주소는 저장되지 않아요.','Saved to My library on this device, plus a 6-character code to open it on another device. Name, contact and address are not stored.'),'st'));
+ var lab=mk('label',null,'fld');lab.appendChild(mk('span',X2('저장 이름','Name')));var nm=mk('input');nm.maxLength=30;nm.value=X2('내 팔찌 ','My bracelet ')+(libRead().length+1);lab.appendChild(nm);B.appendChild(lab);
+ var msg=mk('p',null,'st');B.appendChild(msg);var a=mk('div',null,'acts'),c=mk('button',X2('취소','Cancel'),'btn'),g=mk('button',X2('저장','Save'),'btn primary');a.append(c,g);B.appendChild(a);c.onclick=close;nm.focus();nm.select();
+ function go(){var name=nm.value.trim().slice(0,30)||X2('내 팔찌','My bracelet');g.disabled=true;msg.textContent=X2('저장하는 중이에요…','Saving…');
+  var data=snap(),item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name,t:Date.now(),thumb:thumbUrl(),data:data,code:''};
+  if(!libWrite([item].concat(libRead()).slice(0,30))){msg.textContent=X2('이 기기에 저장하지 못했어요. 브라우저 저장 공간이 가득 찼거나 막혀 있어요. 보관함에서 안 쓰는 디자인을 지워 주세요.','Could not save on this device. Browser storage is full or blocked. Delete unused designs in My library.');g.disabled=false;return}
+  postJ({action:'libSave',data:JSON.stringify(data)}).then(function(j){return j&&j.ok&&j.code?j.code:''},function(){return ''}).then(function(code){
+   if(code){var cur=libRead(),it=cur.filter(function(x){return x.id===item.id})[0];if(it){it.code=code;libWrite(cur)}}
+   B.innerHTML='';B.appendChild(mk('h3',X2('저장했어요','Saved')));
+   if(code){B.appendChild(mk('p',X2('다른 기기에서는 「내 보관함 > 코드로 불러오기」에 아래 코드를 입력하세요.','On another device, enter this code in My library > Open by code.'),'st'));var cd=mk('div',code);cd.style.cssText='font-size:30px;font-weight:700;letter-spacing:.25em;margin:4px 0 14px';B.appendChild(cd)}
+   else B.appendChild(mk('p',X2('이 기기에는 저장됐어요. 코드는 지금 만들지 못했어요. 내 보관함에서 「코드 만들기」를 눌러 다시 시도할 수 있어요.','Saved on this device. The code could not be created right now. You can retry with "Get code" in My library.'),'st'));
+   var a2=mk('div',null,'acts');if(code){var cp=mk('button',X2('코드 복사','Copy code'),'btn');cp.onclick=function(){copyTxt(code).then(function(ok){cp.textContent=ok?X2('복사했어요','Copied'):code})};a2.appendChild(cp)}
+   var lb=mk('button',X2('내 보관함 열기','Open My library'),'btn'),ok=mk('button',X2('닫기','Close'),'btn primary');a2.append(lb,ok);B.appendChild(a2);ok.onclick=close;lb.onclick=function(){close();openLib()}})}
+ g.onclick=go;nm.onkeydown=function(e){if(e.key==='Enter')go()}}
+function openLib(){var m=modal(),B=m.B,close=m.close;
+ function draw(){B.innerHTML='';B.appendChild(mk('h3',X2('내 보관함','My library')));var arr=libRead();
+  B.appendChild(mk('p',arr.length?X2('이 기기에 저장된 디자인이에요. 브라우저 데이터를 지우면 사라지니, 코드를 따로 적어 두면 안전해요.','Designs saved on this device. Clearing browser data removes them, so note down the code to be safe.'):X2('아직 저장한 디자인이 없어요. 상단 「저장하기」로 지금 작업을 저장해 보세요.','Nothing saved yet. Use "Save" at the top to keep your current work.'),'st'));
+  arr.forEach(function(it){var row=mk('div');row.style.cssText='display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)';
+   var im=mk('img');im.alt='';im.style.cssText='width:64px;height:64px;object-fit:contain;background:var(--stage);flex:none';if(typeof it.thumb==='string'&&it.thumb.indexOf('data:image/')===0)im.src=it.thumb;row.appendChild(im);
+   var col=mk('div');col.style.cssText='flex:1;min-width:0';var head=mk('div');head.style.cssText='display:flex;align-items:baseline;justify-content:space-between;gap:10px';
+   var ttl=mk('span',String(it.name||''));ttl.style.cssText='font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';head.appendChild(ttl);
+   if(it.code){var cc=mk('span',it.code);cc.style.cssText='font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--red);flex:none';head.appendChild(cc)}
+   var sub=mk('div',fmtT(it.t),'st');sub.style.margin='2px 0 8px';col.append(head,sub);var bt=mk('div');bt.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+   var bl=mk('button',X2('불러오기','Load'),'btn primary');bl.onclick=function(){close();loadDesign(it.data,openLib)};
+   var br=mk('button',X2('이름 변경','Rename'),'btn');br.onclick=function(){var inp=mk('input');inp.value=it.name;inp.maxLength=30;inp.style.cssText='width:100%;padding:6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line)';ttl.replaceWith(inp);inp.focus();inp.select();
+    var done=function(){var a2=libRead(),x=a2.filter(function(y){return y.id===it.id})[0];if(x){x.name=inp.value.trim().slice(0,30)||x.name;libWrite(a2)}draw()};inp.onblur=done;inp.onkeydown=function(e){if(e.key==='Enter')inp.blur()}};
+   bt.append(bl,br);
+   if(it.code){var bc=mk('button',X2('코드 복사','Copy code'),'btn');bc.onclick=function(){copyTxt(it.code).then(function(ok){bc.textContent=ok?X2('복사했어요','Copied'):it.code})};bt.appendChild(bc)}
+   else{var bc2=mk('button',X2('코드 만들기','Get code'),'btn');bc2.onclick=function(){bc2.disabled=true;postJ({action:'libSave',data:JSON.stringify(it.data)}).then(function(j){if(j&&j.ok&&j.code){var a2=libRead(),x=a2.filter(function(y){return y.id===it.id})[0];if(x){x.code=j.code;libWrite(a2)}draw();return}throw 0}).catch(function(){bc2.disabled=false;bc2.textContent=X2('다시 시도','Retry');sub.textContent=fmtT(it.t)+' · '+X2('지금은 코드를 만들지 못했어요. 잠시 후 다시 시도해 주세요.','Could not create a code right now. Please try again shortly.')})};bt.appendChild(bc2)}
+   var bd=mk('button',X2('삭제','Delete'),'btn'),armed=0;bd.onclick=function(){if(!armed){armed=1;bd.textContent=X2('정말 삭제?','Really delete?');setTimeout(function(){armed=0;bd.textContent=X2('삭제','Delete')},3000);return}libWrite(libRead().filter(function(y){return y.id!==it.id}));draw()};bt.appendChild(bd);
+   col.appendChild(bt);row.appendChild(col);B.appendChild(row)});
+  var sec=mk('div');sec.style.cssText='border-top:1px solid var(--line);margin-top:6px;padding-top:12px';var lab=mk('label',null,'fld');lab.appendChild(mk('span',X2('코드로 불러오기','Open by code')));var ci=mk('input');ci.maxLength=6;ci.placeholder='K7M2QX';ci.autocapitalize='characters';ci.autocomplete='off';ci.style.textTransform='uppercase';lab.appendChild(ci);sec.appendChild(lab);
+  var m2=mk('p',null,'st');sec.appendChild(m2);var go=mk('button',X2('불러오기','Load'),'btn');sec.appendChild(go);B.appendChild(sec);
+  var a=mk('div',null,'acts');a.style.marginTop='14px';var cl=mk('button',X2('닫기','Close'),'btn');a.appendChild(cl);B.appendChild(a);cl.onclick=close;
+  function run(){var code=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){m2.textContent=X2('코드는 6자리예요.','The code has 6 characters.');return}
+   go.disabled=true;m2.textContent=X2('찾는 중이에요…','Looking up…');
+   fetch(ORDER_URL+'?action=libGet&code='+encodeURIComponent(code)).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.ok){var d=null;try{d=JSON.parse(j.data)}catch(e){}if(d&&d.kind==='bracelet'){close();loadDesign(d,openLib);return}m2.textContent=d?X2('이 코드는 팔찌가 아닌 디자인이에요. 화분 만들기에서 불러와 주세요.','This code is not a bracelet design. Please open it in the pot maker.'):X2('이 코드의 디자인을 읽지 못했어요.','Could not read this design.')}
+    else m2.textContent=j&&j.err==='busy'?X2('잠시 후 다시 시도해 주세요.','Please try again shortly.'):X2('이 코드의 디자인을 찾지 못했어요. 코드를 다시 확인해 주세요.','No design found for this code. Please check it.');go.disabled=false}).catch(function(){m2.textContent=X2('연결하지 못했어요. 잠시 후 다시 시도해 주세요.','Could not connect. Please try again shortly.');go.disabled=false})}
+  go.onclick=run;ci.onkeydown=function(e){if(e.key==='Enter')run()}}
+ draw()}
+/* ---- 제작 요청 ---- */
+var DNAME={star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'};
+function colorName(){var c=COLORS.filter(function(x){return x[1]===ST.color})[0];return (c?c[2]+' ('+c[0]+') · ':'')+ST.color.toUpperCase()}
+function orderText(f){var w=widthFor(S.n),dn=ST.parts.map(function(d,i){return (i+1)+'번: '+(d?(d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(DNAME[d.kind]||'모양')+' '+d.size+'mm')+' · '+Math.round(d.ang*180/Math.PI)+'도':'없음')}),same=ST.parts.length&&ST.parts.every(function(d){return JSON.stringify(d)===JSON.stringify(ST.parts[0])});
+ return ['[Mulle! 제작 요청서 — 팔찌]','주문번호: '+orderId,'','■ 팔찌 사양','- 둘레: '+S.wrist+'cm / 여유: '+(S.ease/10).toFixed(1)+'cm','- 큰 파츠: '+S.n+'개 · 가로 '+w.toFixed(1)+' × 세로 '+SPEC.H+' × 두께 '+SPEC.TH+'mm','- 앞면 귀퉁이 라운드: '+rad(w).toFixed(1)+'mm / 앞·뒷면 가장자리 라운드: '+SPEC.EDGE+'mm','- 공: '+(2*S.n)+'개 · 지름 '+SPEC.BALL+'mm','- 줄 구멍: 지름 '+SPEC.HOLE+'mm (큰 파츠 옆면 2개, 간격 '+SPEC.GAP+'mm / 공 1개씩)','- 색상: '+colorName(),'- 표면: '+(ST.gloss?'유광':'무광'),'- 장식(양각 '+SPEC.RELIEF+'mm): '+(ST.parts.some(Boolean)?(same?'전체 동일 — '+dn[0].replace(/^1번: /,''):'\n  '+dn.join('\n  ')):'없음'),
+  '','■ 출력용 STL','- 큰 파츠와 공을 각자 세워서(구멍이 세로) 줄 맞춰 배치했어요.','- 공은 위·아래를 '+SPEC.CUT+'mm씩 잘라 바닥을 평평하게 했어요.','','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),''].join('\n')}
+function orderImages(){var out=[];try{draw3();drawFlat();[$('c3'),$('cf')].forEach(function(c){var t=document.createElement('canvas');t.width=c.width;t.height=c.height;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,t.width,t.height);g.drawImage(c,0,0);out.push(t.toDataURL('image/jpeg',.85).split(',')[1])})}catch(e){}return out}
+function thumbB64(){return thumbUrl().split(',')[1]}
+function openOrder(){
+ var run=function(){if(CLOSED){showClosed();return}orderForm()};
+ if(ORDER_URL){Promise.race([fetch(ORDER_URL+'?action=config').then(function(x){return x.json()}),new Promise(function(_,rj){setTimeout(rj,4000)})]).then(function(r){if(r&&r.ok)CLOSED=!!r.closed}).catch(function(){}).then(run)}else run()}
+var ORD=null;
+function ordBox(){if(!ORD||!ORD.B.isConnected){ORD=modal()}ORD.B.innerHTML='';return ORD}
+function showClosed(){var m=ordBox(),B=m.B;B.append(mk('h3',X2('지금은 주문이 어려워요','Orders are unavailable right now')),mk('p',X2('주문이 많아서 지금은 주문을 받을 수 없어요. 작품을 저장해 두시고, 다음 주문을 기다려 주세요. 저장한 작품은 「내 보관함」에서 언제든 다시 불러올 수 있어요.','We have too many orders right now and cannot take more. Please save your design and wait for the next opening. You can reload it any time from "My library".'),'st'));
+ var a=mk('div',null,'acts'),ok=mk('button',X2('닫기','Close'),'btn'),sv=mk('button',X2('작품 저장하기','Save my design'),'btn primary');a.append(ok,sv);B.appendChild(a);ok.onclick=m.close;sv.onclick=function(){m.close();openSave()}}
+function orderForm(){var m=ordBox(),B=m.B,keep=OF||{};
+ B.append(mk('h3',X2('제작 요청하기','Request this bracelet')),mk('p',X2('주문 정보를 적어 요청해 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Fill in your details and request. After we confirm it we will give payment details, and we make and ship the bracelet once payment is received.'),'st'));
+ var oc=mk('div',null,'ocol'),chip=mk('span',null,'ochip');chip.style.background=ST.color;oc.append(chip,mk('span',X2('선택한 색상: ','Selected color: ')+colorName()));B.appendChild(oc);
+ function fld(lbl,tag,key,ph,ac){var l=mk('label',null,'fld');l.appendChild(mk('span',lbl));var e=mk(tag);if(tag==='textarea'){e.maxLength=500;e.rows=3}if(ph)e.placeholder=ph;if(ac)e.autocomplete=ac;e.value=keep[key]||'';l.appendChild(e);B.appendChild(l);return e}
+ var n1=fld(X2('이름 *','Name *'),'input','name',null,'name'),n2=fld(X2('연락처 (전화번호) *','Phone *'),'input','contact',null,'tel'),n3=fld(X2('배송지 (상세주소까지 적어 주세요) *','Shipping address (include apartment / unit number) *'),'input','addr',X2('도로명 주소, 동·호수까지','Street address, apt / unit no.'),'street-address'),n4=fld(X2('요청사항 (선택)','Notes (optional)'),'textarea','note',X2('제작 시 참고할 내용이 있으면 적어 주세요','Anything we should know when making your bracelet'));
+ B.appendChild(mk('p',X2('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.'),'onote'));
+ var st=mk('p',X2('「제작 요청하기」를 누르면 적은 내용을 한 번 더 확인할 수 있어요.','Press Request to review your details once more.'),'st');B.appendChild(st);
+ var a=mk('div',null,'acts'),cl=mk('button',X2('닫기','Close'),'btn'),go=mk('button',X2('제작 요청하기','Request this bracelet'),'btn primary');a.append(cl,go);B.appendChild(a);
+ function rd(){OF={name:n1.value.trim(),contact:n2.value.trim(),addr:n3.value.trim(),note:n4.value.trim()};return OF}
+ cl.onclick=function(){rd();m.close()};
+ go.onclick=function(){var f=rd();if(!(f.name&&f.contact&&f.addr)){st.textContent=X2('이름, 연락처, 배송지를 모두 입력해 주세요.','Please fill in your name, phone and shipping address.');return}confirmOrder(f)}}
+function confirmOrder(f){var m=ordBox(),B=m.B;B.append(mk('h3',X2('주문 정보를 확인해 주세요','Please check your order')),mk('p',X2('아래 내용이 맞으면 「이대로 요청하기」를 눌러 주세요. 요청한 뒤에는 수정할 수 없어요.','If everything is correct, press "Confirm & request". You cannot edit it after sending.'),'st'));
+ var oc=mk('div',null,'ocol'),chip=mk('span',null,'ochip');chip.style.background=ST.color;oc.append(chip,mk('span',X2('선택한 색상: ','Selected color: ')+colorName()));B.appendChild(oc);
+ var Lb=mk('div');Lb.style.cssText='border:1px solid var(--line);padding:4px 12px;margin:0 0 12px';
+ [[X2('이름','Name'),f.name],[X2('연락처','Phone'),f.contact],[X2('배송지','Shipping address'),f.addr],[X2('요청사항','Notes'),f.note||X2('없음','None')]].forEach(function(kv,i){var r=mk('div');r.style.cssText='padding:9px 0;'+(i?'border-top:1px solid var(--line)':'');var a=mk('div',kv[0],'st');a.style.margin='0 0 2px';var b=mk('div',kv[1]);b.style.cssText='font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word';r.append(a,b);Lb.appendChild(r)});B.appendChild(Lb);
+ B.appendChild(mk('p',X2('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.'),'onote'));
+ var msg=mk('p',null,'st');B.appendChild(msg);var a=mk('div',null,'acts'),bk=mk('button',X2('수정하기','Edit'),'btn'),go=mk('button',X2('이대로 요청하기','Confirm & request'),'btn primary');a.append(bk,go);B.appendChild(a);bk.onclick=orderForm;go.focus();
+ go.onclick=function(){go.disabled=true;bk.disabled=true;msg.textContent=X2('주문서를 만들어 보내는 중이에요… (잠시 걸릴 수 있어요)','Preparing and sending your order… (this may take a moment)');
+  setTimeout(function(){var b64Promise;try{var blob=stlBlob();b64Promise=new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(blob)})}catch(e){b64Promise=Promise.reject(e)}
+   b64Promise.then(function(b64){var w=widthFor(S.n);return postJ({thumb:thumbB64(),orderId:orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:ST.color,summary:'팔찌 · 둘레 '+S.wrist+'cm · 큰 파츠 '+S.n+'개 ('+w.toFixed(1)+'mm) · 공 '+(2*S.n)+'개 · 장식 '+ST.parts.filter(Boolean).length+'개',text:orderText(f),stl:b64,imgs:orderImages()})}).then(function(j){
+    if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
+    OF=null;orderId=orderId+'x';var mm=ordBox(),BB=mm.B;BB.append(mk('h3',X2('접수됐어요','Order received')),mk('p',X2('주문서가 접수됐어요. 확인 후 연락처로 입금 안내를 드려요. 입금자명은 주문자 이름과 같아야 해요.','Your order has been received. We will contact you with payment details. The depositor name must match the name on the order.'),'st'));
+    var a2=mk('div',null,'acts'),ok=mk('button',X2('확인','OK'),'btn primary');a2.appendChild(ok);BB.appendChild(a2);ok.onclick=mm.close}).catch(function(){go.disabled=false;bk.disabled=false;msg.textContent=X2('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')})},30)}}
+
 /* ===== 입력 ===== */
 $('wr').addEventListener('input',function(){var v=parseFloat(this.value);if(!isFinite(v))return;S.wrist=v;if(v>=10&&v<=30)ensure();syncParts();render()});
 $('rd').addEventListener('input',function(){S.round=parseFloat(this.value)||0;render()});
 $('ez').addEventListener('input',function(){S.ease=Math.round(parseFloat(this.value)*10);ensure();syncParts();render()});
 function step(d){var o=options();var i=o.findIndex(function(x){return x.n===S.n});if(i<0)return;i=Math.max(0,Math.min(o.length-1,i+d));S.n=o[i].n;syncParts();render()}
 $('mn').onclick=function(){step(-1)};$('pl').onclick=function(){step(1)};
-$('next').onclick=function(){if(S.n<1)return;ST.stage=2;syncParts();if(ST.scope==='each')loadSel();render()};
+$('next').onclick=function(){if(S.n<1)return;ST.stage=2;syncParts();render()};
+$('libBtn').onclick=openLib;$('saveBtn').onclick=openSave;$('order').onclick=openOrder;
 $('prev').onclick=function(){ST.stage=1;render()};
 [45,90].forEach(function(d){$('a'+d).onclick=function(){ST.ang=(ST.ang+d)%360;applyCur();draw()}});
 $('clr').onclick=function(){clearDeco();render()};
@@ -366,7 +598,7 @@ $('sz').addEventListener('input',function(){ST.size=+this.value;$('oSz').textCon
  cv.addEventListener('pointerdown',function(e){on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';set(e)});cv.addEventListener('pointermove',function(e){if(on)set(e)});
  var end=function(){on=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('keydown',function(e){var m={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(m){e.preventDefault();ST.ang=((ST.ang+m)%360+360)%360;applyCur();draw()}})})();
-$('cf').addEventListener('pointerdown',function(e){if(ST.stage!==2||ST.scope!=='each')return;var b=this.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;for(var i=0;i<FL.length;i++){var r=FL[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){ST.sel=i;loadSel();render();return}}});
+$('cf').addEventListener('pointerdown',function(e){if(ST.stage!==2||ST.scope!=='each')return;var b=this.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;for(var i=0;i<FL.length;i++){var r=FL[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){ST.sel=i;render();return}}});
 document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;L=b.getAttribute('data-l');MULLE.setLang(L);render()});
 (function(){var c=$('c3'),dr=null;c.addEventListener('pointerdown',function(e){dr=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
  c.addEventListener('pointermove',function(e){if(!dr)return;V.yaw+=(e.clientX-dr[0])*.01;V.pit=Math.max(.05,Math.min(1.45,V.pit+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];draw3()});
