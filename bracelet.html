@@ -233,7 +233,8 @@ function clearDeco(){syncParts();if(ST.scope==='all'){ST.parts=ST.parts.map(func
 /* 선택한 파츠의 장식 값을 도구에 불러온다 */
 function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch||ST.ch;ST.font=d.font||ST.font;ST.size=Math.min(d.size,maxSize());ST.ang=Math.round(d.ang*180/Math.PI/5)*5%360;ST.tool=d.kind==='text'?'text':'shape'}
 /* ===== 화면 ===== */
-function render(){var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.documentElement.lang=L;
+function clampDeco(){if(S.n<1)return;var mx=maxSize();if(ST.size>mx)ST.size=mx;ST.parts.forEach(function(d){if(d&&d.size>mx)d.size=mx})}
+function render(){clampDeco();var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.documentElement.lang=L;
  ['h1','h2','hE','hC','hR','lRd','h3','hS','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
  $('back').innerHTML=t.home;$('next').textContent=t.next;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
  $('stageTag').textContent=ST.stage===1?t.st1:t.st2;$('hint').textContent=ST.stage===1?t.hint1:t.hint2;
