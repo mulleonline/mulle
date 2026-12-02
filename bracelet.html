@@ -209,12 +209,12 @@ function unitOutline(kind){
  return UO[kind]=pts;
 }
 
-const SHAPES=[['star','Star','★','별'],['heart','Heart','♥','하트'],['circle','Circle','●','원'],['square','Square','■','네모'],['tri','Triangle','▲','삼각형'],['dia','Diamond','◆','마름모'],['sun','Sun','☀︎','해'],['cloud','Cloud','☁︎','구름'],['flower','Flower','✿','꽃']];
+const SHAPES=[['star','Star','★','별'],['heart','Heart','♥','하트'],['circle','Circle','●','원'],['square','Square','■','네모'],['tri','Triangle','▲','삼각형'],['dia','Diamond','◆','마름모'],['sun','Sun','☀︎','해'],['cloud','Cloud','☁︎','구름'],['flower','Flower','✿','꽃'],['studs','Pyramid studs','▦','피라미드 징']];
 const SETS={U:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',L:'abcdefghijklmnopqrstuvwxyz',S:'0123456789!?&@#%+-=*.,:;\'"()/~$<>[]'};
 const FAMS={serif:'"Noto Serif",Georgia,"Times New Roman",serif',sans:'"Noto Sans","Helvetica Neue",Arial,sans-serif'};
 var T={ko:{home:'← 만들기',tag3:'3D 미리보기',gOff:'격자',gOn:'격자',tagP:'평면도 (위에서 본 모습)',tagF:'전개도 (정면)',st1:'01 / 사이즈',st2:'02 / 시문',h1:'둘레',h2:'파츠 개수',hE:'여유',h3:'구성',lWr:'둘레',lEz:'여유',lCnt:'큰 파츠 개수',next:'다음 단계',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',
  hS:'적용 범위',mAll:'전체',mEach:'개별',hD:'장식',tShape:'모양',tText:'글자',fSerif:'세리프',fSans:'산세리프',cU:'ABC',cL:'abc',cS:'123 &',lSz:'크기',nDial:'동그라미를 돌려서 장식을 돌려요.',cap:'3D 화면 캡처',capOk:'3D 화면을 이미지로 저장했어요.',capNo:'캡처에 실패했어요.',capHold:'이미지를 길게 눌러 저장하세요.',capCancel:'저장을 취소했어요.',clr:'장식 지우기',
- nScopeAll:'고른 장식이 모든 파츠 정면 가운데에 같이 달려요.',nScopeEach:'아래 전개도에서 파츠를 눌러 고르면, 그 파츠에만 달려요.',nDeco:'장식은 큰 파츠 정면 가운데에만 달 수 있어요. 양각 높이는 1mm로 고정이에요.',
+ nScopeAll:'고른 장식이 모든 파츠 정면 가운데에 같이 달려요.',nScopeEach:'아래 전개도에서 파츠를 눌러 고르면, 그 파츠에만 달려요.',nDeco:'장식은 큰 파츠 정면 가운데에만 달 수 있어요. 양각 높이는 1mm로 고정이에요. 피라미드 징은 파츠 앞면 전체를 자동으로 채우고(크기·각도 무관) 높이는 약 1.5mm예요.',
  hint1:'끌어서 돌려볼 수 있어요. (미리보기이며 실제 파츠 모양과 조금 다를 수 있어요) 큰 파츠 사이마다 공이 한 쌍씩 들어가요.',hint2:'장식은 파츠 정면 가운데에 달려요. 전체에 같이 달거나, 파츠를 눌러 각자 다르게 달 수 있어요.',
  sel:function(i){return i+'번 파츠 선택됨'},
  big:'큰 파츠',ball:'공',cnt:'개',total:'파츠 합계 길이',size:'큰 파츠 크기',bsize:'공 지름',hole:'줄 구멍',holeV:'옆면 2개 (간격 10mm)',w:'가로',hh:'세로',tk:'두께',
@@ -223,7 +223,7 @@ var T={ko:{home:'← 만들기',tag3:'3D 미리보기',gOff:'격자',gOn:'격자
  chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레',hC:'색상·재질',glossy:'유광',matte:'무광',nCol:'색상은 언제든 바꿀 수 있고, 큰 파츠와 공, 장식에 함께 적용돼요.',hBd:'구슬 형태',bBall:'구',bCyl:'원통',hR:'라운드',lRd:'앞면 모서리',nRd:'큰 파츠의 모서리를 둥글게 해요. 앞면은 앞에서 본 네 귀퉁이, 옆면은 좌우 세로 모서리, 윗면은 위아래 가로 모서리예요. 0이면 각진 모양이에요.',rr:'앞면 모서리 라운드',gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
 en:{home:'← Make',tag3:'3D preview',gOff:'Grid',gOn:'Grid',tagP:'Top view',tagF:'Front layout',st1:'01 / Size',st2:'02 / Decorating',h1:'Circumference',h2:'Number of parts',hE:'Ease',h3:'Build',lWr:'Circumference',lEz:'Ease',lCnt:'Large parts',next:'Next step',lib:'My library',save:'Save',order:'Request to make',prev:'← Back to Size',
  hS:'Apply to',mAll:'All parts',mEach:'Each part',hD:'Decoration',tShape:'Shape',tText:'Letter',fSerif:'Serif',fSans:'Sans',cU:'ABC',cL:'abc',cS:'123 &',lSz:'Size',nDial:'Turn the dial to rotate the decoration.',cap:'Capture 3D view',capOk:'Saved the 3D view as an image.',capNo:'Capture failed.',capHold:'Press and hold the image to save it.',capCancel:'Save cancelled.',clr:'Clear decoration',
- nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Relief height is fixed at 1 mm.',
+ nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Relief height is fixed at 1 mm. Pyramid studs fill the whole front automatically (size and angle don\'t apply) and stand about 1.5 mm tall.',
  hint1:'Drag to rotate. (Preview only — the real parts may look slightly different) One pair of balls sits between each large part.',hint2:'Decorations sit at the center of each part\'s front. Apply to all parts at once, or tap a part to decorate each one differently.',
  sel:function(i){return 'Part '+i+' selected'},
  big:'Large part',ball:'Ball',cnt:'pcs',total:'Total parts length',size:'Large part size',bsize:'Ball diameter',hole:'Cord holes',holeV:'2 on the side face (10 mm apart)',w:'W',hh:'H',tk:'T',
@@ -301,8 +301,22 @@ function hl(C){var dk=(C.ball[0]+C.ball[1]+C.ball[2])<330,k=dk?(C.gloss?.14:.05)
 function rgb(c,s){return 'rgb('+Math.round(c[0]*s)+','+Math.round(c[1]*s)+','+Math.round(c[2]*s)+')'}
 var mctx=document.createElement('canvas').getContext('2d'),capR={};
 function capRatio(f){if(!capR[f]){mctx.font='600 100px '+FAMS[f];capR[f]=(mctx.measureText('H').actualBoundingBoxAscent||72)/100}return capR[f]}
+/* 피라미드 징: 파츠 앞면 안쪽(가장자리 1.5mm 띄움)에 약 3mm 정사각 징을 빈틈없이 깔고, 파츠 폭에 맞게 간격을 조금씩 조정한다. 높이는 한 변의 절반. 앞면 귀퉁이 라운드 밖으로 나가는 징은 뺀다. */
+var STUD={T:3,M:1.5};
+function studCells(w){var M=STUD.M,H=SPEC.H,iw=w-2*M,ih=H-2*M,out=[];if(iw<1||ih<1)return out;var nx=Math.max(1,Math.round(iw/STUD.T)),ny=Math.max(1,Math.round(ih/STUD.T)),px=iw/nx,py=ih/ny,hx=w/2-M,hy=H/2-M,R=Math.max(0,rad(w)-M);
+ function ins(x,y){var ax=Math.abs(x),ay=Math.abs(y);if(ax>hx+1e-6||ay>hy+1e-6)return false;var qx=ax-(hx-R),qy=ay-(hy-R);if(qx>0&&qy>0)return qx*qx+qy*qy<=R*R+1e-6;return true}
+ for(var i=0;i<nx;i++)for(var j=0;j<ny;j++){var x0=-hx+i*px,x1=x0+px,y0=-hy+j*py,y1=y0+py;if(ins(x0,y0)&&ins(x1,y0)&&ins(x0,y1)&&ins(x1,y1))out.push({cx:(x0+x1)/2,cy:(y0+y1)/2,px:px,py:py})}
+ return out}
+function paintStuds(x,d,C,lo){var w=widthFor(S.n||1),cs=studCells(w),L=lo||[0,0],dk=(C.part[0]+C.part[1]+C.part[2])<330,k=dk?[1.35,1.15,.9,.72]:[1.1,.97,.8,.66];
+ cs.sort(function(a,b){return (b.cx*L[0]+b.cy*L[1])-(a.cx*L[0]+a.cy*L[1])});
+ x.save();x.lineJoin='round';x.lineWidth=.07;x.strokeStyle=dk?'rgba(255,255,255,.2)':C.edge;
+ cs.forEach(function(c){var hh=Math.min(c.px,c.py)/2,ax=c.cx+L[0]*hh,ay=c.cy+L[1]*hh,x0=c.cx-c.px/2,x1=c.cx+c.px/2,y0=c.cy-c.py/2,y1=c.cy+c.py/2,
+  E=[[x0,y0,x1,y0,k[3]],[x1,y0,x1,y1,k[2]],[x1,y1,x0,y1,k[0]],[x0,y1,x0,y0,k[1]]];
+  E.forEach(function(e){var cr=(e[2]-e[0])*(ay-e[1])-(e[3]-e[1])*(ax-e[0]);if(cr<=1e-9)return;x.beginPath();x.moveTo(e[0],e[1]);x.lineTo(e[2],e[3]);x.lineTo(ax,ay);x.closePath();x.fillStyle=rgb(C.part,e[4]);x.fill();x.stroke()})});
+ x.restore()}
 /* 장식 하나를 그린다. 좌표계: 가운데가 (0,0), 단위 mm, 위쪽이 +y. 크기 size는 모양의 한 변, 글자는 대문자 높이 */
 function paintDeco(x,d,C,lo){
+ if(d.kind==='studs'){paintStuds(x,d,C,lo);return}
  var dk=(C.part[0]+C.part[1]+C.part[2])<330,fill=dk?'rgb('+C.part.map(function(v){return Math.min(255,Math.round(v+4))}).join(',')+')':rgb(C.part,.88),shd=dk?'rgba(255,255,255,.1)':'rgba(0,0,0,.28)',wall=rgb(C.part,dk?.55:.7);
  function one(top){x.save();
   if(d.kind==='text'){x.scale(1,-1);x.rotate(d.ang);var em=d.size/capRatio(d.font);x.font='600 '+em+'px '+FAMS[d.font];x.textBaseline='alphabetic';var m=x.measureText(d.ch),ox=-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,oy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
@@ -406,7 +420,7 @@ function drawFlat(){var f=fit($('cf')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);FL
 function drawDial(){var c=$('dial');if(!c)return;$('oAng').textContent=ST.ang+'°';var x=c.getContext('2d'),W=c.width,C=col();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,W);x.translate(W/2,W/2);
  x.strokeStyle='#bbb';x.lineWidth=2;x.beginPath();x.arc(0,0,W/2-8,0,7);x.stroke();for(var k=0;k<12;k++){var a=k*Math.PI/6;x.beginPath();x.moveTo(Math.sin(a)*(W/2-8),-Math.cos(a)*(W/2-8));x.lineTo(Math.sin(a)*(W/2-18),-Math.cos(a)*(W/2-18));x.stroke()}
  var a=ST.ang*Math.PI/180;x.fillStyle=C.sel;x.beginPath();x.arc(Math.sin(a)*(W/2-8),-Math.cos(a)*(W/2-8),6,0,7);x.fill();
- var d=curDeco()||{kind:'star',ch:'A',font:ST.font,size:10,ang:a};d.ang=a;var k2=(W/2-34)/Math.max(d.size,8);x.save();x.scale(k2,-k2);paintDeco(x,d,{part:C.part,edge:C.edge});x.restore()}
+ var d=curDeco()||{kind:'star',ch:'A',font:ST.font,size:10,ang:a};d.ang=a;var k2=(W/2-34)/(d.kind==='studs'?Math.max(widthFor(S.n||1),SPEC.H)/2:Math.max(d.size,8));x.save();x.scale(k2,-k2);paintDeco(x,d,{part:C.part,edge:C.edge});x.restore()}
 /* ===== 출력용 STL: 큰 파츠와 공을 각자 세워서(구멍이 세로) 줄 맞춰 늘어놓는다 ===== */
 var PXMM=10;
 function Mesh(){this.t=[]}
@@ -502,7 +516,14 @@ function decoLoops(d){var PX=20,loops=[];
    var e=E[k0].pop();cx=e[0];cy=e[1];while(guard++<400000){if(cx===s[0]&&cy===s[1])break;loop.push([cx,cy]);var k=cx+','+cy,L=E[k];if(!L||!L.length)break;var nx=L.pop();cx=nx[0];cy=nx[1]}
    if(loop.length>3)loops.push(loop.map(function(q){return [(q[0]-W/2)/PX,(q[1]+H/2)/PX]}))}});
  return loops.map(function(l){return dpSimplify(l,.035)})}
-function decoShell(d){var M=new Mesh(),top=SPEC.TH/2+SPEC.RELIEF,bot=SPEC.TH/2-SPEC.SINK,loops=decoLoops(d).filter(function(l){return l.length>2&&Math.abs(polyArea(l))>1e-4}),outers=[],holes=[];
+function studShell(){var w=widthFor(S.n),M=new Mesh(),zb=SPEC.TH/2-SPEC.SINK,zt=SPEC.TH/2;
+ studCells(w).forEach(function(c){var hh=Math.min(c.px,c.py)/2,x0=c.cx-c.px/2,x1=c.cx+c.px/2,y0=c.cy-c.py/2,y1=c.cy+c.py/2,ap=[c.cx,c.cy,zt+hh],q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  M.quad([x0,y0,zb],[x1,y0,zb],[x1,y1,zb],[x0,y1,zb],[0,0,-1]);
+  for(var k=0;k<4;k++){var a=q[k],b=q[(k+1)%4],mx=(a[0]+b[0])/2-c.cx,my=(a[1]+b[1])/2-c.cy;
+   M.quad([a[0],a[1],zb],[b[0],b[1],zb],[b[0],b[1],zt],[a[0],a[1],zt],[mx,my,0]);
+   M.tri([a[0],a[1],zt],[b[0],b[1],zt],ap,[mx,my,.5])}});
+ return M}
+function decoShell(d){if(d.kind==='studs')return studShell();var M=new Mesh(),top=SPEC.TH/2+SPEC.RELIEF,bot=SPEC.TH/2-SPEC.SINK,loops=decoLoops(d).filter(function(l){return l.length>2&&Math.abs(polyArea(l))>1e-4}),outers=[],holes=[];
  loops.forEach(function(l){(polyArea(l)>0?outers:holes).push(l)});
  /* 구멍은 자기를 품은 가장 작은 바깥 윤곽에 붙인다 */
  var own=outers.map(function(){return []});holes.forEach(function(h){var best=-1,ba=1e18;outers.forEach(function(o,i){if(inPoly(h[0],o)){var ar=Math.abs(polyArea(o));if(ar<ba){ba=ar;best=i}}});if(best>=0)own[best].push(h)});
@@ -617,9 +638,9 @@ function openLib(){var m=modal(),B=m.B,close=m.close;
   go.onclick=run;ci.onkeydown=function(e){if(e.key==='Enter')run()}}
  draw()}
 /* ---- 제작 요청 ---- */
-var DNAME={star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'};
+var DNAME={studs:'피라미드 징',star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'};
 function colorName(){var c=COLORS.filter(function(x){return x[1]===ST.color})[0];return (c?c[2]+' ('+c[0]+') · ':'')+ST.color.toUpperCase()}
-function orderText(f){var w=widthFor(S.n),dn=ST.parts.map(function(d,i){return (i+1)+'번: '+(d?(d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(DNAME[d.kind]||'모양')+' '+d.size+'mm')+' · '+Math.round(d.ang*180/Math.PI)+'도':'없음')}),same=ST.parts.length&&ST.parts.every(function(d){return JSON.stringify(d)===JSON.stringify(ST.parts[0])});
+function orderText(f){var w=widthFor(S.n),dn=ST.parts.map(function(d,i){return (i+1)+'번: '+(d?(d.kind==='studs'?'피라미드 징 (앞면 전체, 약 3mm 간격 · 높이 약 1.5mm)':(d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(DNAME[d.kind]||'모양')+' '+d.size+'mm')+' · '+Math.round(d.ang*180/Math.PI)+'도'):'없음')}),same=ST.parts.length&&ST.parts.every(function(d){return JSON.stringify(d)===JSON.stringify(ST.parts[0])});
  return ['[Mulle! 제작 요청서 — 팔찌]','주문번호: '+orderId,'','■ 팔찌 사양','- 둘레: '+S.wrist+'cm / 여유: '+(S.ease/10).toFixed(1)+'cm','- 큰 파츠: '+S.n+'개 · 가로 '+w.toFixed(1)+' × 세로 '+SPEC.H+' × 두께 '+SPEC.TH+'mm','- 앞면 귀퉁이 라운드: '+rad(w).toFixed(1)+'mm / 앞·뒷면 가장자리 라운드: '+SPEC.EDGE+'mm',(S.bead==='cyl'?'- 공: 원통형(가로) '+(2*S.n)+'개 · 지름 '+SPEC.BALL+' × 길이 '+SPEC.BALL+'mm':'- 공: '+(2*S.n)+'개 · 지름 '+SPEC.BALL+'mm (줄 방향 길이 '+BL().toFixed(1)+'mm)'),'- 줄 구멍: 지름 '+SPEC.HOLE+'mm (큰 파츠 옆면 2개, 간격 '+SPEC.GAP+'mm / 공 1개씩)','- 색상: '+colorName(),'- 표면: '+(ST.gloss?'유광':'무광'),'- 장식(양각 '+SPEC.RELIEF+'mm): '+(ST.parts.some(Boolean)?(same?'전체 동일 — '+dn[0].replace(/^1번: /,''):'\n  '+dn.join('\n  ')):'없음'),
   '','■ 출력용 STL','- 큰 파츠와 공을 각자 세워서(구멍이 세로) 줄 맞춰 배치했어요.',(S.bead==='cyl'?'- 원통은 구멍이 세로로 서게 세워 배치했어요.':'- 공은 위·아래를 '+SPEC.CUT+'mm씩 잘라 바닥을 평평하게 했어요.'),'','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),''].join('\n')}
 function orderImages(){var out=[];try{draw3();drawFlat();[$('c3'),$('cf')].forEach(function(c){var t=document.createElement('canvas');t.width=c.width;t.height=c.height;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,t.width,t.height);g.drawImage(c,0,0);out.push(t.toDataURL('image/jpeg',.85).split(',')[1])})}catch(e){}return out}
