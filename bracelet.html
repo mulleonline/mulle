@@ -30,7 +30,7 @@ h2{font-size:11px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var
 main{flex:1;min-height:0;display:grid;gap:10px;padding:12px;grid-template-columns:1fr;grid-template-rows:auto auto;overflow-y:auto}
 .stage{height:830px}
 .stage{position:relative;background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--line);overflow:hidden;min-height:0;display:flex;flex-direction:column}
-.stage canvas{display:block;width:100%;touch-action:none}
+.stage canvas{display:block;width:100%;touch-action:pan-y}
 .gbtn{position:absolute;z-index:3;top:8px;right:10px;min-height:28px;min-width:0;padding:0 12px;font-size:11px;background:var(--panel)}.stage.nogrid{background-image:none}
 .gbtn{top:159px}@media (min-width:820px){.gbtn{right:calc(46.5% + 10px)}}
 #c3{flex:none;height:300px;cursor:grab}#c3:active{cursor:grabbing}
@@ -719,11 +719,19 @@ $('sz').addEventListener('input',function(){ST.size=+this.value;$('oSz').textCon
  cv.addEventListener('pointerdown',function(e){on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';set(e)});cv.addEventListener('pointermove',function(e){if(on)set(e)});
  var end=function(){on=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('keydown',function(e){var m={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(m){e.preventDefault();ST.ang=((ST.ang+m)%360+360)%360;applyCur();draw()}})})();
-$('cf').addEventListener('pointerdown',function(e){if(ST.stage!==2||ST.scope!=='each')return;var b=this.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;for(var i=0;i<FL.length;i++){var r=FL[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){ST.sel=i;loadSel();render();return}}});
+(function(){var cf=$('cf'),t0=null;function pick(e){if(ST.stage!==2||ST.scope!=='each')return;var b=cf.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;for(var i=0;i<FL.length;i++){var r=FL[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){ST.sel=i;loadSel();render();return}}}
+ cf.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'){pick(e);return}t0=[e.clientX,e.clientY,e.pointerId]});
+ cf.addEventListener('pointerup',function(e){if(!t0||t0[2]!==e.pointerId)return;var m=Math.hypot(e.clientX-t0[0],e.clientY-t0[1]);t0=null;if(m<8)pick(e)});
+ cf.addEventListener('pointercancel',function(){t0=null})})();
 document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;L=b.getAttribute('data-l');MULLE.setLang(L);render()});
-(function(){var c=$('c3'),dr=null;c.addEventListener('pointerdown',function(e){dr=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+(function(){var c=$('c3'),dr=null,ok=false;
+ /* 팔찌가 그려진 곳(또는 그 근처 14px)을 터치했는지: 캔버스는 배경이 투명이라 알파값으로 판단. 배경을 터치하면 페이지가 스크롤돼요. */
+ function onBr(e){try{var t=e.touches?e.touches[0]:e,r=c.getBoundingClientRect(),k=c.width/r.width,x=c.getContext('2d'),cx=(t.clientX-r.left)*k,cy=(t.clientY-r.top)*k,d=14*k;
+  for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++){var px=Math.round(cx+i*d),py=Math.round(cy+j*d);if(px<0||py<0||px>=c.width||py>=c.height)continue;if(x.getImageData(px,py,1,1).data[3]>16)return true}}catch(er){}return false}
+ c.addEventListener('touchstart',function(e){ok=onBr(e);if(ok)e.preventDefault()},{passive:false});
+ c.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'&&!ok)return;dr=[e.clientX,e.clientY];try{c.setPointerCapture(e.pointerId)}catch(x){}});
  c.addEventListener('pointermove',function(e){if(!dr)return;V.yaw+=(e.clientX-dr[0])*.01;V.pit=Math.max(.05,Math.min(1.45,V.pit+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];draw3()});
- c.addEventListener('pointerup',function(){dr=null});c.addEventListener('pointercancel',function(){dr=null})})();
+ c.addEventListener('pointerup',function(){dr=null;ok=false});c.addEventListener('pointercancel',function(){dr=null;ok=false})})();
 addEventListener('resize',draw);matchMedia('(prefers-color-scheme:dark)').addEventListener&&matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 64px "Noto Serif"','AaBb'),document.fonts.load('600 64px "Noto Sans"','AaBb')]).then(function(){capR={};draw()}).catch(function(){});
 try{var cf=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(cf)applyHide(cf)}catch(e){}
