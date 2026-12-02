@@ -122,6 +122,7 @@ header{padding:8px 10px;gap:6px}
 header .acts{gap:5px;width:100%}
 header .btn{min-height:34px;padding:0 14px;font-size:12px}
 header h1{top:8px;height:25px}
+header .acts #toSample{margin:0 auto 0 0}
 header #goDeco,header #goResult{right:20px;bottom:22px;min-height:34px;padding:0 14px;font-size:12px}
 main{padding-bottom:78px}
 header .acts{justify-content:flex-end}
@@ -1382,6 +1383,19 @@ $('bgCol').addEventListener('input',e=>applyBg(e.target.value));
 {const bc=css('--stage');if(/^#[0-9a-f]{6}$/i.test(bc))$('bgCol').value=bc}
 $('gridBtn').addEventListener('click',()=>{const on=!$('v3').classList.contains('grid');$('v3').classList.toggle('grid',on);$('e2').classList.toggle('grid',on);$('gridBtn').setAttribute('aria-pressed',String(on))});
 /* 3D 화면 캡처 (PNG) */
+/* 캡처: PC는 PNG 다운로드, 휴대폰은 공유 창(사진첩 저장) → 안 되면 길게 눌러 저장 화면 */
+const IS_MOB=()=>matchMedia('(max-width:819px)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+const IN_APP=/Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line\/|DaumApps|wv\)/i.test(navigator.userAgent);
+const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+function capView(url){
+ const o=document.createElement('div');o.id='capView';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;box-sizing:border-box';
+ const im=document.createElement('img');im.src=url;im.alt=Tr('캡처한 화분 이미지','Captured pot image');im.style.cssText='max-width:100%;max-height:70vh;display:block;background:#fff;-webkit-touch-callout:default;user-select:auto';
+ const p=document.createElement('p');p.textContent=Tr('이미지를 길게 눌러 저장하세요','Press and hold the image to save it');p.style.cssText='margin:0;color:#fff;font-size:13px;text-align:center';
+ const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=Tr('닫기','Close');b.style.cssText='min-height:34px;padding:0 14px;font-size:12px;border-radius:999px;background:#b1f2d6;border:0;color:#111';
+ b.addEventListener('click',()=>o.remove());o.addEventListener('click',e=>{if(e.target===o)o.remove()});
+ o.append(im,p,b);document.body.appendChild(o);b.focus();
+}
 $('capBtn').addEventListener('click',async()=>{
  if(!R)return;
  R.render(scene,cam);
@@ -1389,16 +1403,29 @@ $('capBtn').addEventListener('click',async()=>{
  const g=c.getContext('2d');const vs=getComputedStyle($('v3'));g.fillStyle=vs.backgroundColor||'#fafafa';g.fillRect(0,0,c.width,c.height);
  if($('v3').classList.contains('grid')){const k=c.width/Math.max(1,$('v3c').clientWidth),st=24*k,lw=Math.max(1,Math.round(k));g.fillStyle=vs.getPropertyValue('--grid').trim()||'rgba(0,0,0,.05)';for(let x=0;x<c.width;x+=st)g.fillRect(Math.round(x),0,lw,c.height);for(let y=0;y<c.height;y+=st)g.fillRect(0,Math.round(y),c.width,lw)}
  g.drawImage(src,0,0);
- const blob=await new Promise(res=>c.toBlob(res,'image/png'));
- if(!blob){dmsg=Tr('캡처에 실패했어요.','Capture failed.');setSum();return}
  const name='mulle-'+new Date().toISOString().slice(0,19).replace(/[-:T]/g,'')+'.png';
+ let url='',blob=null;
+ try{url=c.toDataURL('image/png');const bs=atob(url.split(',')[1]),u=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);blob=new Blob([u],{type:'image/png'})}catch(e){}
+ if(!blob){dmsg=Tr('캡처에 실패했어요.','Capture failed.');setSum();return}
+ const ok=()=>{dmsg=Tr('3D 화면을 이미지로 저장했어요.','Saved the 3D view as an image.');setSum()};
  try{
   const dl=window.claude&&claude.use?await claude.use('downloads'):null;
-  if(dl)await dl.save({filename:name,data:blob});
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-  dmsg=Tr('3D 화면을 PNG로 저장했어요.','Saved the 3D view as PNG.');
- }catch(e){dmsg=e&&e.code==='declined'?Tr('저장을 취소했어요.','Save cancelled.'):Tr('저장할 수 없었어요.','Could not save the file.')}
- setSum();
+  if(dl){await dl.save({filename:name,data:blob});ok();return}
+ }catch(e){}
+ if(IS_MOB()){
+  /* 1) 공유 창: 아이폰 '이미지 저장' → 사진첩, 안드로이드 갤러리/다운로드 (toBlob을 기다리지 않아서 터치 직후 바로 열려요) */
+  let file=null;try{file=new File([blob],name,{type:'image/png'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file]});ok();return}
+   catch(e){if(e&&e.name==='AbortError'){dmsg=Tr('저장을 취소했어요.','Save cancelled.');setSum();return}}
+  }
+  /* 2) 앱 안 브라우저(인스타 등)·아이폰: 길게 눌러 저장 */
+  if(IN_APP||IS_IOS){capView(url);dmsg=Tr('이미지를 길게 눌러 저장하세요.','Press and hold the image to save it.');setSum();return}
+ }
+ /* 3) PC·안드로이드 크롬: 바로 다운로드 */
+ try{
+  const a=document.createElement('a'),h=URL.createObjectURL(blob);a.href=h;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(h),60000);ok();
+ }catch(e){if(IS_MOB()){capView(url)}else{dmsg=Tr('저장할 수 없었어요.','Could not save the file.');setSum()}}
 });
 
 /* ---------- 제작 요청 (주문서 메일 + STL 저장) ---------- */
@@ -1512,6 +1539,9 @@ function smpHText(){return ST(Tr('화분 모양','Pot shape'))}
 function colHText(){return ST(Tr('색상','Color'))}
 function numsRefresh(){glossLabels();TN.forEach(([n,a,t,b])=>{n.nodeValue=a+ST(LANG==='ko'?DK[t]:t)+b});$('colH').textContent=colHText();$('smpH').textContent=$('shpH').textContent=smpHText()}
 (MQ.addEventListener?MQ.addEventListener('change',numsRefresh):MQ.addListener(numsRefresh));
+/* 모바일: '기본 화면으로'·'새 점토' 버튼을 아랫줄 왼쪽으로 (가운데 로고와 겹치지 않게) */
+function placeTS(){const b=$('toSample'),acts=document.querySelector('header .acts'),hl=document.querySelector('header .hl');if(MQ.matches){if(b.parentNode!==acts)acts.insertBefore(b,acts.firstChild)}else if(b.parentNode!==hl)hl.appendChild(b)}
+placeTS();(MQ.addEventListener?MQ.addEventListener('change',placeTS):MQ.addListener(placeTS));
 function langBtns(){document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)))}
 function applyLang(){
  document.documentElement.lang=LANG;
