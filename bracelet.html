@@ -112,7 +112,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 </div>
 <div>
 <h2 id="hE"></h2>
-<div class="row"><label for="ez"><span id="lEz"></span><output id="oEz"></output></label><input id="ez" type="range" min="0" max="30" step="1" value="10"></div>
+<div class="row"><label for="ez"><span id="lEz"></span><output id="oEz"></output></label><input id="ez" type="range" min="0" max="3" step="0.1" value="1"></div>
 <p class="note" id="nEz"></p>
 </div>
 <div>
@@ -184,18 +184,18 @@ var T={ko:{home:'← 만들기',tag3:'3D 미리보기',tagP:'평면도 (위에�
  hint1:'끌어서 돌려볼 수 있어요. (미리보기이며 실제 파츠 모양과 조금 다를 수 있어요) 큰 파츠 사이마다 공이 한 쌍씩 들어가요.',hint2:'장식은 파츠 정면 가운데에 달려요. 전체에 같이 달거나, 파츠를 눌러 각자 다르게 달 수 있어요.',
  sel:function(i){return i+'번 파츠 선택됨'},
  big:'큰 파츠',ball:'공',cnt:'개',total:'파츠 합계 길이',size:'큰 파츠 크기',bsize:'공 지름',hole:'줄 구멍',holeV:'옆면 2개 (간격 10mm)',w:'가로',hh:'세로',tk:'두께',
- nTl:function(t,w){return '평면도의 빨간 점선이 이 둘레('+w+'cm)예요.'},nEz:function(e,t){return '팔찌 안쪽이 둘레보다 '+e+'mm 넉넉해요. 두께를 반영한 줄 길이는 '+t.toFixed(1)+'mm예요.'},
+ nTl:function(t,w){return '평면도의 빨간 점선이 이 둘레('+w+'cm)예요.'},nEz:function(e,t){return '팔찌 안쪽이 둘레보다 '+(e/10).toFixed(1)+'cm 넉넉해요. 두께를 반영한 줄 길이는 '+t.toFixed(1)+'mm예요.'},
  fit:function(w){return '둘레에 맞게 파츠 가로가 '+w.toFixed(1)+'mm로 계산돼요.'},range:'가로는 12~20mm 사이로 맞출 수 있어요.',
- chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return v+'mm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레'},
+ chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레'},
 en:{home:'← Make',tag3:'3D preview',tagP:'Top view',tagF:'Front layout',st1:'01 / Size',st2:'02 / Decorating',h1:'Circumference',h2:'Number of parts',hE:'Ease',h3:'Build',lWr:'Circumference',lEz:'Ease',lCnt:'Large parts',next:'Next step',prev:'← Back to Size',
  hS:'Apply to',mAll:'All parts',mEach:'Each part',hD:'Decoration',tShape:'Shape',tText:'Letter',fSerif:'Serif',fSans:'Sans',cU:'ABC',cL:'abc',cS:'123 &',lSz:'Size',nDial:'Turn the dial to rotate the decoration.',clr:'Clear decoration',
  nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Relief height is fixed at 1.2 mm.',
  hint1:'Drag to rotate. (Preview only — the real parts may look slightly different) One pair of balls sits between each large part.',hint2:'Decorations sit at the center of each part\'s front. Apply to all parts at once, or tap a part to decorate each one differently.',
  sel:function(i){return 'Part '+i+' selected'},
  big:'Large part',ball:'Ball',cnt:'pcs',total:'Total parts length',size:'Large part size',bsize:'Ball diameter',hole:'Cord holes',holeV:'2 on the side face (10 mm apart)',w:'W',hh:'H',tk:'T',
- nTl:function(t,w){return 'The red dashed line in the top view is this circumference ('+w+' cm).'},nEz:function(e,t){return 'The inside of the bracelet is '+e+' mm looser than the circumference. Cord path including thickness: '+t.toFixed(1)+' mm.'},
+ nTl:function(t,w){return 'The red dashed line in the top view is this circumference ('+w+' cm).'},nEz:function(e,t){return 'The inside of the bracelet is '+(e/10).toFixed(1)+' cm looser than the circumference. Cord path including thickness: '+t.toFixed(1)+' mm.'},
  fit:function(w){return 'Part width comes out at '+w.toFixed(1)+' mm for this circumference.'},range:'Width can be set between 12 and 20 mm.',
- chipT:function(n,w){return n+' pcs · '+w.toFixed(1)+' mm'},none:'No combination fits this size. Try another circumference or ease.',ease:function(v){return v+' mm'},bad:'Please enter a circumference between 10 and 30 cm.',circ:'Circ.'}};
+ chipT:function(n,w){return n+' pcs · '+w.toFixed(1)+' mm'},none:'No combination fits this size. Try another circumference or ease.',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',circ:'Circ.'}};
 var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
 var S={wrist:16,ease:10,n:0};
 var ST={stage:1,scope:'all',sel:0,tool:'shape',kind:null,ch:'A',cs:'U',font:'serif',size:10,ang:0,parts:[]};
@@ -310,7 +310,7 @@ function drawDial(){var c=$('dial');if(!c)return;var x=c.getContext('2d'),W=c.wi
  var d=curDeco()||{kind:'star',ch:'A',font:ST.font,size:10,ang:a};d.ang=a;var k2=(W/2-34)/Math.max(d.size,8);x.save();x.scale(k2,-k2);paintDeco(x,d,{part:[239,236,228],edge:'#9a968c'});x.restore()}
 /* ===== 입력 ===== */
 $('wr').addEventListener('input',function(){var v=parseFloat(this.value);if(!isFinite(v))return;S.wrist=v;if(v>=10&&v<=30)ensure();syncParts();render()});
-$('ez').addEventListener('input',function(){S.ease=+this.value;ensure();syncParts();render()});
+$('ez').addEventListener('input',function(){S.ease=Math.round(parseFloat(this.value)*10);ensure();syncParts();render()});
 function step(d){var o=options();var i=o.findIndex(function(x){return x.n===S.n});if(i<0)return;i=Math.max(0,Math.min(o.length-1,i+d));S.n=o[i].n;syncParts();render()}
 $('mn').onclick=function(){step(-1)};$('pl').onclick=function(){step(1)};
 $('next').onclick=function(){if(S.n<1)return;ST.stage=2;syncParts();if(ST.scope==='each')loadSel();render()};
