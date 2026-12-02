@@ -34,10 +34,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13p
 <a class="home" href="index.html" id="home">Mulle!</a>
 <div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div>
 <a class="go" id="t1" href="mini-pot.html">Mini pot</a>
-<span class="go alt off" id="t2" aria-disabled="true"><span id="t2n">Bracelet</span><small id="t2s">Coming soon</small></span>
+<a class="go alt" id="t2" href="bracelet.html">Bracelet</a>
 <script src="common.js"></script>
 <script>
-var T={ko:{t1:'미니 화분',t2n:'팔찌',t2s:'준비 중',aLang:'언어'},en:{t1:'Mini pot',t2n:'Bracelet',t2s:'Coming soon',aLang:'Language'}};
+var T={ko:{t1:'미니 화분',t2:'팔찌',aLang:'언어'},en:{t1:'Mini pot',t2:'Bracelet',aLang:'Language'}};
 var L=MULLE.lang();
 function render(){var t=T[L];document.documentElement.lang=L;
 for(var k in t){var el=document.getElementById(k);if(el)el.textContent=t[k]}
