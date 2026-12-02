@@ -171,6 +171,7 @@ header .lang button{color:#6f6f6f}header .lang button[aria-pressed="true"]{color
 #saveBtn{background:var(--acc);color:#111;border-color:transparent}
 .sw{border-radius:50%}
 .shapeBtn{border-color:transparent!important}
+#stageTag.stg{background:none;border-color:transparent;padding:4px 2px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -187,7 +188,7 @@ document.getElementById('pkW').addEventListener('click',function(){go('wheel')})
 ap();pk.hidden=false})();
 </script>
 <header>
-<div class="hl"><h1><a href="index.html" style="color:inherit;text-decoration:none" title="Main" id="logoA">Mulle!</a></h1><span class="pill" id="stageTag">Shaping</span><button class="btn" id="toSample" hidden>Reset to basics</button></div>
+<div class="hl"><h1><a href="index.html" style="color:inherit;text-decoration:none" title="Main" id="logoA">Mulle!</a></h1><a class="pill" id="backMake" href="make.html" data-ko="← 만들기" data-en="← Make" style="text-decoration:none">← Make</a><span class="pill stg" id="stageTag">Shaping</span><button class="btn" id="toSample" hidden>Reset to basics</button></div>
 <div class="acts"><button class="btn" id="fresh">Freehand</button><button class="btn" id="smooth">Smooth</button><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button><button class="btn" id="libBtn">My library</button><button class="btn" id="saveBtn">Save</button><span class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></span><button class="btn primary" id="goDeco">Next step</button><button class="btn primary" id="goResult" hidden>Next step</button></div>
 </header>
 <main>
