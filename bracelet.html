@@ -461,13 +461,37 @@ function decoShell(d){var M=new Mesh(),top=SPEC.TH/2+SPEC.RELIEF,bot=SPEC.TH/2-S
  loops.forEach(function(l){for(var i=0;i<l.length;i++){var a=l[i],b=l[(i+1)%l.length];M.quad([a[0],a[1],bot],[b[0],b[1],bot],[b[0],b[1],top],[a[0],a[1],top],[b[1]-a[1],a[0]-b[0],0])}});
  return M}
 /* 전체 삼각형 목록 (출력 좌표: X=세로, Y=두께(앞면 +), Z=가로 — 파츠를 가로 방향으로 세운 모습) */
-function buildTris(){var n=S.n,w=widthFor(n),hw=w/2,body=bodyMesh(w),ball=ballMesh(),out=[],dx=SPEC.H+4,dy=SPEC.TH+SPEC.RELIEF+3,cols=Math.max(1,Math.floor(180/dx)),cache={},zc=SPEC.BALL/2-SPEC.CUT;
- function put(M,f){M.t.forEach(function(t){out.push([f(t[0]),f(t[1]),f(t[2])])})}
- for(var i=0;i<n;i++){var ox=(i%cols)*dx+SPEC.H/2,oy=Math.floor(i/cols)*dy+SPEC.TH/2+.5,f=function(p){return [p[1]+ox,p[2]+oy,p[0]+hw]};
-  put(body,f);var d=ST.parts[i];if(d){var key=[d.kind,d.ch,d.font,d.size,d.ang].join('|');if(!cache[key])cache[key]=decoShell(d);put(cache[key],f)}}
- var rows=Math.ceil(n/cols),by0=rows*dy+3,bc=Math.max(1,Math.floor(180/(SPEC.BALL+3)));
- for(var b=0;b<2*n;b++){var bx=(b%bc)*(SPEC.BALL+3)+SPEC.BALL/2,by=by0+Math.floor(b/bc)*(SPEC.BALL+3)+SPEC.BALL/2;put(ball,function(p){return [p[0]+bx,p[1]+by,p[2]+zc]})}
- return out}
+/* 출력용 배치: 부품마다 바닥 모양(가로×세로)을 재고, 가장 작은 직사각형 안에 모이도록 배치한다(맥스렉트 방식, 부품 사이 2mm).
+   큰 파츠·공 모두 90° 돌려 놓을 수 있고, 후보 가로폭을 바꿔 가며 가로+세로가 가장 작은 배치를 고른다. */
+var PACK_GAP=2,PACK_MAX=220;
+function packRects(items,W){var free=[{x:0,y:0,w:W,h:1e5}],out=[],g=PACK_GAP;
+ for(var k=0;k<items.length;k++){var it=items[k],bw=it.w+g,bh=it.h+g,best=null;
+  free.forEach(function(r){[[bw,bh,0],[bh,bw,1]].forEach(function(o){if(it.sq&&o[2])return;if(o[0]<=r.w+1e-9&&o[1]<=r.h+1e-9){var sc=Math.min(r.w-o[0],r.h-o[1]),sc2=Math.max(r.w-o[0],r.h-o[1]),ty=r.y+o[1];if(!best||ty<best.ty-1e-9||(Math.abs(ty-best.ty)<1e-9&&(sc<best.sc-1e-9||(Math.abs(sc-best.sc)<1e-9&&sc2<best.sc2))))best={x:r.x,y:r.y,w:o[0],h:o[1],rot:o[2],sc:sc,sc2:sc2,ty:ty}}})});
+  if(!best)return null;out[it.id]={x:best.x,y:best.y,rot:best.rot};
+  var nf=[];free.forEach(function(r){if(best.x>=r.x+r.w-1e-9||best.x+best.w<=r.x+1e-9||best.y>=r.y+r.h-1e-9||best.y+best.h<=r.y+1e-9){nf.push(r);return}
+   if(best.x>r.x+1e-9)nf.push({x:r.x,y:r.y,w:best.x-r.x,h:r.h});if(best.x+best.w<r.x+r.w-1e-9)nf.push({x:best.x+best.w,y:r.y,w:r.x+r.w-best.x-best.w,h:r.h});
+   if(best.y>r.y+1e-9)nf.push({x:r.x,y:r.y,w:r.w,h:best.y-r.y});if(best.y+best.h<r.y+r.h-1e-9)nf.push({x:r.x,y:best.y+best.h,w:r.w,h:r.y+r.h-best.y-best.h})});
+  free=nf.filter(function(a,ia){return !nf.some(function(b,ib){return ib!==ia&&a.x>=b.x-1e-9&&a.y>=b.y-1e-9&&a.x+a.w<=b.x+b.w+1e-9&&a.y+a.h<=b.y+b.h+1e-9&&(ib<ia||a.w*a.h<b.w*b.h-1e-9||!(b.x>=a.x-1e-9&&b.y>=a.y-1e-9&&b.x+b.w<=a.x+a.w+1e-9&&b.y+b.h<=a.y+a.h+1e-9))})})}
+ var uw=0,uh=0;items.forEach(function(it){var o=out[it.id],w=o.rot?it.h:it.w,h=o.rot?it.w:it.h;uw=Math.max(uw,o.x+w);uh=Math.max(uh,o.y+h)});
+ return {pos:out,w:uw,h:uh}}
+function packBest(items){var order=items.slice().sort(function(a,b){return Math.max(b.w,b.h)-Math.max(a.w,a.h)||b.w*b.h-a.w*a.h}),best=null,minW=0;
+ items.forEach(function(it){minW=Math.max(minW,Math.min(it.w,it.h))});
+ for(var W=minW+PACK_GAP;W<=PACK_MAX;W+=1){var r=packRects(order,W);if(!r||r.h>PACK_MAX)continue;var a=r.w+r.h+r.w*r.h*1e-4; /* 가로+세로 합이 가장 작은(=가장 반듯하고 작은) 직사각형, 같으면 넓이가 작은 쪽 */
+  if(!best||a<best.a-1e-9)best={a:a,r:r}}
+ if(!best){best={r:packRects(order,PACK_MAX)}}return best.r}
+function buildTris(){var n=S.n,w=widthFor(n),hw=w/2,body=bodyMesh(w),ball=ballMesh(),out=[],cache={},zc=SPEC.BALL/2-SPEC.CUT,items=[],srcs=[];
+ function bbox(ts){var a=[1e9,1e9],z=[-1e9,-1e9];ts.forEach(function(t){t.forEach(function(v){a[0]=Math.min(a[0],v[0]);a[1]=Math.min(a[1],v[1]);z[0]=Math.max(z[0],v[0]);z[1]=Math.max(z[1],v[1])})});return {x0:a[0],y0:a[1],x1:z[0],y1:z[1]}}
+ var fb=function(p){return [p[1],p[2],p[0]+hw]};
+ for(var i=0;i<n;i++){var ts=[];body.t.forEach(function(t){ts.push([fb(t[0]),fb(t[1]),fb(t[2])])});
+  var d=ST.parts[i];if(d){var key=[d.kind,d.ch,d.font,d.size,d.ang].join('|');if(!cache[key])cache[key]=decoShell(d);cache[key].t.forEach(function(t){ts.push([fb(t[0]),fb(t[1]),fb(t[2])])})}
+  var bb=bbox(ts);srcs.push({ts:ts,bb:bb});items.push({id:srcs.length-1,w:bb.x1-bb.x0,h:bb.y1-bb.y0})}
+ var bt=[];ball.t.forEach(function(t){bt.push([[t[0][0],t[0][1],t[0][2]+zc],[t[1][0],t[1][1],t[1][2]+zc],[t[2][0],t[2][1],t[2][2]+zc]])});var bbb=bbox(bt);
+ for(var b=0;b<2*n;b++){srcs.push({ts:bt,bb:bbb});items.push({id:srcs.length-1,w:bbb.x1-bbb.x0,h:bbb.y1-bbb.y0,sq:true})}
+ var pk=packBest(items),g=PACK_GAP;
+ srcs.forEach(function(s,id){var o=pk.pos[id],bb=s.bb,cw=bb.x1-bb.x0,ch=bb.y1-bb.y0,rot=o.rot,tx=o.x+g/2,ty=o.y+g/2;
+  var f=function(p){var X=p[0]-bb.x0,Y=p[1]-bb.y0;if(rot){var nx=ch-Y,ny=X;X=nx;Y=ny}return [X+tx,Y+ty,p[2]]};
+  s.ts.forEach(function(t){var a=f(t[0]),b2=f(t[1]),c=f(t[2]);out.push([a,b2,c])})}); /* 90° 회전은 방향을 뒤집지 않으므로 삼각형 순서는 그대로 */
+ buildTris.info={w:pk.w-g,h:pk.h-g};return out}
 function stlBlob(){var T=buildTris(),buf=new ArrayBuffer(84+T.length*50),dv=new DataView(buf);
  new TextEncoder().encode('Mulle! bracelet (mm)').forEach(function(b,i){dv.setUint8(i,b)});dv.setUint32(80,T.length,true);var o=84;
  T.forEach(function(t){var a=t[0],b=t[1],c=t[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;
