@@ -158,6 +158,8 @@ main:not(.deco) #bodyA,main:not(.deco) #colBox,main:not(.deco) #bodyB,main:not(.
 #pick .go:hover{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
 #pick .go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #pick .pl{position:absolute;top:14px;right:16px}
+#pick .home{position:absolute;top:14px;left:16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#8a8a8a;text-decoration:none;font-weight:600}
+#pick .home:hover{color:var(--ink)}
 .lang,#pick .pl{display:inline-flex;align-items:center;gap:0;padding:3px;border-radius:999px;background:#eee;font-size:11px;letter-spacing:.08em}
 .lang button,#pick .pl button{border:0;border-radius:999px;background:transparent;padding:0 10px;min-height:28px;min-width:40px;cursor:pointer;font:inherit;font-size:11px;letter-spacing:.08em;color:#6f6f6f;text-transform:none}
 .lang button[aria-pressed="true"],#pick .pl button[aria-pressed="true"]{color:#111;text-decoration:none;background:#b1f2d6}
@@ -173,7 +175,7 @@ header .lang button{color:#6f6f6f}header .lang button[aria-pressed="true"]{color
 </head>
 <body>
 <script src="common.js"></script>
-<div id="pick" hidden><div class="pl" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div><button class="go" id="pkW" type="button">Spin the wheel</button><button class="go alt" id="pkD" type="button">Designer mode</button></div>
+<div id="pick" hidden><a class="home" href="index.html">Mulle!</a><div class="pl" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div><button class="go" id="pkW" type="button">Spin the wheel</button><button class="go alt" id="pkD" type="button">Designer mode</button></div>
 <script>
 /* 첫 화면(Make) 다음 단계: 물레 돌리기 / 디자이너 모드 고르기. 주소에 mode가 없으면 보여 준다 */
 (function(){var q=new URLSearchParams(location.search);if(q.get('mode')||q.has('admin'))return;
