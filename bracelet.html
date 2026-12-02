@@ -139,11 +139,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 </div>
 <div class="stack" id="p2" hidden>
 <div>
-<h2 id="hS"></h2>
-<div class="pre" id="scope"></div>
-</div>
-<div>
 <h2 id="hD"></h2>
+<div class="pre" id="scope"></div>
 <div class="pre" id="tools"></div>
 <div id="shapeBox"><div class="pre" id="shapes"></div></div>
 <div id="textBox" hidden><div class="pre" id="lfont"></div><div class="pre" id="lcase"></div><div class="lgrid" id="lgrid"></div></div>
@@ -235,7 +232,7 @@ function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch
 /* ===== 화면 ===== */
 function clampDeco(){if(S.n<1)return;var mx=maxSize();if(ST.size>mx)ST.size=mx;ST.parts.forEach(function(d){if(d&&d.size>mx)d.size=mx})}
 function render(){clampDeco();var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.documentElement.lang=L;
- ['h1','h2','hE','hC','hR','lRd','h3','hS','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
+ ['h1','h2','hE','hC','hR','lRd','h3','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
  $('back').innerHTML=t.home;$('next').textContent=t.next;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
  $('stageTag').textContent=ST.stage===1?t.st1:t.st2;$('hint').textContent=ST.stage===1?t.hint1:t.hint2;
  $('p1').hidden=ST.stage!==1;$('p2').hidden=ST.stage!==2;
@@ -280,15 +277,15 @@ var mctx=document.createElement('canvas').getContext('2d'),capR={};
 function capRatio(f){if(!capR[f]){mctx.font='600 100px '+FAMS[f];capR[f]=(mctx.measureText('H').actualBoundingBoxAscent||72)/100}return capR[f]}
 /* 장식 하나를 그린다. 좌표계: 가운데가 (0,0), 단위 mm, 위쪽이 +y. 크기 size는 모양의 한 변, 글자는 대문자 높이 */
 function paintDeco(x,d,C,lo){
- var dk=(C.part[0]+C.part[1]+C.part[2])<330,fill=dk?'rgb('+C.part.map(function(v){return Math.min(255,Math.round(v+34))}).join(',')+')':rgb(C.part,.96),shd=dk?'rgba(255,255,255,.2)':'rgba(0,0,0,.28)',wall=rgb(C.part,dk?.55:.7);
+ var dk=(C.part[0]+C.part[1]+C.part[2])<330,fill=dk?'rgb('+C.part.map(function(v){return Math.min(255,Math.round(v+12))}).join(',')+')':rgb(C.part,.96),shd=dk?'rgba(255,255,255,.1)':'rgba(0,0,0,.28)',wall=rgb(C.part,dk?.55:.7);
  function one(top){x.save();
   if(d.kind==='text'){x.scale(1,-1);x.rotate(d.ang);var em=d.size/capRatio(d.font);x.font='600 '+em+'px '+FAMS[d.font];x.textBaseline='alphabetic';var m=x.measureText(d.ch),ox=-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,oy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
    if(!top){x.fillStyle=wall;x.fillText(d.ch,ox,oy);x.lineWidth=.5;x.strokeStyle=wall;x.strokeText(d.ch,ox,oy)}
-   else{if(!lo){x.fillStyle=shd;x.fillText(d.ch,ox+.35,oy+.35)}x.fillStyle=fill;x.fillText(d.ch,ox,oy);x.lineWidth=.22;x.strokeStyle=C.edge;x.strokeText(d.ch,ox,oy)}}
+   else{if(!lo){x.fillStyle=shd;x.fillText(d.ch,ox+.35,oy+.35)}x.fillStyle=fill;x.fillText(d.ch,ox,oy);x.lineWidth=.22;x.strokeStyle=dk?'rgba(255,255,255,.16)':C.edge;x.strokeText(d.ch,ox,oy)}}
   else{var O=unitOutline(d.kind),cs=Math.cos(d.ang),sn=Math.sin(d.ang),P=O.map(function(p){return [(p[0]*cs+p[1]*sn)*d.size,(-p[0]*sn+p[1]*cs)*d.size]});
    function path(dx,dy){x.beginPath();P.forEach(function(p,k){k?x.lineTo(p[0]+dx,p[1]+dy):x.moveTo(p[0]+dx,p[1]+dy)});x.closePath()}
    if(!top){path(0,0);x.fillStyle=wall;x.fill();x.lineWidth=.5;x.strokeStyle=wall;x.stroke()}
-   else{if(!lo){path(.35,-.35);x.fillStyle=shd;x.fill()}path(0,0);x.fillStyle=fill;x.fill();x.lineWidth=.22;x.strokeStyle=C.edge;x.stroke()}}
+   else{if(!lo){path(.35,-.35);x.fillStyle=shd;x.fill()}path(0,0);x.fillStyle=fill;x.fill();x.lineWidth=.22;x.strokeStyle=dk?'rgba(255,255,255,.16)':C.edge;x.stroke()}}
   x.restore()}
  x.save();
  if(lo){var N=6;for(var k=0;k<N;k++){x.save();x.translate(lo[0]*k/N,lo[1]*k/N);one(false);x.restore()}x.translate(lo[0],lo[1])}
