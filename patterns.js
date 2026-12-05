@@ -23,7 +23,7 @@ function blur(A,w,h,r){var B=new Float32Array(w*h),C=new Float32Array(w*h),x,y,s
  for(x=0;x<w;x++){s=0;for(y=-r;y<=r;y++)s+=B[Math.min(h-1,Math.max(0,y))*w+x];for(y=0;y<h;y++){C[y*w+x]=s/(2*r+1);s+=B[Math.min(h-1,y+r+1)*w+x]-B[Math.max(0,y-r)*w+x]}}return C}
 /* 높이장: fw×fh mm 크기로 놓았을 때. D는 표면 기준 높이(mm, 그림 밖은 -0.4까지 벽 속으로 내려감), SD는 윤곽까지 거리(안쪽 +) */
 function field(id,fw,fh,gmin){var key=id+'|'+fw.toFixed(3)+'|'+fh.toFixed(3)+'|'+(gmin||0);if(FC[key])return FC[key];var p=byId(id),im=IMG[id];if(!p||!im)return null;
- var g=Math.max(gmin||0,Math.min(.12,Math.max(.05,Math.max(fw,fh)/110))),pad=.8,nx=Math.ceil((fw+2*pad)/g),ny=Math.ceil((fh+2*pad)/g),N=nx*ny;
+ var g=Math.max(gmin||0,Math.min(.1,Math.max(.045,Math.max(fw,fh)/170))),pad=.8,nx=Math.ceil((fw+2*pad)/g),ny=Math.ceil((fh+2*pad)/g),N=nx*ny;
  var cv=document.createElement('canvas');cv.width=nx;cv.height=ny;var c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,nx,ny);c.imageSmoothingQuality='high';
  c.drawImage(im,(nx-fw/g)/2,(ny-fh/g)/2,fw/g,fh/g);var a=c.getImageData(0,0,nx,ny).data,gO=new Float64Array(N),gI=new Float64Array(N),i;
  for(i=0;i<N;i++){var cov=1-a[i*4]/255;if(cov>=.999){gO[i]=0;gI[i]=1e9}else if(cov<=.001){gO[i]=1e9;gI[i]=0}else{var t=.5-cov;gO[i]=t>0?t*t:0;gI[i]=t<0?t*t:0}}
@@ -34,7 +34,8 @@ function field(id,fw,fh,gmin){var key=id+'|'+fw.toFixed(3)+'|'+fh.toFixed(3)+'|'
  var rb=Math.max(1,Math.round(.08/g)),ws=blur(blur(wl,nx,ny,2*rb),nx,ny,2*rb),db=blur(blur(d,nx,ny,rb),nx,ny,rb),h=new Float32Array(N);
  for(i=0;i<N;i++){if(SD[i]<=0)continue;var w=Math.max(Math.min(wl[i],ws[i]*1.15),g*.5),rr=Math.min(w,sMM),u=Math.min(1,Math.max(0,Math.min(d[i]*1.5,db[i]))/rr),sc=Math.sqrt(Math.min(1,w/1));h[i]=p.H*sc*(1-(1-u)*(1-u)*(1-u))}
  h=blur(blur(blur(h,nx,ny,rb),nx,ny,rb),nx,ny,2*rb);for(k=0,m=Math.round(p.soft/20);k<m;k++)h=blur(h,nx,ny,2*rb);
- var D=new Float32Array(N);for(i=0;i<N;i++)D[i]=SD[i]>=0?h[i]:Math.max(-.4,SD[i]*1.5);
+ /* 윤곽에서 높이가 0부터 매끈하게 올라가도록 (흐림 처리로 가장자리에 생긴 턱을 없앤다) → 계단 무늬 없이 둥근 테두리 */
+ var rs=Math.max(1,Math.round(.07/g));SD=blur(blur(blur(SD,nx,ny,rs),nx,ny,rs),nx,ny,rs);var e=Math.max(.22,2.5*g),D=new Float32Array(N);for(i=0;i<N;i++){var sv=SD[i];if(sv>=0){var t2=Math.min(1,sv/e);D[i]=h[i]*t2*t2*(3-2*t2)}else D[i]=Math.max(-.4,sv*1.5)}
  var o={nx:nx,ny:ny,g:g,D:D,SD:SD,H:p.H};FC[key]=o;return o}
 /* 놓을 크기: 긴 쪽이 size(mm)가 되게 */
 function dims(id,size){var p=byId(id),k=size/Math.max(p.w,p.h);return [p.w*k,p.h*k]}
