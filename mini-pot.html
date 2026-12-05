@@ -101,6 +101,7 @@ main.deco #resA{display:contents}
 #ord .box{max-width:480px;max-height:92vh;overflow-y:auto}#ord h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}#ord .acts{flex-wrap:wrap}#ord .st{font-size:11.5px;color:var(--mute);line-height:1.55;margin:0 0 12px}
 main:not(.deco) .panel>div{display:contents}main:not(.deco) #bodyB{order:0}main:not(.deco) #colBox{order:1}main:not(.deco) #bodyA{order:2}
 #fresh,#smooth{display:none!important}
+#pats .btn.pat{min-width:44px;min-height:44px;padding:4px;display:inline-flex;align-items:center;justify-content:center}#pats .btn.pat img{height:32px;width:auto;display:block}
 .note:empty{display:none}
 header #toSample{margin-left:6px}
 header #goDeco,header #goResult{position:fixed;right:34px;bottom:62px;z-index:6;min-height:34px;padding:0 14px;font-size:12px;font-weight:400;letter-spacing:.05em;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -181,6 +182,7 @@ main:not(.deco) .panel>#navBox{display:flex}
 </head>
 <body>
 <script src="common.js"></script>
+<script src="patterns.js"></script>
 <div id="pick" hidden><a class="home" href="index.html">Mulle!</a><div class="pl" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div><button class="go" id="pkW" type="button">Spin the wheel</button><button class="go alt" id="pkD" type="button">Designer mode</button></div>
 <script>
 /* 첫 화면(Make) 다음 단계: 물레 돌리기 / 디자이너 모드 고르기. 주소에 mode가 없으면 보여 준다 */
@@ -205,7 +207,7 @@ ap();pk.hidden=false})();
 <div id="bodyA" hidden><h2 id="smpH" hidden></h2></div>
 <div id="resA" hidden><div id="soilBox"><h2>Filling</h2><div class="pre" id="soilPick"></div></div><div id="plantBox"><h2>Plant</h2><div class="pre" id="plantPick"></div><div class="pre" style="margin-top:10px"><button class="btn" id="reroll">Shuffle</button></div></div></div>
 <div id="decoA" hidden><h2 id="decoH">Decoration</h2><div id="dialRow"><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas><div id="sizeBox"><div id="dsl"></div></div></div><div class="pre" id="tools" role="group" aria-label="Decor tools" style="margin-bottom:10px"></div>
-<div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div></div>
+<div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="patPick" hidden style="flex:1;min-width:200px"><div class="pre" id="pats"></div></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div></div></div>
 </div>
 <p class="note" id="ptNote">Relief height is fixed at 1.2mm.</p>
 <p class="note" id="eraseNote" hidden>Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)</p>
@@ -781,7 +783,8 @@ function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()
 /* ---------- 장식 단계 (양각: 별·하트) ---------- */
 const REL=1.2,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
 const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
-let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
+let dpat='p_nstar';const PATS=window.MULLE_PATS||{LIST:[],isPat:()=>false,load:c=>c&&c(),ready:()=>false};const isTL=k=>k==='text'||PATS.isPat(k);
+let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12,pat:PATS.LIST[0]?Math.max(6,Math.round(Math.max(PATS.LIST[0].w,PATS.LIST[0].h))):13},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
 const WH=()=>wph===1?Tr('점토를 좌우로 끌면 둘레 전체가 같이 변해요. 화분 높이는 아래 슬라이더로 정해 두세요. 벽 3mm · 바닥 4mm 고정.','Drag the clay sideways to shape the whole ring. Set the pot height with the slider below. Wall 3mm, floor 4mm fixed.'):Tr('누른 자리만 밀리거나 늘어나요. 좌우로 끌어 눌러 주세요. 높이는 그대로예요. 벽 3mm · 바닥 4mm 고정.','Only the spot you press moves. Drag sideways to shape, up/down for height. Wall 3mm, floor 4mm fixed.');
 const setSum=()=>{$('sum').textContent=stage==='body'?(WHEEL?(wNote||WH())+'\n':'')+dimsMsg:dmsg};
@@ -905,9 +908,11 @@ const LRC=new Map();
 function localRelief(kind,size,ang,ch,font){
  const key=kind+'|'+(ch||'')+'|'+(font||'')+'|'+size+'|'+ang.toFixed(4);
  if(LRC.has(key)){const v=LRC.get(key);LRC.delete(key);LRC.set(key,v);return v}
- const out=kind==='text'?textRelief(ch,size,ang,font):shapeRelief(kind,size,ang);
+ const out=kind==='text'?textRelief(ch,size,ang,font):PATS.isPat(kind)?patRelief(kind,size,ang):shapeRelief(kind,size,ang);
  LRC.set(key,out);if(LRC.size>10)LRC.delete(LRC.keys().next().value);return out;
 }
+/* 그림 문양: 긴 쪽이 size(mm)가 되게 놓는다 (patterns.js) */
+function patRelief(kind,size,ang){const fd=PATS.dims(kind,size);return PATS.relief(kind,fd[0],fd[1],ang)||shapeRelief('circle',size,ang)}
 const LR=c=>localRelief(c.kind,c.size,c.ang,c.ch,c.font);
 function shapeRelief(kind,size,ang){
  const O=unitOutline(kind),cs=Math.cos(ang),sn=Math.sin(ang),raw=[];
@@ -1038,7 +1043,7 @@ function check(c){
   let dy=e.s0-c.s0;
   if(WHEEL&&WF&&wph===2&&!isRect()){const w2=wDelta(c.th,atArc(c.s0).y,e.th,atArc(e.s0).y);dx=w2[0];dy=w2[1]}
   if(Math.hypot(dx,dy)>Rc+Re+GAP)continue;
-  const hit=(c.kind==='text'||e.kind==='text')?(gapHit(Lc,Le,dx,dy)||gapHit(Le,Lc,-dx,-dy)):polysTouch(P,Pe.map(p=>[p[0]+dx,p[1]+dy]),GAP);
+  const hit=(isTL(c.kind)||isTL(e.kind))?(gapHit(Lc,Le,dx,dy)||gapHit(Le,Lc,-dx,-dy)):polysTouch(P,Pe.map(p=>[p[0]+dx,p[1]+dy]),GAP);
   if(hit)return Tr('다른 장식과 겹쳐서 놓을 수 없어요.','Overlaps another decoration.');
  }
  return null;
@@ -1085,18 +1090,18 @@ function pickDeco(e){
  const ho=outerMesh?rc.intersectObject(outerMesh,false):[];if(ho.length&&ho[0].distance<hs[0].distance-.5)return null;
  return hs[0].object.userData.id;
 }
-const curKind=()=>tool==='text'?'text':dk;
+const curKind=()=>tool==='text'?'text':tool==='pat'?dpat:dk;
 function markList(){return;[...$('dlist').children].forEach(r=>{if(r.dataset.id)r.dataset.hl=(tool==='erase'&&+r.dataset.id===eraseId)?'1':'0'})}
 const fontTitle=()=>Tr('글자 ('+(dfont==='sans'?'산세리프체':'세리프체')+') · 한 글자씩 놓아요','Letter ('+(dfont==='sans'?'sans-serif':'serif')+') · one at a time');
 function setTool(t){
  if(tool==='place'||tool==='text')tsz[tool]=dsize;
  tool=t;pv=null;pvPending=false;eraseId=null;
- if(t!=='erase'){dsize=tsz[t];const el=$('s_dsize');el.min=t==='place'?(SMIN[dk]||6):6;el.max=t==='text'?30:40;dsize=Math.max(+el.min,dsize);el.value=dsize;$('o_dsize').textContent=dsize+'mm';$('dsl').querySelector('label').firstChild.nodeValue=Tr(t==='text'?'글자 크기':'모양 크기',t==='text'?'Letter size':'Shape size')}
+ if(t!=='erase'){dsize=tsz[t];const el=$('s_dsize');el.min=t==='place'?(SMIN[dk]||6):6;el.max=t==='text'?30:40;dsize=Math.max(+el.min,dsize);el.value=dsize;$('o_dsize').textContent=dsize+'mm';$('dsl').querySelector('label').firstChild.nodeValue=Tr(t==='text'?'글자 크기':t==='pat'?'문양 크기':'모양 크기',t==='text'?'Letter size':t==='pat'?'Pattern size':'Shape size')}
  [...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
  $('placeTools').hidden=t==='erase';$('ptNote').hidden=t==='erase';$('dsl').hidden=t==='erase';$('sizeBox').hidden=false;$('dialRow').hidden=t==='erase';$('eraseNote').hidden=t!=='erase';
- $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';
- $('ptTitle').hidden=t==='place';$('ptTitle').textContent=Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
- $('ptNote').textContent=t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.2mm로 고정이에요.','Relief height is fixed at 1.2mm.');
+ $('shapes').hidden=t!=='place';$('textPick').hidden=t!=='text';$('patPick').hidden=t!=='pat';if(t==='pat')renderPats();
+ $('ptTitle').hidden=t==='place';$('ptTitle').textContent=t==='pat'?Tr('그림 문양 (볼록하게 솟아요) · 각도는 동그란 손잡이를 돌려요','Drawn pattern (puffs up) · Turn the dial to rotate'):Tr(t==='text'?fontTitle():'장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요',t==='text'?fontTitle():'Shape (embossed) · Turn the dial to rotate');
+ $('ptNote').textContent=t==='pat'?Tr('문양 크기는 긴 쪽 길이(mm)예요. 퍼프 프린트처럼 부드럽게 볼록해지고, 높이는 문양마다 정해져 있어요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Pattern size is the longer side in mm. It puffs up softly like puff print; each pattern has its own height. Green = can place. Red = cannot.'):t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.2mm로 고정이에요.','Relief height is fixed at 1.2mm.');
  drawShp();renderPreview();
 }
 function hover(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
@@ -1166,11 +1171,13 @@ $('goResult').addEventListener('click',()=>setStage('result'));
 $('backDeco').addEventListener('click',()=>{setStage('decorate');requestAnimationFrame(fit)});
 
 /* 장식 도구 UI */
-[['place','Shapes','모양'],['text','Letters','글자'],['erase','Eraser','지우개']].forEach(([t,n,ko])=>{
+[['place','Shapes','모양'],['text','Letters','글자'],['pat','Patterns','문양'],['erase','Eraser','지우개']].forEach(([t,n,ko])=>{
  const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.t=t;if(t==='erase')b.style.marginLeft='auto';b.setAttribute('aria-pressed',String(t===tool));
  b.addEventListener('click',()=>setTool(t));$('tools').appendChild(b);
 });
 /* 선택한 장식의 크기·각도 미리보기 (틀 한 변 = 44mm) */
+function renderPats(){const g=$('pats');g.innerHTML='';PATS.LIST.forEach(p=>{const b=document.createElement('button');b.className='btn pat';b.title=Tr(p.ko,p.en);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(p.id===dpat));const im=document.createElement('img');im.src=p.src;im.alt='';b.appendChild(im);
+ b.addEventListener('click',()=>{if(!PATS.ready(p.id))return;dpat=p.id;{const el=$('s_dsize');dsize=clamp(Math.round(Math.max(p.w,p.h)),+el.min,+el.max);tsz.pat=dsize;el.value=dsize;$('o_dsize').textContent=dsize+'mm'}[...g.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawShp();renderPreview()});g.appendChild(b)})}
 function drawShp(){
  const cv=$('shp'),d=devicePixelRatio||1,W=150;if(cv.width!==W*d){cv.width=W*d;cv.height=W*d}
  const g=cv.getContext('2d'),cs=getComputedStyle(document.documentElement),k=2.5,C=W/2,RR=64;
@@ -1180,7 +1187,8 @@ function drawShp(){
  g.lineWidth=1;g.beginPath();g.moveTo(C,C-RR+8);g.lineTo(C,C-RR-8);g.stroke();
  g.beginPath();g.moveTo(C-50,C);g.lineTo(C+50,C);g.moveTo(C,C-50);g.lineTo(C,C+50);g.stroke();
  g.fillStyle=cs.getPropertyValue('--acc');g.globalAlpha=.85;
- if(tool==='text'){const m=glyphMetrics(dch,dsize,k,dfont);g.save();g.translate(C,C);g.rotate(-dang*Math.PI/180);g.font=fontStr(m.em,dfont);g.fillText(dch,-(m.right-m.left)/2,(m.asc-m.desc)/2);g.restore()}
+ if(tool==='pat'){const fd=PATS.dims(dpat,dsize),im=PATS.shadeImg(dpat,fd[0],fd[1],[177,242,214]);if(im){g.save();g.translate(C,C);g.rotate(-dang*Math.PI/180);g.globalAlpha=1;g.drawImage(im.cv,-im.w*k/2,-im.h*k/2,im.w*k,im.h*k);g.restore()}}
+ else if(tool==='text'){const m=glyphMetrics(dch,dsize,k,dfont);g.save();g.translate(C,C);g.rotate(-dang*Math.PI/180);g.font=fontStr(m.em,dfont);g.fillText(dch,-(m.right-m.left)/2,(m.asc-m.desc)/2);g.restore()}
  else{const L=localRelief(dk,dsize,dang*Math.PI/180).loc;g.beginPath();L.forEach((p,i)=>{const x=C+p[0]*k,y=C-p[1]*k;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()}
  g.globalAlpha=1;
  const a=(90+dang)*Math.PI/180,kx=C+RR*Math.cos(a),ky=C-RR*Math.sin(a);
@@ -1460,7 +1468,7 @@ function stlBlob(){
 let orderId=(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())})();
 function orderText(f){
  const hi=holeInfo(G),col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col),cn=(sw?sw.dataset.sk+' ('+sw.dataset.sn+')':'직접 선택')+' · 컬러칩 '+col.toUpperCase();
- const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':({star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'}[d.kind]||'모양')+' '+d.size+'mm');
+ const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':PATS.isPat(d.kind)?'그림 문양 '+PATS.name(d.kind,'ko')+' '+d.size+'mm (높이 '+PATS.byId(d.kind).H+'mm)':({star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'}[d.kind]||'모양')+' '+d.size+'mm');
  const maxD=Math.round(Math.max(...G.out.map(p=>p[0]))*2);
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
   '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형')+(isStretch()?(isSq()?' · 직사각형으로 늘림':' · 타원형으로 늘림(양 끝이 둥근 길쭉한 모양)'):''),(isStretch()?'- 가로(X) × 세로(Y): '+(maxD+2*S.ex)+' × '+(maxD+2*S.ez)+'mm':'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm'),'- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
@@ -1650,7 +1658,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
  if(['basil','succ','pep','till','flower','none'].includes(r.plant))plantKind=r.plant;
  plantPct=num(r.plantPct,60,130,100);soilPct=num(r.soilPct,50,92,80);seed=num(r.seed,1,9999,1);
  renderPre();sync();
- const list=(Array.isArray(d.decos)?d.decos:[]).slice(0,60).filter(x=>x&&['text','star','heart','circle','square','tri','dia','sun','cloud','flower'].includes(x.kind)&&Number.isFinite(+x.th)&&Number.isFinite(+x.s0)&&Number.isFinite(+x.size)&&Number.isFinite(+x.ang));
+ const list=(Array.isArray(d.decos)?d.decos:[]).slice(0,60).filter(x=>x&&(['text','star','heart','circle','square','tri','dia','sun','cloud','flower'].includes(x.kind)||PATS.isPat(x.kind))&&Number.isFinite(+x.th)&&Number.isFinite(+x.s0)&&Number.isFinite(+x.size)&&Number.isFinite(+x.ang));
  const target=['body','decorate','result'].includes(d.stage)?d.stage:'body';
  if(list.length||target!=='body'){
   setStage('decorate');
@@ -1761,6 +1769,7 @@ function applyHide(h){
  renderPre();syncColorUI();glossLabels();
 }
 try{const c=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(c)applyHide(c)}catch(e){}
+PATS.load(()=>{LRC.clear();if(tool==='pat'){renderPats();drawShp()}if(decos.some(d=>PATS.isPat(d.kind))){placedGrp.children.forEach(m=>{const d=decos.find(x=>x.id===m.userData.id);if(d&&PATS.isPat(d.kind)){m.geometry.dispose();m.geometry=reliefGeom(d)}})}});
 /* 다른 모드에서 불러오기를 눌러 이 페이지로 넘어왔으면 그 디자인을 이어서 불러온다 */
 try{const pd=sessionStorage.getItem('mulle_pend');if(pd){sessionStorage.removeItem('mulle_pend');restore(JSON.parse(pd))}}catch(e){}
 if(ORDER_URL)fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{if(j&&j.ok)CLOSED=!!j.closed;if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}}}).catch(()=>{});
