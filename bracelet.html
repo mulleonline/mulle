@@ -598,6 +598,12 @@ function loadDesign(data,reopen){askYN(X2('지금 작업 중인 내용은 사라
  if(!yes){if(reopen)reopen();return}
  if(!restore(data))askYN(X2('이 디자인은 불러올 수 없어요.','This design cannot be loaded.'),X2('닫기','Close'),X2('확인','OK'))})}
 function thumbUrl(){draw3();var c=$('c3'),z=160,t=document.createElement('canvas');t.width=t.height=z;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,z,z);var k=Math.min(z/c.width,z/c.height);g.drawImage(c,(z-c.width*k)/2,(z-c.height*k)/2,c.width*k,c.height*k);return t.toDataURL('image/jpeg',.7)}
+/* 주문이 접수되면 그 디자인을 이 기기의 내 보관함에 저장하고, 불러오기 코드도 만들어 둔다 (실패해도 주문에는 영향 없음) */
+function autoSaveOrder(oid){try{
+ var data=snap(),item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:X2('주문 ','Order ')+oid,t:Date.now(),thumb:thumbUrl(),data:data,code:''};
+ if(!libWrite([item].concat(libRead()).slice(0,30)))return;
+ postJ({action:'libSave',data:JSON.stringify(data)}).then(function(j){if(j&&j.ok&&j.code){var a=libRead(),x=a.filter(function(y){return y.id===item.id})[0];if(x){x.code=j.code;libWrite(a)}}}).catch(function(){});
+}catch(e){}}
 function openSave(){var m=modal(),B=m.B,close=m.close;
  B.append(mk('h3',X2('디자인 저장','Save design')),mk('p',X2('이 기기의 내 보관함에 저장하고, 다른 기기에서 불러올 수 있는 6자리 코드도 만들어 드려요. 이름·연락처·주소는 저장되지 않아요.','Saved to My library on this device, plus a 6-character code to open it on another device. Name, contact and address are not stored.'),'st'));
  var lab=mk('label',null,'fld');lab.appendChild(mk('span',X2('저장 이름','Name')));var nm=mk('input');nm.maxLength=30;nm.value=X2('내 팔찌 ','My bracelet ')+(libRead().length+1);lab.appendChild(nm);B.appendChild(lab);
@@ -676,7 +682,8 @@ function confirmOrder(f){var m=ordBox(),B=m.B;B.append(mk('h3',X2('주문 정보
   setTimeout(function(){var b64Promise;try{var blob=stlBlob();b64Promise=new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(blob)})}catch(e){b64Promise=Promise.reject(e)}
    b64Promise.then(function(b64){var w=widthFor(S.n);return postJ({kind:'bracelet',thumb:thumbB64(),orderId:orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:ST.color,summary:'팔찌 · 둘레 '+S.wrist+'cm · 큰 파츠 '+S.n+'개 ('+w.toFixed(1)+'mm) · 공 '+(2*S.n)+'개 · 장식 '+ST.parts.filter(Boolean).length+'개',text:orderText(f),stl:b64,imgs:orderImages()})}).then(function(j){
     if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
-    OF=null;orderId=orderId+'x';var mm=ordBox(),BB=mm.B;BB.append(mk('h3',X2('접수됐어요','Order received')),mk('p',X2('주문서가 접수됐어요. 확인 후 연락처로 입금 안내를 드려요. 입금자명은 주문자 이름과 같아야 해요.','Your order has been received. We will contact you with payment details. The depositor name must match the name on the order.'),'st'));
+    var oid=String(j.orderId||orderId);autoSaveOrder(oid);
+    OF=null;orderId=orderId+'x';var mm=ordBox(),BB=mm.B,dn=mk('p',X2('주문번호: '+oid+'\n\n주문서가 접수됐어요. 확인 후 연락처로 입금 안내를 드려요. 입금자명은 주문자 이름과 같아야 해요.\n\n주문한 디자인은 「내 보관함」에 자동으로 저장했어요.','Order number: '+oid+'\n\nYour order has been received. We will contact you with payment details. The depositor name must match the name on the order.\n\nYour design has been saved to "My library" automatically.'),'st');dn.style.whiteSpace='pre-line';BB.append(mk('h3',X2('접수됐어요','Order received')),dn);
     var a2=mk('div',null,'acts'),ok=mk('button',X2('확인','OK'),'btn primary');a2.appendChild(ok);BB.appendChild(a2);ok.onclick=mm.close}).catch(function(){go.disabled=false;bk.disabled=false;msg.textContent=X2('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')})},30)}}
 
 
