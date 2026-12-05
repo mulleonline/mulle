@@ -173,8 +173,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div class="dial"><canvas id="dial" width="168" height="168" tabindex="0" aria-label="rotate"></canvas><div><div class="angv"><output id="oAng">0°</output></div><div class="pre" style="margin:6px 0"><button class="btn" id="a45" type="button">+45°</button><button class="btn" id="a90" type="button">+90°</button></div><div class="note" id="nDial" style="margin:0"></div></div></div>
 <button class="btn wide" id="clr" type="button"></button>
 <p class="note" id="nDeco"></p>
-<button class="btn wide" id="cap" type="button" style="margin-top:10px"></button>
-<p class="note" id="nCap" aria-live="polite"></p>
 </div>
 <div class="navb"><button class="btn primary wide" id="next2" type="button"></button><button class="btn wide" id="prev" type="button" style="margin-top:8px"></button></div>
 </div>
@@ -185,6 +183,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div class="pre" id="pvMode"></div>
 <div class="inl" id="pvPart" hidden><label id="lPvPart"></label><div class="cnt"><button class="btn" id="pvPrev" type="button" aria-label="-">&minus;</button><output id="oPvPart"></output><button class="btn" id="pvNext" type="button" aria-label="+">+</button></div></div>
 <button class="btn wide" id="pvReset" type="button" style="margin-top:10px"></button>
+<button class="btn wide" id="cap" type="button" style="margin-top:10px"></button>
+<p class="note" id="nCap" aria-live="polite"></p>
 </div>
 <div class="navb"><button class="btn primary wide" id="order" type="button"></button><button class="btn wide" id="prev3" type="button" style="margin-top:8px"></button></div>
 </div>
@@ -769,9 +769,11 @@ function capView(url){var o=document.createElement('div');o.setAttribute('role',
  var b=document.createElement('button');b.type='button';b.className='btn primary';b.textContent=X2('닫기','Close');b.addEventListener('click',function(){o.remove()});o.addEventListener('click',function(e){if(e.target===o)o.remove()});o.append(im,p2,b);document.body.appendChild(o);b.focus()}
 function capMsg(k){var e=$('nCap');if(e)e.textContent=k?T[L][k]:''}
 $('cap').addEventListener('click',function(){
- draw3();var src=$('c3'),c=document.createElement('canvas');c.width=src.width;c.height=src.height;var g=c.getContext('2d'),vs=getComputedStyle(document.querySelector('.stage'));
+ /* 미리보기(3단계)의 실제 입체 화면을 그대로 찍는다. 3D를 못 쓰는 기기면 기존 3D 그림으로 대신한다 */
+ var gl3=!!(PV.R&&PV.scene&&PV.cam&&!$('v3').hidden);if(gl3)PV.R.render(PV.scene,PV.cam);else draw3();
+ var src=gl3?PV.R.domElement:$('c3'),c=document.createElement('canvas');c.width=src.width;c.height=src.height;var g=c.getContext('2d'),vs=getComputedStyle(gl3?$('v3'):document.querySelector('.stage'));
  g.fillStyle=vs.backgroundColor||'#fafafa';g.fillRect(0,0,c.width,c.height);
- var k=c.width/Math.max(1,src.clientWidth),st=24*k,lw=Math.max(1,Math.round(k));if(!document.querySelector('.stage').classList.contains('nogrid')){g.fillStyle=vs.getPropertyValue('--grid').trim()||'rgba(0,0,0,.05)';for(var x=0;x<c.width;x+=st)g.fillRect(Math.round(x),0,lw,c.height);for(var y=0;y<c.height;y+=st)g.fillRect(0,Math.round(y),c.width,lw)}
+ var k=c.width/Math.max(1,src.clientWidth),st=24*k,lw=Math.max(1,Math.round(k));if(!gl3&&!document.querySelector('.stage').classList.contains('nogrid')){g.fillStyle=vs.getPropertyValue('--grid').trim()||'rgba(0,0,0,.05)';for(var x=0;x<c.width;x+=st)g.fillRect(Math.round(x),0,lw,c.height);for(var y=0;y<c.height;y+=st)g.fillRect(0,Math.round(y),c.width,lw)}
  g.drawImage(src,0,0);
  var d=new Date(),z=function(n){return String(n).padStart(2,'0')},name='mulle-bracelet-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())+'.png',url='',blob=null;
  try{url=c.toDataURL('image/png');var bs=atob(url.split(',')[1]),u=new Uint8Array(bs.length);for(var i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);blob=new Blob([u],{type:'image/png'})}catch(e){}
