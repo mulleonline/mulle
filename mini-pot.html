@@ -783,7 +783,7 @@ function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()
 /* ---------- 장식 단계 (양각: 별·하트) ---------- */
 const REL=1.2,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
 const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
-let dpat='p_nstar';const PATS=window.MULLE_PATS||{LIST:[],isPat:()=>false,load:c=>c&&c(),ready:()=>false};const isTL=k=>k==='text'||PATS.isPat(k);
+let dpat=null;const PATS=window.MULLE_PATS||{LIST:[],isPat:()=>false,load:c=>c&&c(),ready:()=>false};const isTL=k=>k==='text'||PATS.isPat(k);if(!dpat&&PATS.LIST[0])dpat=PATS.LIST[0].id;
 let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12,pat:PATS.LIST[0]?Math.max(6,Math.round(Math.max(PATS.LIST[0].w,PATS.LIST[0].h))):13},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
 const WH=()=>wph===1?Tr('점토를 좌우로 끌면 둘레 전체가 같이 변해요. 화분 높이는 아래 슬라이더로 정해 두세요. 벽 3mm · 바닥 4mm 고정.','Drag the clay sideways to shape the whole ring. Set the pot height with the slider below. Wall 3mm, floor 4mm fixed.'):Tr('누른 자리만 밀리거나 늘어나요. 좌우로 끌어 눌러 주세요. 높이는 그대로예요. 벽 3mm · 바닥 4mm 고정.','Only the spot you press moves. Drag sideways to shape, up/down for height. Wall 3mm, floor 4mm fixed.');
