@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABS0lEQVR42u3SMREAMAgAsVL/ZjCDEBRggJUtkfD3kV0PNl8CzIE5MAfmwByYA3NgDsyBOcAcmANzYA7MgTkwB+bAHJgDzIE5MAfmwByYA3NgDsyBOcAcmANzYA7MgTkwB+bAHJgDc4A5MAfmwByYA3NgDsyBOTAHmANzYA7MgTkwB+bAHJgDc4A5MAfmwByYA3NgDsyBOTAH5gBzYA7MgTkwB+bAHJgDc2AOMAfmwByYA3NgDsyBOTAH5gBzYA7MgTkwB+bAHJgDc2AOzAHmwByYA3NgDsyBOTAH5sAcYA7MgTkwB+bAHJgDc2AOzAHmwByYA3NgDsyBOTAH5sAcmAPMgTkwB+bAHJgDc2AOzIE5wByYA3NgDsyBOTAH5sAcmAPMgTkwB+bAHJgDc2AOzIE5MAeYA3NgDsyBOTAH5sAcmANzgDkwB+bgygDHuAPhLtTx7QAAAABJRU5ErkJggg==">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif:wght@600&family=Noto+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif:wght@600&family=Noto+Serif+KR:wght@600&family=Noto+Sans:wght@600&display=swap">
 <style>
 :root{--bg:#fff;--panel:#fff;--ink:#111;--mute:#6f6f6f;--acc:#b1f2d6;--accT:#111;--red:#e5321f;--line:#d6d6d6;--stage:#fafafa;--bar:#fff;--barT:#111;--grid:rgba(0,0,0,.05);
 --mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -77,6 +77,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 .pre .btn{min-width:42px;padding:0 12px}
 #shapes .btn{font-size:20px;line-height:1;padding:0;min-width:46px;min-height:44px;font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols2','Noto Sans Symbols','DejaVu Sans',sans-serif}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;margin:0 0 8px}
+.hanq{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.hanq:focus{outline:2px solid var(--ink);outline-offset:1px}
 .lgrid .btn{min-height:38px;padding:0;min-width:0;font-weight:700;font-size:16px}
 .sub{font-size:11px;color:var(--mute);letter-spacing:.06em;margin:2px 0 6px}
 #stageTag{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:4px 2px}
@@ -168,7 +169,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div class="pre" id="tools"></div>
 <div id="shapeBox"><div class="pre" id="shapes"></div></div>
 <div id="patBox" hidden><div class="pre" id="pats"></div></div>
-<div id="textBox" hidden><div class="pre" id="lfont"></div><div class="pre" id="lcase"></div><div class="lgrid" id="lgrid"></div></div>
+<div id="textBox" hidden><div class="pre" id="lfont"></div><div class="pre" id="lcase"></div><div class="lgrid" id="lgrid"></div><div id="hanBox" hidden><input class="hanq" id="hanQ" type="search" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="lgrid" id="hanRes"></div><p class="note" id="nHan" aria-live="polite"></p></div></div>
 <div class="row"><label for="sz"><span id="lSz"></span><output id="oSz"></output></label><input id="sz" type="range" min="6" max="14" step="1" value="10"></div>
 <div class="dial"><canvas id="dial" width="168" height="168" tabindex="0" aria-label="rotate"></canvas><div><div class="angv"><output id="oAng">0°</output></div><div class="pre" style="margin:6px 0"><button class="btn" id="a45" type="button">+45°</button><button class="btn" id="a90" type="button">+90°</button></div><div class="note" id="nDial" style="margin:0"></div></div></div>
 <button class="btn wide" id="clr" type="button"></button>
@@ -231,10 +232,14 @@ const PATS=window.MULLE_PATS||{LIST:[],isPat:function(){return false},load:funct
 function isFill(k){return k==='studs'||PATS.isPat(k)}
 const SHAPES=[['star','Star','★','별'],['heart','Heart','♥','하트'],['circle','Circle','●','원'],['square','Square','■','네모'],['tri','Triangle','▲','삼각형'],['dia','Diamond','◆','마름모'],['sun','Sun','☀︎','해'],['cloud','Cloud','☁︎','구름'],['flower','Flower','✿','꽃']];
 const SETS={U:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',L:'abcdefghijklmnopqrstuvwxyz',S:'0123456789!?&@#%+-=*.,:;\'"()/~$<>[]'};
-const FAMS={serif:'"Noto Serif",Georgia,"Times New Roman",serif',sans:'"Noto Sans","Helvetica Neue",Arial,sans-serif'};
+const FAMS={serif:'"Noto Serif","Noto Serif KR",Georgia,"Times New Roman",serif',sans:'"Noto Sans","Noto Sans KR","Helvetica Neue",Arial,sans-serif'};
+/* ===== 한글 장식: 자음·모음(ㄱ~ㅣ)과 완성된 글자(가~힣) ===== */
+function isHan(c){var k=c&&c.length===1?c.charCodeAt(0):0;return (k>=0x3131&&k<=0x318E)||(k>=0xAC00&&k<=0xD7A3)}
+function krFont(f,ch){return document.fonts&&document.fonts.load&&isHan(ch)?document.fonts.load('600 64px '+(f==='serif'?'"Noto Serif KR"':'"Noto Sans KR"'),ch).catch(function(){}):Promise.resolve()}
+function withFont(f,ch,cb){krFont(f,ch).then(function(){capR={};if(PV&&PV.geoC)PV.geoC={};cb()})} /* 한글 글꼴은 글자마다 나눠 받아지므로 받은 뒤에 그린다 */
 var T={ko:{home:'← 만들기',tag3:'3D 미리보기',gOff:'격자',gOn:'격자',tagP:'평면도 (위에서 본 모습)',tagF:'전개도 (정면)',st1:'01 / 사이즈',st2:'02 / 시문',st3:'03 / 미리보기',hPv:'실제 모양 미리보기',nPv:'출력 파일과 똑같은 입체예요. 양각 높이와 문양의 볼록한 정도를 실제 비율로 확인할 수 있어요.',pvAll:'팔찌 전체',pvOne:'파츠 하나 크게',lPvPart:'파츠 번호',pvReset:'처음 각도로',v3tip:'드래그해서 돌리기 · 휠·두 손가락으로 확대',next2:'다음 단계 (실제 모양 보기)',prev3:'← 시문으로 돌아가기',noGL:'이 브라우저에서는 3D 미리보기를 열 수 없어요.',h1:'둘레',h2:'파츠 개수',hE:'여유',h3:'구성',lWr:'둘레',lEz:'여유',lCnt:'큰 파츠 개수',next:'다음 단계',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',
- hS:'적용 범위',mAll:'전체',mEach:'개별',hD:'장식',tShape:'모양',tText:'글자',tPat:'문양',fSerif:'세리프',fSans:'산세리프',cU:'ABC',cL:'abc',cS:'123 &',lSz:'크기',nDial:'동그라미를 돌려서 장식을 돌려요.',cap:'3D 화면 캡처',capOk:'3D 화면을 이미지로 저장했어요.',capNo:'캡처에 실패했어요.',capHold:'이미지를 길게 눌러 저장하세요.',capCancel:'저장을 취소했어요.',clr:'장식 지우기',
- nScopeAll:'고른 장식이 모든 파츠 정면 가운데에 같이 달려요.',nScopeEach:'아래 전개도에서 파츠를 눌러 고르면, 그 파츠에만 달려요.',nDeco:'장식은 큰 파츠 정면 가운데에만 달 수 있어요. 양각 높이는 1mm로 고정이에요. 문양(피라미드 징, 그림 문양)은 파츠 앞면 전체에 자동으로 맞춰 들어가요(크기·각도 무관). 징은 높이 약 1.5mm, 그림 문양은 볼록하게 솟아요.',
+ hS:'적용 범위',mAll:'전체',mEach:'개별',hD:'장식',tShape:'모양',tText:'글자',tPat:'문양',fSerif:'세리프',fSans:'산세리프',cU:'ABC',cL:'abc',cS:'123 &',cK:'가나다',hanPh:'한글 입력 (예: ㄱ, ㅏ, 한)',hanHint:'자음·모음이나 글자를 입력하고, 아래에 나온 글자를 누르면 장식으로 써요.',hanBad:'한글을 입력해 주세요. (자음·모음 또는 완성된 글자)',lSz:'크기',nDial:'동그라미를 돌려서 장식을 돌려요.',cap:'3D 화면 캡처',capOk:'3D 화면을 이미지로 저장했어요.',capNo:'캡처에 실패했어요.',capHold:'이미지를 길게 눌러 저장하세요.',capCancel:'저장을 취소했어요.',clr:'장식 지우기',
+ nScopeAll:'고른 장식이 모든 파츠 정면 가운데에 같이 달려요.',nScopeEach:'아래 전개도에서 파츠를 눌러 고르면, 그 파츠에만 달려요.',nDeco:'장식은 큰 파츠 정면 가운데에만 달 수 있어요. 모양·글자는 크기 8mm, 양각 높이 1mm로 고정이에요. 문양(피라미드 징, 그림 문양)은 파츠 앞면 전체에 자동으로 맞춰 들어가요(크기·각도 무관). 징은 높이 약 1.5mm, 그림 문양은 볼록하게 솟아요.',
  hint1:'끌어서 돌려볼 수 있어요. (미리보기이며 실제 파츠 모양과 조금 다를 수 있어요) 큰 파츠 사이마다 공이 한 쌍씩 들어가요.',hint2:'장식은 파츠 정면 가운데에 달려요. 전체에 같이 달거나, 파츠를 눌러 각자 다르게 달 수 있어요.',
  sel:function(i){return i+'번 파츠 선택됨'},
  big:'큰 파츠',ball:'공',cnt:'개',total:'파츠 합계 길이',size:'큰 파츠 크기',bsize:'공 지름',hole:'줄 구멍',holeV:'옆면 2개 (간격 10mm)',w:'가로',hh:'세로',tk:'두께',
@@ -242,8 +247,8 @@ var T={ko:{home:'← 만들기',tag3:'3D 미리보기',gOff:'격자',gOn:'격자
  fit:function(w){return '둘레에 맞게 파츠 가로가 '+w.toFixed(1)+'mm로 계산돼요.'},range:'가로는 12~20mm 사이로 맞출 수 있어요.',
  chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레',hC:'색상·재질',glossy:'유광',matte:'무광',nCol:'색상은 언제든 바꿀 수 있고, 큰 파츠와 공, 장식에 함께 적용돼요.',hBd:'구슬 형태',bBall:'구',bCyl:'원통',hR:'라운드',lRd:'앞면 모서리',nRd:'큰 파츠의 모서리를 둥글게 해요. 앞면은 앞에서 본 네 귀퉁이, 옆면은 좌우 세로 모서리, 윗면은 위아래 가로 모서리예요. 0이면 각진 모양이에요.',rr:'앞면 모서리 라운드',gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
 en:{home:'← Make',tag3:'3D preview',gOff:'Grid',gOn:'Grid',tagP:'Top view',tagF:'Front layout',st1:'01 / Size',st2:'02 / Decorating',st3:'03 / Preview',hPv:'Real-shape preview',nPv:'The exact solid used for printing, so you can check how far the relief and patterns stand out at true scale.',pvAll:'Whole bracelet',pvOne:'One part, close up',lPvPart:'Part no.',pvReset:'Reset view',v3tip:'Drag to rotate · Scroll or pinch to zoom',next2:'Next step (see the real shape)',prev3:'← Back to Decorating',noGL:'3D preview is not available in this browser.',h1:'Circumference',h2:'Number of parts',hE:'Ease',h3:'Build',lWr:'Circumference',lEz:'Ease',lCnt:'Large parts',next:'Next step',lib:'My library',save:'Save',order:'Request to make',prev:'← Back to Size',
- hS:'Apply to',mAll:'All parts',mEach:'Each part',hD:'Decoration',tShape:'Shape',tText:'Letter',tPat:'Pattern',fSerif:'Serif',fSans:'Sans',cU:'ABC',cL:'abc',cS:'123 &',lSz:'Size',nDial:'Turn the dial to rotate the decoration.',cap:'Capture 3D view',capOk:'Saved the 3D view as an image.',capNo:'Capture failed.',capHold:'Press and hold the image to save it.',capCancel:'Save cancelled.',clr:'Clear decoration',
- nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Relief height is fixed at 1 mm. Patterns (pyramid studs and drawn patterns) fit the whole front automatically (size and angle don\'t apply). Studs stand about 1.5 mm tall; drawn patterns puff up softly.',
+ hS:'Apply to',mAll:'All parts',mEach:'Each part',hD:'Decoration',tShape:'Shape',tText:'Letter',tPat:'Pattern',fSerif:'Serif',fSans:'Sans',cU:'ABC',cL:'abc',cS:'123 &',cK:'가나다',hanPh:'Type Korean (e.g. ㄱ, ㅏ, 한)',hanHint:'Type a Korean consonant, vowel or syllable, then tap it below to use it.',hanBad:'Please type Korean (Hangul) — a consonant, vowel or full syllable.',lSz:'Size',nDial:'Turn the dial to rotate the decoration.',cap:'Capture 3D view',capOk:'Saved the 3D view as an image.',capNo:'Capture failed.',capHold:'Press and hold the image to save it.',capCancel:'Save cancelled.',clr:'Clear decoration',
+ nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Shapes and letters are fixed at 8 mm in size with a 1 mm relief. Patterns (pyramid studs and drawn patterns) fit the whole front automatically (size and angle don\'t apply). Studs stand about 1.5 mm tall; drawn patterns puff up softly.',
  hint1:'Drag to rotate. (Preview only — the real parts may look slightly different) One pair of balls sits between each large part.',hint2:'Decorations sit at the center of each part\'s front. Apply to all parts at once, or tap a part to decorate each one differently.',
  sel:function(i){return 'Part '+i+' selected'},
  big:'Large part',ball:'Ball',cnt:'pcs',total:'Total parts length',size:'Large part size',bsize:'Ball diameter',hole:'Cord holes',holeV:'2 on the side face (10 mm apart)',w:'W',hh:'H',tk:'T',
@@ -253,7 +258,8 @@ en:{home:'← Make',tag3:'3D preview',gOff:'Grid',gOn:'Grid',tagP:'Top view',tag
 var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
 var S={wrist:16,ease:10,n:0,round:1,bead:'ball'};
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
-var ST={color:'#f2efe6',gloss:1,stage:1,scope:'all',sel:0,tool:'shape',kind:null,ch:'A',cs:'U',font:'serif',size:10,ang:0,parts:[]};
+var ST={color:'#f2efe6',gloss:1,stage:1,scope:'all',sel:0,tool:'shape',kind:null,ch:'A',cs:'U',font:'serif',size:8,ang:0,parts:[]};
+var DSIZE=8; /* 모양·글자 장식 크기는 8mm로 고정 (파츠 밖으로 넘어가지 않게). 문양은 앞면 전체라 해당 없음 */
 function rad(w){return Math.max(SPEC.EDGE,Math.min(S.round,w/2,SPEC.H/2,rMax()))}
 function roundOutline(hw,hh,R){if(R<.05)return [[hw,-hh],[hw,hh],[-hw,hh],[-hw,-hh]];var o=[],cs=[[hw-R,-(hh-R),-90],[hw-R,hh-R,0],[-(hw-R),hh-R,90],[-(hw-R),-(hh-R),180]];cs.forEach(function(c){for(var k=0;k<=6;k++){var a=(c[2]+k*15)*Math.PI/180;o.push([c[0]+R*Math.cos(a),c[1]+R*Math.sin(a)])}});return o}
 function rad2(w){return Math.min(SPEC.EDGE,w/2,SPEC.TH/2)}
@@ -268,17 +274,17 @@ function pickDefault(){var o=options();if(!o.length)return 0;var b=o[0];o.forEac
 function ensure(){var o=options();if(!o.length){S.n=0;return}if(!o.some(function(x){return x.n===S.n}))S.n=pickDefault()}
 /* ===== 장식 데이터 ===== */
 function curDeco(){return ST.kind?{kind:ST.kind,ch:ST.ch,font:ST.font,size:ST.size,ang:ST.ang*Math.PI/180}:null}
-function maxSize(){return Math.max(6,Math.floor(Math.min(widthFor(S.n||1),SPEC.H))-2)}
+function maxSize(){return DSIZE}
 function syncParts(){var n=S.n,a=ST.parts;while(a.length<n)a.push(null);a.length=n;if(ST.sel>=n)ST.sel=0}
 function applyCur(){var d=curDeco();if(!d||S.n<1)return;syncParts();if(ST.scope==='all'){for(var i=0;i<S.n;i++)ST.parts[i]=Object.assign({},d)}else ST.parts[ST.sel]=Object.assign({},d)}
 function clearDeco(){syncParts();if(ST.scope==='all'){ST.parts=ST.parts.map(function(){return null})}else ST.parts[ST.sel]=null}
 /* 선택한 파츠의 장식 값을 도구에 불러온다 */
-function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch||ST.ch;ST.font=d.font||ST.font;ST.size=Math.min(d.size,maxSize());ST.ang=Math.round(d.ang*180/Math.PI/5)*5%360;ST.tool=d.kind==='text'?'text':isFill(d.kind)?'pat':'shape'}
+function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch||ST.ch;ST.font=d.font||ST.font;ST.size=DSIZE;ST.ang=Math.round(d.ang*180/Math.PI/5)*5%360;ST.tool=d.kind==='text'?'text':isFill(d.kind)?'pat':'shape'}
 /* ===== 화면 ===== */
-function clampDeco(){if(S.n<1)return;var mx=maxSize();if(ST.size>mx)ST.size=mx;ST.parts.forEach(function(d){if(d&&d.size>mx)d.size=mx})}
+function clampDeco(){if(S.n<1)return;ST.size=DSIZE;ST.parts.forEach(function(d){if(d&&!isFill(d.kind))d.size=DSIZE})}
 function render(){clampDeco();var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.documentElement.lang=L;
  ['h1','h2','hE','hC','hBd','hR','lRd','h3','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
- $('back').innerHTML=t.home;$('next').textContent=t.next;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;$('order').textContent=t.order;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('cap').textContent=t.cap;var gOn=!document.querySelector('.stage').classList.contains('nogrid');$('gridBtn').textContent=gOn?t.gOff:t.gOn;$('gridBtn').setAttribute('aria-pressed',String(gOn));$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
+ $('back').innerHTML=t.home;$('next').textContent=t.next;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;$('order').textContent=t.order;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('cap').textContent=t.cap;$('hanQ').placeholder=t.hanPh;$('hanQ').setAttribute('aria-label',t.hanPh);var gOn=!document.querySelector('.stage').classList.contains('nogrid');$('gridBtn').textContent=gOn?t.gOff:t.gOn;$('gridBtn').setAttribute('aria-pressed',String(gOn));$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
  $('stageTag').textContent=ST.stage===1?t.st1:ST.stage===2?t.st2:t.st3;$('hint').textContent=ST.stage===1?t.hint1:t.hint2;$('p3').hidden=ST.stage!==3;$('next2').textContent=t.next2;$('prev3').textContent=t.prev3;['hPv','nPv','pvReset','lPvPart','v3tip'].forEach(function(k){$(k).textContent=t[k]});if(ST.stage===3)renderPv();else PV.hide();
  $('p1').hidden=ST.stage!==1;$('p2').hidden=ST.stage!==2;
  document.querySelector('.lang').setAttribute('aria-label',L==='ko'?'언어':'Language');
@@ -309,11 +315,11 @@ function renderDecoPanel(){var t=T[L];
   if(q.sym)b.textContent=q.sym;else{var im=document.createElement('img');im.src=q.src;im.alt='';b.appendChild(im)}
   b.onclick=function(){if(q.id!=='studs'&&!PATS.ready(q.id))return;ST.kind=q.id;applyCur();render()};pt.appendChild(b)});
  var sh=$('shapes');sh.innerHTML='';SHAPES.forEach(function(s){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=s[2];b.title=L==='ko'?s[3]:s[1];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(ST.kind===s[0]));
-  b.onclick=function(){ST.kind=s[0];var mn=SMIN[s[0]]||6;if(ST.size<mn)ST.size=mn;applyCur();render()};sh.appendChild(b)});
- var lf=$('lfont');lf.innerHTML='';[['serif',t.fSerif],['sans',t.fSans]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.style.fontFamily=FAMS[a[0]];b.setAttribute('aria-pressed',String(ST.font===a[0]));b.onclick=function(){ST.font=a[0];if(ST.kind==='text')applyCur();render()};lf.appendChild(b)});
- var lc=$('lcase');lc.innerHTML='';[['U',t.cU],['L',t.cL],['S',t.cS]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.cs===a[0]));b.onclick=function(){ST.cs=a[0];if(SETS[a[0]].indexOf(ST.ch)<0)ST.ch=SETS[a[0]][0];render()};lc.appendChild(b)});
- var lg=$('lgrid');lg.innerHTML='';SETS[ST.cs].split('').forEach(function(c){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=c;b.style.fontFamily=FAMS[ST.font];b.setAttribute('aria-pressed',String(ST.kind==='text'&&c===ST.ch));b.onclick=function(){ST.kind='text';ST.ch=c;if(ST.size<6)ST.size=6;applyCur();render()};lg.appendChild(b)});
- var mx=maxSize();if(ST.size>mx)ST.size=mx;var sz=$('sz');sz.min=6;sz.max=mx;sz.value=ST.size;$('oSz').textContent=ST.size+'mm';
+  b.onclick=function(){ST.kind=s[0];applyCur();render()};sh.appendChild(b)});
+ var lf=$('lfont');lf.innerHTML='';[['serif',t.fSerif],['sans',t.fSans]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.style.fontFamily=FAMS[a[0]];b.setAttribute('aria-pressed',String(ST.font===a[0]));b.onclick=function(){var f=a[0];withFont(f,ST.ch,function(){ST.font=f;if(ST.kind==='text')applyCur();render()})};lf.appendChild(b)});
+ var lc=$('lcase');lc.innerHTML='';[['U',t.cU],['L',t.cL],['S',t.cS],['K',t.cK]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.cs===a[0]));b.onclick=function(){ST.cs=a[0];if(a[0]!=='K'&&SETS[a[0]].indexOf(ST.ch)<0)ST.ch=SETS[a[0]][0];render()};lc.appendChild(b)});
+ var lg=$('lgrid'),hk=ST.cs==='K';lg.hidden=hk;$('hanBox').hidden=!hk;lg.innerHTML='';if(hk)renderHan();(hk?[]:SETS[ST.cs].split('')).forEach(function(c){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=c;b.style.fontFamily=FAMS[ST.font];b.setAttribute('aria-pressed',String(ST.kind==='text'&&c===ST.ch));b.onclick=function(){ST.kind='text';ST.ch=c;if(ST.size<6)ST.size=6;applyCur();render()};lg.appendChild(b)});
+ ST.size=DSIZE;var sz=$('sz');sz.min=6;sz.max=DSIZE;sz.value=DSIZE;$('oSz').textContent=DSIZE+'mm';sz.closest('.row').hidden=true; /* 크기 조절 막대는 숨김 */
  drawDial()}
 /* ===== 그리기 ===== */
 var col=function(){var d=matchMedia('(prefers-color-scheme:dark)').matches&&innerWidth>=900,hx=ST.color,c=[parseInt(hx.substr(1,2),16),parseInt(hx.substr(3,2),16),parseInt(hx.substr(5,2),16)],lum=(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
@@ -323,6 +329,7 @@ function fit(c){var r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.w
 function hl(C){var dk=(C.ball[0]+C.ball[1]+C.ball[2])<330,k=dk?(C.gloss?.14:.05):(C.gloss?.4:.12);return 'rgb('+C.ball.map(function(v){return Math.round(v+(255-v)*k)}).join(',')+')'}
 function rgb(c,s){return 'rgb('+Math.round(c[0]*s)+','+Math.round(c[1]*s)+','+Math.round(c[2]*s)+')'}
 var mctx=document.createElement('canvas').getContext('2d'),capR={};
+function chRatio(f,ch){if(!isHan(ch))return capRatio(f);var k='K'+f;if(!capR[k]){mctx.font='600 100px '+FAMS[f];var m=mctx.measureText('한');capR[k]=((m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)||80)/100}return capR[k]} /* 한글은 '한' 글자 높이가 크기(mm)가 되게 */
 function capRatio(f){if(!capR[f]){mctx.font='600 100px '+FAMS[f];capR[f]=(mctx.measureText('H').actualBoundingBoxAscent||72)/100}return capR[f]}
 /* 피라미드 징: 파츠 앞면 안쪽(가장자리 1mm 띄움 = 평평한 앞면 끝까지)에 약 3mm 정사각 징을 빈틈없이 깔고, 파츠 폭에 맞게 간격을 조금씩 조정한다. 높이는 한 변의 절반. 앞면 귀퉁이 라운드 밖으로 나가는 징은 뺀다. */
 var STUD={T:3,M:1};
@@ -349,7 +356,7 @@ function paintDeco(x,d,C,lo){
  if(PATS.isPat(d.kind)){paintPat(x,d,C,lo);return}
  var dk=(C.part[0]+C.part[1]+C.part[2])<330,fill=dk?'rgb('+C.part.map(function(v){return Math.min(255,Math.round(v+4))}).join(',')+')':rgb(C.part,.88),shd=dk?'rgba(255,255,255,.1)':'rgba(0,0,0,.28)',wall=rgb(C.part,dk?.55:.7);
  function one(top){x.save();
-  if(d.kind==='text'){x.scale(1,-1);x.rotate(d.ang);var em=d.size/capRatio(d.font);x.font='600 '+em+'px '+FAMS[d.font];x.textBaseline='alphabetic';var m=x.measureText(d.ch),ox=-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,oy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+  if(d.kind==='text'){x.scale(1,-1);x.rotate(d.ang);var em=d.size/chRatio(d.font,d.ch);x.font='600 '+em+'px '+FAMS[d.font];x.textBaseline='alphabetic';var m=x.measureText(d.ch),ox=-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,oy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
    if(!top){x.fillStyle=wall;x.fillText(d.ch,ox,oy);x.lineWidth=.5;x.strokeStyle=wall;x.strokeText(d.ch,ox,oy)}
    else{if(!lo){x.fillStyle=shd;x.fillText(d.ch,ox+.35,oy+.35)}x.fillStyle=fill;x.fillText(d.ch,ox,oy);x.lineWidth=.22;x.strokeStyle=dk?'rgba(255,255,255,.16)':C.edge;x.strokeText(d.ch,ox,oy)}}
   else{var O=unitOutline(d.kind),cs=Math.cos(d.ang),sn=Math.sin(d.ang),P=O.map(function(p){return [(p[0]*cs+p[1]*sn)*d.size,(-p[0]*sn+p[1]*cs)*d.size]});
@@ -538,7 +545,7 @@ function triangulate(outer,holes){var V=outer.slice(),hs=holes.map(function(h){v
 function decoLoops(d){var PX=20,loops=[];
  if(d.kind!=='text'){var O=unitOutline(d.kind),cs=Math.cos(d.ang),sn=Math.sin(d.ang);return [O.map(function(p){return [(p[0]*cs+p[1]*sn)*d.size,(-p[0]*sn+p[1]*cs)*d.size]})]}
  var W=Math.ceil((d.size*2+6)*PX),H=W,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d',{willReadFrequently:true});
- g.fillStyle='#000';g.translate(W/2,H/2);g.rotate(d.ang);var em=d.size*PX/capRatio(d.font);g.font='600 '+em+'px '+FAMS[d.font];g.textBaseline='alphabetic';var m=g.measureText(d.ch);
+ g.fillStyle='#000';g.translate(W/2,H/2);g.rotate(d.ang);var em=d.size*PX/chRatio(d.font,d.ch);g.font='600 '+em+'px '+FAMS[d.font];g.textBaseline='alphabetic';var m=g.measureText(d.ch);
  g.fillText(d.ch,-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
  var a=g.getImageData(0,0,W,H).data;function on(px,py){return px>=0&&py>=0&&px<W&&py<H&&a[(py*W+px)*4+3]>127}
  var E={};function add(x0,y0,x1,y1){var k=x0+','+y0;(E[k]||(E[k]=[])).push([x1,y1])}
@@ -665,8 +672,9 @@ function restore(d){if(!d||d.v!==1||d.kind!=='bracelet')return false;var num=fun
  S.wrist=d.wr;S.ease=Math.round(d.ez);S.round=d.rd;S.bead=d.bd==='cyl'?'cyl':'ball';var o=options();if(!o.length)return false;S.n=o.some(function(x){return x.n===d.n})?d.n:pickDefault();
  ST.color=cl[1];ST.gloss=cl[3];ST.parts=[];var kinds=SHAPES.map(function(s){return s[0]}).concat(['studs'],PATS.LIST.filter(function(q){return !q.potOnly}).map(function(p){return p.id}));
  for(var i=0;i<S.n;i++){var p=Array.isArray(d.parts)?d.parts[i]:null,ok=p&&(p.k==='text'||kinds.indexOf(p.k)>=0)&&typeof p.c==='string'&&p.c.length>0&&p.c.length<=2&&(p.f==='serif'||p.f==='sans')&&num(p.s,6,40)&&num(p.a,-7,7);
-  ST.parts.push(ok?{kind:p.k,ch:p.c,font:p.f,size:p.s,ang:p.a}:null)}
- $('wr').value=S.wrist;$('ez').value=S.ease/10;ST.stage=1;ST.scope='all';ST.sel=0;render();return true}
+  ST.parts.push(ok?{kind:p.k,ch:p.c,font:p.f,size:isFill(p.k)?p.s:DSIZE,ang:p.a}:null)}
+ $('wr').value=S.wrist;$('ez').value=S.ease/10;ST.stage=1;ST.scope='all';ST.sel=0;render();
+ var ks=ST.parts.filter(function(p){return p&&p.kind==='text'&&isHan(p.ch)});if(ks.length)Promise.all(ks.map(function(p){return krFont(p.font,p.ch)})).then(function(){capR={};if(PV&&PV.geoC)PV.geoC={};PV.dirty=true;render()});return true}
 function loadDesign(data,reopen){askYN(X2('지금 작업 중인 내용은 사라져요. 불러올까요?','Your current work will be replaced. Load this design?'),X2('취소','Cancel'),X2('불러오기','Load')).then(function(yes){
  if(!yes){if(reopen)reopen();return}
  if(!restore(data))askYN(X2('이 디자인은 불러올 수 없어요.','This design cannot be loaded.'),X2('닫기','Close'),X2('확인','OK'))})}
@@ -722,7 +730,7 @@ function openLib(){var m=modal(),B=m.B,close=m.close;
 /* ---- 제작 요청 ---- */
 var DNAME={studs:'피라미드 징',star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'};
 function colorName(){var c=COLORS.filter(function(x){return x[1]===ST.color})[0];return (c?c[2]+' ('+c[0]+') · ':'')+ST.color.toUpperCase()}
-function orderText(f){var w=widthFor(S.n),dn=ST.parts.map(function(d,i){return (i+1)+'번: '+(d?(d.kind==='studs'?'피라미드 징 (앞면 전체, 약 3mm 간격 · 높이 약 1.5mm)':PATS.isPat(d.kind)?'그림 문양 '+PATS.name(d.kind,'ko')+' (앞면 전체, 높이 '+PATS.byId(d.kind).H+'mm)':(d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(DNAME[d.kind]||'모양')+' '+d.size+'mm')+' · '+Math.round(d.ang*180/Math.PI)+'도'):'없음')}),same=ST.parts.length&&ST.parts.every(function(d){return JSON.stringify(d)===JSON.stringify(ST.parts[0])});
+function orderText(f){var w=widthFor(S.n),dn=ST.parts.map(function(d,i){return (i+1)+'번: '+(d?(d.kind==='studs'?'피라미드 징 (앞면 전체, 약 3mm 간격 · 높이 약 1.5mm)':PATS.isPat(d.kind)?'그림 문양 '+PATS.name(d.kind,'ko')+' (앞면 전체, 높이 '+(+PATS.height(d.kind,0).toFixed(1))+'mm)':(d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(DNAME[d.kind]||'모양')+' '+d.size+'mm')+' · '+Math.round(d.ang*180/Math.PI)+'도'):'없음')}),same=ST.parts.length&&ST.parts.every(function(d){return JSON.stringify(d)===JSON.stringify(ST.parts[0])});
  return ['[Mulle! 제작 요청서 — 팔찌]','주문번호: '+orderId,'','■ 팔찌 사양','- 둘레: '+S.wrist+'cm / 여유: '+(S.ease/10).toFixed(1)+'cm','- 큰 파츠: '+S.n+'개 · 가로 '+w.toFixed(1)+' × 세로 '+SPEC.H+' × 두께 '+SPEC.TH+'mm','- 앞면 귀퉁이 라운드: '+rad(w).toFixed(1)+'mm / 앞·뒷면 가장자리 라운드: '+SPEC.EDGE+'mm',(S.bead==='cyl'?'- 공: 원통형(가로) '+(2*S.n)+'개 · 지름 '+SPEC.BALL+' × 길이 '+SPEC.BALL+'mm':'- 공: '+(2*S.n)+'개 · 지름 '+SPEC.BALL+'mm (줄 방향 길이 '+BL().toFixed(1)+'mm)'),'- 줄 구멍: 지름 '+SPEC.HOLE+'mm (큰 파츠 옆면 2개, 간격 '+SPEC.GAP+'mm / 공 1개씩)','- 색상: '+colorName(),'- 표면: '+(ST.gloss?'유광':'무광'),'- 장식(양각 '+SPEC.RELIEF+'mm): '+(ST.parts.some(Boolean)?(same?'전체 동일 — '+dn[0].replace(/^1번: /,''):'\n  '+dn.join('\n  ')):'없음'),
   '','■ 출력용 STL','- 큰 파츠와 공을 각자 세워서(구멍이 세로) 줄 맞춰 배치했어요.',(S.bead==='cyl'?'- 원통은 구멍이 세로로 서게 세워 배치했어요.':'- 공은 위·아래를 '+SPEC.CUT+'mm씩 잘라 바닥을 평평하게 했어요.'),'','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),''].join('\n')}
 function orderImages(){var out=[];try{draw3();drawFlat();[$('c3'),$('cf')].forEach(function(c){var t=document.createElement('canvas');t.width=c.width;t.height=c.height;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,t.width,t.height);g.drawImage(c,0,0);out.push(t.toDataURL('image/jpeg',.85).split(',')[1])})}catch(e){}return out}
@@ -785,6 +793,14 @@ $('cap').addEventListener('click',function(){
   if(IN_APP||IS_IOS){capView(url);capMsg('capHold');return}}
  dl()});
 $('gridBtn').addEventListener('click',function(){document.querySelector('.stage').classList.toggle('nogrid');render()});
+/* ===== 한글 검색창 ===== */
+function renderHan(){var t=T[L],q=$('hanQ').value,seen={},all=[],han=[];Array.from(q).forEach(function(c){if(/\s/.test(c)||seen[c])return;seen[c]=1;all.push(c);if(isHan(c))han.push(c)});
+ if(!q&&ST.kind==='text'&&isHan(ST.ch))han=[ST.ch];
+ var r=$('hanRes');r.innerHTML='';han.slice(0,12).forEach(function(c){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=c;b.style.fontFamily=FAMS[ST.font];b.setAttribute('aria-pressed',String(ST.kind==='text'&&c===ST.ch));b.onclick=function(){pickHan(c)};r.appendChild(b)});
+ r.hidden=!han.length;var n=$('nHan'),bad=all.length>han.length&&!!q;n.textContent=bad?t.hanBad:(han.length?'':t.hanHint);n.className=bad?'note warn':'note'}
+function pickHan(c){withFont(ST.font,c,function(){ST.kind='text';ST.ch=c;applyCur();render()})}
+$('hanQ').addEventListener('input',renderHan);
+$('hanQ').addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();var f=Array.from(this.value).filter(isHan)[0];if(f)pickHan(f)});
 /* ===== 입력 ===== */
 $('wr').addEventListener('input',function(){var v=parseFloat(this.value);if(!isFinite(v))return;
  if(v<10||v>30){var nf=$('nFit');nf.textContent=T[L].bad;nf.className='note warn';return} /* 10~30cm를 벗어난 값은 미리보기에 적용하지 않고 마지막 정상 값을 그대로 둔다 */
@@ -822,7 +838,7 @@ document.querySelector('.lang').addEventListener('click',function(e){var b=e.tar
  c.addEventListener('pointermove',function(e){if(!dr)return;V.yaw+=(e.clientX-dr[0])*.01;V.pit=Math.max(.05,Math.min(1.45,V.pit+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];draw3()});
  c.addEventListener('pointerup',function(){dr=null;ok=false});c.addEventListener('pointercancel',function(){dr=null;ok=false})})();
 addEventListener('resize',draw);matchMedia('(prefers-color-scheme:dark)').addEventListener&&matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
-if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 64px "Noto Serif"','AaBb'),document.fonts.load('600 64px "Noto Sans"','AaBb')]).then(function(){capR={};draw()}).catch(function(){});
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 64px "Noto Serif"','AaBb'),document.fonts.load('600 64px "Noto Sans"','AaBb'),document.fonts.load('600 64px "Noto Sans KR"','가한'),document.fonts.load('600 64px "Noto Serif KR"','가한')]).then(function(){capR={};draw()}).catch(function(){});
 try{var cf=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(cf)applyHide(cf)}catch(e){}
 if(MULLE.API)fetch(MULLE.API+'?action=config').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}render()}}).catch(function(){});
 S.n=pickDefault();render();
