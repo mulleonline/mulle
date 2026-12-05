@@ -27,7 +27,8 @@ function blur(A,w,h,r){var B=new Float32Array(w*h),C=new Float32Array(w*h),x,y,s
  for(x=0;x<w;x++){s=0;for(y=-r;y<=r;y++)s+=B[Math.min(h-1,Math.max(0,y))*w+x];for(y=0;y<h;y++){C[y*w+x]=s/(2*r+1);s+=B[Math.min(h-1,y+r+1)*w+x]-B[Math.max(0,y-r)*w+x]}}return C}
 /* 높이장: fw×fh mm 크기로 놓았을 때. D는 표면 기준 높이(mm, 그림 밖은 -0.4까지 벽 속으로 내려감), SD는 윤곽까지 거리(안쪽 +) */
 function field(id,fw,fh,gmin){var key=id+'|'+fw.toFixed(3)+'|'+fh.toFixed(3)+'|'+(gmin||0);if(FC[key])return FC[key];var p=byId(id),im=IMG[id];if(!p||!im)return null;if(p.proc==='cone')return FC[key]=coneField(fw,gmin);if(p.proc==='depth')return FC[key]=depthField(p,im,fw,fh,gmin);
- var g=Math.max(gmin||0,Math.min(.07,Math.max(.04,Math.max(fw,fh)/240))),pad=.8,nx=Math.ceil((fw+2*pad)/g),ny=Math.ceil((fh+2*pad)/g),N=nx*ny;
+ if(gmin&&gmin>.07){var Ff=field(id,fw,fh);return FC[key]=coarsen(Ff,gmin)} /* 성긴 격자는 촘촘하게 계산한 결과를 옮겨 담는다 (높이가 낮아지지 않게) */
+ var g=Math.min(.07,Math.max(.04,Math.max(fw,fh)/240)),pad=.8,nx=Math.ceil((fw+2*pad)/g),ny=Math.ceil((fh+2*pad)/g),N=nx*ny;
  var cv=document.createElement('canvas');cv.width=nx;cv.height=ny;var c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,nx,ny);c.imageSmoothingQuality='high';
  c.drawImage(im,(nx-fw/g)/2,(ny-fh/g)/2,fw/g,fh/g);var a=c.getImageData(0,0,nx,ny).data,gO=new Float64Array(N),gI=new Float64Array(N),i;
  for(i=0;i<N;i++){var cov=1-a[i*4]/255;if(cov>=.999){gO[i]=0;gI[i]=1e9}else if(cov<=.001){gO[i]=1e9;gI[i]=0}else{var t=.5-cov;gO[i]=t>0?t*t:0;gI[i]=t<0?t*t:0}}
@@ -38,6 +39,8 @@ function field(id,fw,fh,gmin){var key=id+'|'+fw.toFixed(3)+'|'+fh.toFixed(3)+'|'
  var rb=Math.max(1,Math.round(.08/g)),ws=blur(blur(wl,nx,ny,2*rb),nx,ny,2*rb),db=blur(blur(d,nx,ny,rb),nx,ny,rb),h=new Float32Array(N);
  for(i=0;i<N;i++){if(SD[i]<=0)continue;var w=Math.max(Math.min(wl[i],ws[i]*1.15),g*.5),rr=Math.min(w,sMM),u=Math.min(1,Math.max(0,Math.min(d[i]*1.5,db[i]))/rr),sc=Math.sqrt(Math.min(1,w/1));h[i]=p.H*sc*(1-(1-u)*(1-u)*(1-u))}
  h=blur(blur(blur(h,nx,ny,rb),nx,ny,rb),nx,ny,2*rb);for(k=0,m=Math.round(p.soft/20);k<m;k++)h=blur(h,nx,ny,2*rb);{var r3=Math.max(1,Math.round(.08/g));h=blur(blur(h,nx,ny,r3),nx,ny,r3)}
+ /* 가장 높은 곳이 정한 높이(H)가 되도록 맞춘다 — 작게 줄여 넣어 선이 가늘어져도 볼록함이 살아 있게 */
+ {var hm=0;for(i=0;i<N;i++)if(h[i]>hm)hm=h[i];if(hm>1e-6){var kf=p.H/hm;for(i=0;i<N;i++)h[i]*=kf}}
  /* 윤곽에서 높이가 0부터 매끈하게 올라가도록 (흐림 처리로 가장자리에 생긴 턱을 없앤다) → 계단 무늬 없이 둥근 테두리 */
  var rs=Math.max(1,Math.round(.1/g));SD=blur(blur(blur(SD,nx,ny,rs),nx,ny,rs),nx,ny,rs);var e=Math.max(.35,4*g),D=new Float32Array(N);for(i=0;i<N;i++){var sv=SD[i];if(sv>=0){var t2=Math.min(1,sv/e);D[i]=h[i]*t2*t2*(3-2*t2)}else D[i]=Math.max(-.4,sv*1.5)}
  var o={nx:nx,ny:ny,g:g,D:D,SD:SD,H:p.H};FC[key]=o;return o}
@@ -56,6 +59,10 @@ function depthField(p,im,fw,fh,gmin){var g=Math.max(gmin||0,Math.min(.07,Math.ma
  var e=Math.max(.35,4*g),D=new Float32Array(N);for(i=0;i<N;i++){var sv=SD[i];if(sv>=0){var t2=Math.min(1,sv/e);D[i]=p.H*(.15+.85*Math.min(1,dep[i]))*t2*t2*(3-2*t2)}else D[i]=Math.max(-.4,sv*1.5)}
  return {nx:nx,ny:ny,g:g,D:D,SD:SD,H:p.H}}
 function height(id,size){var p=byId(id);if(!p)return 0;return p.proc==='cone'?size*CONE_H:p.H}
+function coarsen(F,gc){var W=F.nx*F.g,Hh=F.ny*F.g,nx=Math.max(2,Math.round(W/gc)),gx=W/nx,ny=Math.max(2,Math.round(Hh/gx)),D=new Float32Array(nx*ny),SD=new Float32Array(nx*ny);
+ function smp(A,x,y){var fx=x/F.g-.5,fy=y/F.g-.5,x0=Math.max(0,Math.min(F.nx-2,Math.floor(fx))),y0=Math.max(0,Math.min(F.ny-2,Math.floor(fy))),tx=Math.max(0,Math.min(1,fx-x0)),ty=Math.max(0,Math.min(1,fy-y0)),n=F.nx;return (A[y0*n+x0]*(1-tx)+A[y0*n+x0+1]*tx)*(1-ty)+(A[(y0+1)*n+x0]*(1-tx)+A[(y0+1)*n+x0+1]*tx)*ty}
+ for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){var x=(i+.5)*gx+(W-nx*gx)/2,y=(j+.5)*gx+(Hh-ny*gx)/2;D[j*nx+i]=smp(F.D,x,y);SD[j*nx+i]=smp(F.SD,x,y)}
+ return {nx:nx,ny:ny,g:gx,D:D,SD:SD,H:F.H}}
 /* 놓을 크기: 긴 쪽이 size(mm)가 되게 */
 function dims(id,size){var p=byId(id),k=size/Math.max(p.w,p.h);return [p.w*k,p.h*k]}
 /* 판 위에 꽉 맞추는 크기 (iw×ih mm 안) */
