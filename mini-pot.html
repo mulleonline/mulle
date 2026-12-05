@@ -912,7 +912,7 @@ function localRelief(kind,size,ang,ch,font){
  LRC.set(key,out);if(LRC.size>10)LRC.delete(LRC.keys().next().value);return out;
 }
 /* 그림 문양: 긴 쪽이 size(mm)가 되게 놓는다 (patterns.js) */
-function patRelief(kind,size,ang){const fd=PATS.dims(kind,size);return PATS.relief(kind,fd[0],fd[1],ang)||shapeRelief('circle',size,ang)}
+function patRelief(kind,size,ang,gmin){const fd=PATS.dims(kind,size);return PATS.relief(kind,fd[0],fd[1],ang,gmin)||shapeRelief('circle',size,ang)}
 const LR=c=>localRelief(c.kind,c.size,c.ang,c.ch,c.font);
 function shapeRelief(kind,size,ang){
  const O=unitOutline(kind),cs=Math.cos(ang),sn=Math.sin(ang),raw=[];
@@ -994,8 +994,8 @@ function textRelief(ch,size,ang,f){
  const hx=R.bw/2,hy=R.bh/2,loc=[[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy]].map(p=>[p[0]*cs-p[1]*sn,p[0]*sn+p[1]*cs]);
  return{loc,Rm:Math.max(...loc.map(p=>Math.hypot(p[0],p[1]))),U,V,D,I,nV,single:true,bpts,sd:(u,v)=>sdSample(R,R.cxp+(u*cs+v*sn)*PXMM,R.cyp-(-u*sn+v*cs)*PXMM)}}
 /* 실제 입체 형상: 윗면(벽 곡면을 따라 띄움) + 옆면 + 밑면(벽 속에 SINK만큼 묻음) */
-function reliefGeom(c){
- const L=LR(c),nV=L.nV;let I=L.I;
+function reliefGeom(c,coarse){
+ const L=coarse&&PATS.isPat(c.kind)?patRelief(c.kind,c.size,c.ang,.15):LR(c),nV=L.nV;let I=L.I;
  if(L.single){
   /* 글자: 윗면만 있는 열린 면이라 슬라이서(Cura 등)가 버린다 → 밑면(벽 속 SINK_T 깊이)과 옆면을 더해 닫힌 입체로 만든다 */
   const P=new Float32Array(nV*6);
@@ -1456,7 +1456,9 @@ function stlBlob(){
   for(let i=0;i+2<n;i+=3){const a=v(i),b=v(i+1),c=v(i+2),ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
    if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<1e-7)continue; /* 면적 0인 삼각형(삼각분할 부산물)은 빼도 입체가 닫혀 있어요 */
    T.push([a,b,c])}};
- grp.children.forEach(m=>{if(m.material!==wmat)add(m)});placedGrp.children.forEach(add);
+ grp.children.forEach(m=>{if(m.material!==wmat)add(m)});
+ /* 문양은 화면용보다 성긴 격자로 다시 만들어 넣는다 (출력 해상도로 충분하고 파일이 가벼워짐) */
+ placedGrp.children.forEach(m=>{const d=decos.find(x=>x.id===m.userData.id);if(d&&PATS.isPat(d.kind)){const g=reliefGeom(d,true);add({geometry:g});g.dispose()}else add(m)});
  const buf=new ArrayBuffer(84+T.length*50),dv=new DataView(buf);
  new TextEncoder().encode('Mulle! pot (mm)').forEach((b,i)=>dv.setUint8(i,b));
  dv.setUint32(80,T.length,true);let o=84;
@@ -1468,7 +1470,7 @@ function stlBlob(){
 let orderId=(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())})();
 function orderText(f){
  const hi=holeInfo(G),col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col),cn=(sw?sw.dataset.sk+' ('+sw.dataset.sn+')':'직접 선택')+' · 컬러칩 '+col.toUpperCase();
- const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':PATS.isPat(d.kind)?'그림 문양 '+PATS.name(d.kind,'ko')+' '+d.size+'mm (높이 '+PATS.byId(d.kind).H+'mm)':({star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'}[d.kind]||'모양')+' '+d.size+'mm');
+ const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':PATS.isPat(d.kind)?(PATS.byId(d.kind).proc?'':'그림 문양 ')+PATS.name(d.kind,'ko')+' '+d.size+'mm (높이 '+(+PATS.height(d.kind,d.size).toFixed(1))+'mm)':({star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'}[d.kind]||'모양')+' '+d.size+'mm');
  const maxD=Math.round(Math.max(...G.out.map(p=>p[0]))*2);
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
   '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형')+(isStretch()?(isSq()?' · 직사각형으로 늘림':' · 타원형으로 늘림(양 끝이 둥근 길쭉한 모양)'):''),(isStretch()?'- 가로(X) × 세로(Y): '+(maxD+2*S.ex)+' × '+(maxD+2*S.ez)+'mm':'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm'),'- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
