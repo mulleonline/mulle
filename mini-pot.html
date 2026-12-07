@@ -998,17 +998,23 @@ function textRelief(ch,size,ang,f){
  const hx=R.bw/2,hy=R.bh/2,loc=[[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy]].map(p=>[p[0]*cs-p[1]*sn,p[0]*sn+p[1]*cs]);
  return{loc,Rm:Math.max(...loc.map(p=>Math.hypot(p[0],p[1]))),U,V,D,I,nV,single:true,bpts,sd:(u,v)=>sdSample(R,R.cxp+(u*cs+v*sn)*PXMM,R.cyp-(-u*sn+v*cs)*PXMM)}}
 /* 실제 입체 형상: 윗면(벽 곡면을 따라 띄움) + 옆면 + 밑면(벽 속에 SINK만큼 묻음) */
+/* 출력·미리보기용 거친 문양도 크기·각도마다 캐시 (마우스를 움직일 때마다 다시 계산하지 않게) */
+const LRCc=new Map();
+function coarseRelief(c){const key=c.kind+'|'+c.size+'|'+c.ang.toFixed(4);if(LRCc.has(key))return LRCc.get(key);const L=patRelief(c.kind,c.size,c.ang,.15);LRCc.set(key,L);if(LRCc.size>10)LRCc.delete(LRCc.keys().next().value);return L}
+/* 닫힌 입체의 삼각형 목록(윗면+밑면+옆면)은 모양마다 한 번만 만든다 — 위치가 바뀌어도 같음 */
+const TOPO=new WeakMap();
+function topoOf(L){let J=TOPO.get(L);if(J)return J;const I=L.I,nV=L.nV,ed=new Map();J=Array.from(I);
+ for(let i=0;i<I.length;i+=3)for(let k=0;k<3;k++){const u=I[i+k],v=I[i+(k+1)%3];ed.set(u*nV+v,v)}
+ for(let i=0;i<I.length;i+=3)J.push(I[i]+nV,I[i+2]+nV,I[i+1]+nV);
+ for(const[key,v]of ed){const u=(key-v)/nV;if(!ed.has(v*nV+u))J.push(v,u,u+nV,v,u+nV,v+nV)}
+ J=new Uint32Array(J);TOPO.set(L,J);return J}
 function reliefGeom(c,coarse){
- const L=coarse&&PATS.isPat(c.kind)?patRelief(c.kind,c.size,c.ang,.15):LR(c),nV=L.nV;let I=L.I;
+ const L=coarse&&PATS.isPat(c.kind)?coarseRelief(c):LR(c),nV=L.nV;let I=L.I;
  if(L.single){
   /* 글자: 윗면만 있는 열린 면이라 슬라이서(Cura 등)가 버린다 → 밑면(벽 속 SINK_T 깊이)과 옆면을 더해 닫힌 입체로 만든다 */
   const P=new Float32Array(nV*6);
   for(let n=0;n<nV;n++){P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],L.D[n]),n*3);P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],-SINK_T),(nV+n)*3)}
-  const J=Array.from(I),ed=new Map();
-  for(let i=0;i<I.length;i+=3)for(let k=0;k<3;k++){const u=I[i+k],v=I[i+(k+1)%3];ed.set(u+'_'+v,[u,v])}
-  for(let i=0;i<I.length;i+=3)J.push(I[i]+nV,I[i+2]+nV,I[i+1]+nV);
-  for(const[key,[u,v]]of ed)if(!ed.has(v+'_'+u))J.push(v,u,u+nV,v,u+nV,v+nV);
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(J);g.computeVertexNormals();return g;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(topoOf(L),1));g.computeVertexNormals();return g;
  }
  const P=new Float32Array(nV*6); /* 모양: 윗면 + 벽 속 SINK 깊이의 밑면 */
  for(let n=0;n<nV;n++){P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],L.D[n]),n*3);P.set(mapPt(c.th,c.s0,L.U[n],L.V[n],-SINK),(nV+n)*3)}
@@ -1082,7 +1088,7 @@ function renderPreview(){
  if(stage!=='decorate'||!pv){pvMesh.visible=false;$('placeBtn').hidden=true;if(stage==='decorate'){dmsg=HINT();setSum()}return}
  const c={kind:curKind(),ch:dch,font:dfont,th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180},why=check(c);
  pvValid=!why;
- pvMesh.geometry.dispose();pvMesh.geometry=reliefGeom(c);pvMesh.material=why?pvBad:pvOk;pvMesh.visible=true;
+ pvMesh.geometry.dispose();pvMesh.geometry=reliefGeom(c,true);pvMesh.material=why?pvBad:pvOk;pvMesh.visible=true; /* 놓기 전 미리보기는 가벼운 문양으로 */
  dmsg=why?Tr(('주의: '+why),('Warning: '+why)):(pvPending?Tr('여기에 놓을까요? 「여기에 놓기」를 눌러 확정하세요.','Place here? Press Place here to confirm.'):Tr('클릭하면 여기에 놓여요.','Click to place here.'));setSum();
  $('placeBtn').hidden=!pvPending;$('placeBtn').disabled=!!why;
 }
@@ -1108,8 +1114,10 @@ function setTool(t){
  $('ptNote').textContent=t==='pat'?Tr('문양 크기는 긴 쪽 길이(mm)예요. 퍼프 프린트처럼 부드럽게 볼록해지고, 높이는 문양마다 정해져 있어요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Pattern size is the longer side in mm. It puffs up softly like puff print; each pattern has its own height. Green = can place. Red = cannot.'):t==='text'?Tr('글자 크기는 대문자 높이 기준 mm예요. 각도는 동그란 손잡이를 돌려 맞추세요. 초록색은 놓을 수 있는 자리, 빨간색은 놓을 수 없는 자리예요.','Letter size is the capital height in mm. Turn the dial to set the angle. Green = can place. Red = cannot.'):Tr('양각 높이는 1.2mm로 고정이에요.','Relief height is fixed at 1.2mm.');
  drawShp();renderPreview();
 }
-function hover(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
-function tapAt(e){const touch=e.pointerType!=='mouse';pvPending=touch;hover(e);if(!touch)commit()}
+let hovE=null,hovQ=false; /* 마우스가 움직여도 한 화면(프레임)에 한 번만 계산 */
+function hover(e){hovE={clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType};if(hovQ)return;hovQ=true;requestAnimationFrame(()=>{hovQ=false;hoverNow(hovE)})}
+function hoverNow(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
+function tapAt(e){const touch=e.pointerType!=='mouse';pvPending=touch;hoverNow(e);if(!touch)commit()}
 function commit(){
  if(tool==='erase'){if(eraseId!=null){const id=eraseId;eraseId=null;pvPending=false;removeDeco(id);dmsg=Tr('장식을 지웠어요.','Decoration erased.');setSum()}return}
  if(!pv||!pvValid)return;
