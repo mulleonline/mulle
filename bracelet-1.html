@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mulle! — Single bracelet</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20fill=%22%23b1f2d6%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAALElEQVR42u3NQQEAQAQAMK5/GWUEkeBK8NsKLGs6Lr04JhAIBAKBQCAQCLZ8h/oCuQPKuAgAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABS0lEQVR42u3SMREAMAgAsVL/ZjCDEBRggJUtkfD3kV0PNl8CzIE5MAfmwByYA3NgDsyBOcAcmANzYA7MgTkwB+bAHJgDzIE5MAfmwByYA3NgDsyBOcAcmANzYA7MgTkwB+bAHJgDc4A5MAfmwByYA3NgDsyBOTAHmANzYA7MgTkwB+bAHJgDc4A5MAfmwByYA3NgDsyBOTAH5gBzYA7MgTkwB+bAHJgDc2AOMAfmwByYA3NgDsyBOTAH5gBzYA7MgTkwB+bAHJgDc2AOzAHmwByYA3NgDsyBOTAH5sAcYA7MgTkwB+bAHJgDc2AOzAHmwByYA3NgDsyBOTAH5sAcmAPMgTkwB+bAHJgDc2AOzIE5wByYA3NgDsyBOTAH5sAcmAPMgTkwB+bAHJgDc2AOzIE5MAeYA3NgDsyBOTAH5sAcmANzgDkwB+bgygDHuAPhLtTx7QAAAABJRU5ErkJggg==">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif:wght@600&family=Noto+Serif+KR:wght@600&family=Noto+Sans:wght@600&display=swap">
+<style>
+:root{--bg:#fff;--panel:#fff;--ink:#111;--mute:#6f6f6f;--acc:#b1f2d6;--accT:#111;--red:#e5321f;--line:#d6d6d6;--stage:#fafafa;--bar:#fff;--barT:#111;--grid:rgba(0,0,0,.05);
+--mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark) and (min-width:900px){:root{--bg:#0e0e0e;--panel:#151515;--ink:#f1f1f1;--mute:#9a9a9a;--red:#ff4a36;--line:#343434;--stage:#1a1a1a;--bar:#000;--grid:rgba(255,255,255,.05)}}
+*{box-sizing:border-box;border-radius:0}
+html{height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+[hidden]{display:none!important}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--bar);color:var(--barT);border-bottom:2px solid var(--acc)}
+h1{position:absolute;left:50%;top:10px;height:34px;transform:translateX(-50%);z-index:1;font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.1em;font-weight:600;display:flex;align-items:center}
+h1 a{color:inherit;text-decoration:none}
+.hl{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.pill{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--accT);border:1px solid var(--acc);padding:4px 10px;background:var(--acc);white-space:nowrap}
+.lang{display:inline-flex;align-items:center;gap:0;padding:3px;border-radius:999px;background:#eee;font-size:11px;letter-spacing:.08em}
+.lang button{border:0;border-radius:999px;background:transparent;padding:0 10px;min-height:28px;min-width:40px;cursor:pointer;font:inherit;font-size:11px;letter-spacing:.08em;color:#6f6f6f}
+.lang button[aria-pressed="true"]{color:#111;background:#b1f2d6}
+h2{font-size:11px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+main{flex:1;min-height:0;display:grid;gap:10px;padding:12px;grid-template-columns:1fr;grid-template-rows:auto auto;overflow-y:auto}
+.stage{height:830px}
+.stage{position:relative;background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--line);overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.stage canvas{display:block;width:100%;touch-action:pan-y}
+.gbtn{position:absolute;z-index:3;top:8px;right:10px;min-height:28px;min-width:0;padding:0 12px;font-size:11px;background:var(--panel)}.stage.nogrid{background-image:none}
+.gbtn{top:159px}@media (min-width:820px){.gbtn{right:calc(46.5% + 10px)}}
+#c3{flex:none;height:300px;cursor:grab}#c3:active{cursor:grabbing}
+.plan{position:relative;border-top:1px solid var(--line);background:var(--bg);height:300px}
+.stage{display:flex;flex-direction:column}.stage .flat{order:-1}#tag3{top:158px}.flat{position:relative;border-bottom:1px solid var(--line);background:var(--bg);height:150px}
+#cf{display:block;width:100%;height:100%}
+#cp{display:block;width:100%;height:100%}
+.tag{position:absolute;top:8px;left:10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);pointer-events:none;z-index:2}
+.hint{margin:0;padding:7px 10px;font-size:11.5px;line-height:1.4;background:var(--bar);color:var(--barT)}
+.hint::before{content:"> ";color:var(--red);font-weight:600}
+.hint:empty{display:none}
+.panel{display:grid;gap:16px;grid-template-columns:1fr;align-content:start;background:var(--panel);border:1px solid var(--line);padding:14px}
+.row{margin-bottom:8px}
+.row label{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.row output{color:var(--red);font-weight:600;text-transform:none}
+.inl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.inl label{min-width:92px;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.unit{color:var(--mute);font-size:12px}
+input[type=number]{width:96px;min-height:34px;padding:0 12px;border:1px solid #bdbdbd;border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
+input[type=number]:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:20px;background:var(--red);border:0;border-radius:0;margin-top:-9px}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red);border:0;border-radius:0}
+.btn{min-height:34px;min-width:44px;padding:0 14px;border:1px solid #bdbdbd;border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;letter-spacing:.05em;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:0 14px;border:1px solid #bdbdbd;border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;letter-spacing:.05em;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--acc);color:var(--accT);border-color:transparent}
+.cnt{display:flex;align-items:center;gap:10px}.cnt output{min-width:34px;text-align:center;font-size:20px;font-weight:600;color:var(--ink)}
+.res{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}
+.res dt{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.res dd{margin:0;font-weight:500}
+.note{font-size:11.5px;color:var(--mute);line-height:1.55;margin:8px 0 0}
+.warn{color:var(--red)}
+@media (max-width:819px){.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;height:auto}.stage .flat{grid-column:1/-1;grid-row:2;height:auto;border-top:1px solid var(--line);border-bottom:0}.stage #c3{grid-column:1;grid-row:1;height:210px}.stage .plan{grid-column:2;grid-row:1;height:210px;border-top:0;border-left:1px solid var(--line)}.stage .hint{grid-column:1/-1;grid-row:3}.gbtn{right:calc(50% + 10px)}.flat .tag{display:none}main{display:flex;flex-direction:column;padding-top:0}.stage{position:sticky;top:0;z-index:20;flex:none;margin-top:12px;box-shadow:0 10px 0 0 var(--bg)}main .panel{flex:none}}
+@media (min-width:820px){.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}.stage #c3{grid-column:1;grid-row:1}.stage{height:auto}.stage #c3{height:100%;min-height:300px}.stage .plan{grid-column:2;grid-row:1;height:auto;border-top:0;border-left:1px solid var(--line)}.stage .flat{grid-column:1/-1;grid-row:2;order:0;border-top:1px solid var(--line);border-bottom:0;height:auto;padding-top:18px}.stage .hint{grid-column:1/-1;grid-row:3}main{grid-template-columns:360px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main .panel{grid-column:1;grid-row:1;overflow-y:auto}main .stage{grid-column:2;grid-row:1}}
+
+.btn.primary{background:var(--acc);color:var(--accT);border-color:transparent}
+.btn.wide{width:100%;min-height:40px}
+.btn[aria-pressed="true"]{background:var(--acc);color:var(--accT);border-color:transparent}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.pre .btn{min-width:42px;padding:0 12px}
+#shapes .btn{font-size:20px;line-height:1;padding:0;min-width:46px;min-height:44px;font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols2','Noto Sans Symbols','DejaVu Sans',sans-serif}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;margin:0 0 8px}
+.hanq{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.hanq:focus{outline:2px solid var(--ink);outline-offset:1px}
+.lgrid .btn{min-height:38px;padding:0;min-width:0;font-weight:700;font-size:16px}
+.sub{font-size:11px;color:var(--mute);letter-spacing:.06em;margin:2px 0 6px}
+#stageTag{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:4px 2px}
+.dial{display:flex;align-items:center;gap:14px;margin:6px 0}
+#dial{width:84px;height:84px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:grab;touch-action:none;flex:none}
+.stack{display:grid;gap:14px}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#libBtn{background:#eee;border-color:transparent;color:#111}
+#saveBtn{background:var(--acc);color:#111;border-color:transparent}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg .box{background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--acc);padding:18px;max-width:480px;max-height:92vh;overflow-y:auto;width:100%}
+.dlg h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.dlg p{margin:0;line-height:1.6;white-space:pre-line;font-size:13px}
+.dlg .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.dlg .st{font-size:11.5px;color:var(--mute);line-height:1.55;margin:0 0 12px}
+.ocol{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12px}.ochip{width:28px;height:28px;border:1px solid #888;border-radius:50%;display:inline-block}
+.onote{font-size:11.5px!important;line-height:1.55;margin:0 0 12px!important;padding:8px 10px;border-left:3px solid var(--acc);background:var(--stage);color:var(--ink)}
+.fld{display:block;margin:0 0 10px;font-size:11px;letter-spacing:.04em;color:var(--mute)}.fld input,.fld textarea{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.fld textarea{min-height:56px;resize:vertical}
+.navb{position:sticky;bottom:0;z-index:5;background:var(--panel);padding:10px 0 2px}
+.gl{font-size:11px;color:var(--mute);letter-spacing:.06em;margin:2px 0 6px}
+.sws{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sw{width:44px;height:44px;border:1px solid #999;border-radius:50%;cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.sw[hidden]{display:none}
+.angv{font-size:22px;font-weight:700}
+.gd{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.gd li{font-size:12px;line-height:1.5;color:var(--mute);padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.gd li b{color:var(--ink,inherit);font-weight:700;margin-right:4px}
+.gd li.on{background:var(--acc);color:var(--accT);border-color:transparent}
+.gd li.on b{color:inherit}
+@media(max-width:560px){#stageTag{display:none}}
+@media(max-width:640px){h1{display:none}.hr .btn{padding:6px 10px;font-size:11px}}
+#pats .btn.pat{min-width:44px;min-height:44px;padding:4px;display:inline-flex;align-items:center;justify-content:center;font-size:20px}#pats .btn.pat img{height:32px;width:auto;display:block}
+#v3{position:absolute;inset:0;z-index:6;background:var(--stage);touch-action:none;cursor:grab}#v3:active{cursor:grabbing}#v3c{position:absolute;inset:0}#v3c canvas{display:block;width:100%!important;height:100%!important}.v3t{position:absolute;left:10px;bottom:8px;right:10px;font-size:11px;color:var(--mute);pointer-events:none}
+/* ===== 한줄팔찌 전용 ===== */
+#tag3{top:8px}
+.stage.one{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(300px,1fr) auto auto auto;height:auto}
+.one .v3b{grid-column:1;grid-row:1;position:relative;min-height:300px;cursor:grab;touch-action:none}.one .v3b:active{cursor:grabbing}
+.one .plan{grid-column:2;grid-row:1;height:auto;border-top:0;border-left:1px solid var(--line)}
+.one .ord{grid-column:1/-1;grid-row:2;position:relative;border-top:1px solid var(--line);background:var(--bg);padding:30px 12px 12px;min-height:84px}
+.one .line{grid-column:1/-1;grid-row:3;position:relative;border-top:1px solid var(--line);background:var(--bg);padding:14px 10px 8px}
+.one .hint{grid-column:1/-1;grid-row:4}
+.cvw{position:absolute;inset:0}.cvw canvas{display:block;width:100%!important;height:100%!important}
+.v3b .cvw{top:26px}.plan .cvw{top:26px}
+.pcen{position:absolute;left:0;right:0;top:calc(50% + 13px);transform:translateY(-50%);text-align:center;font-size:12px;line-height:1.5;color:var(--red);pointer-events:none}.pcen span{color:var(--mute)}
+#ordL{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#ordL:empty::before{content:attr(data-e);color:var(--mute);font-size:11.5px}
+.oi{position:relative;border:1px solid transparent;border-radius:8px;background:none;padding:2px;cursor:pointer;line-height:0}
+.oi img{display:block;height:44px;width:auto}
+.oi[aria-pressed="true"]{border-color:var(--ink)}
+.oi .rm{position:absolute;top:-26px;left:50%;transform:translateX(-50%);min-height:22px;padding:0 9px;font-size:11px;white-space:nowrap;background:var(--ink);color:var(--bg);border:0;border-radius:999px;line-height:22px;cursor:pointer}
+.lnw{position:relative;height:110px}
+.gapb{position:absolute;top:2px;bottom:2px;border:1.5px dashed var(--red);pointer-events:none}.gapb span{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--bg);color:var(--red);font-size:11px;padding:0 6px;white-space:nowrap}
+.lmsg{margin:6px 2px 0;font-size:11.5px;color:var(--mute)}.lmsg b{color:var(--ink)}.lmsg .r{color:var(--red);font-weight:600}.lmsg .g{color:var(--ink);font-weight:600}
+#pal{display:flex;flex-wrap:wrap;gap:6px}
+#pal .btn{min-width:64px;min-height:58px;padding:4px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
+#pal .btn img{height:46px;width:auto;display:block}
+.stage.pv .plan,.stage.pv .ord,.stage.pv .line{display:none}
+.stage.pv .v3b{grid-column:1/-1;min-height:560px}
+@media (max-width:819px){.stage.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto}.one .v3b,.one .plan{min-height:170px}.stage.pv .v3b{min-height:340px}.one .tag{display:block;font-size:9.5px}.one .ord{padding:22px 8px 6px;min-height:0}#ordL{flex-wrap:nowrap;overflow-x:auto;padding-top:20px;margin-top:-20px}.oi img{height:30px}.one .line{padding:8px 6px 6px}.lnw{height:52px}.lmsg{font-size:10.5px}.pcen{font-size:10px}.one .hint{display:none}} /* 휴대폰: 화면 위에 작게 고정해서 파츠를 고르면서 바로 보이게 */
+</style>
+</head>
+<body>
+<header>
+<div class="hl"><a class="pill" href="make.html" id="back" style="text-decoration:none">&larr; Make</a><span id="stageTag"></span></div>
+<h1><a href="index.html" title="Main">Mulle!</a></h1>
+<div class="hr"><button class="btn" id="libBtn" type="button"></button><button class="btn" id="saveBtn" type="button"></button><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div></div>
+</header>
+<main>
+<section class="stage one" id="stage">
+<div class="v3b" id="v3b"><span class="tag" id="tag3"></span><div class="cvw" id="cv3"></div></div>
+<div class="plan"><span class="tag" id="tagP"></span><div class="cvw" id="cvP"></div><div class="pcen" id="pcen"></div></div>
+<div class="ord"><span class="tag" id="tagO"></span><div id="ordL"></div></div>
+<div class="line"><div class="lnw" id="lnw"><div class="cvw" id="cvL"></div><div class="gapb" id="gapb" hidden><span></span></div></div><p class="lmsg" id="lmsg"></p></div>
+<p class="hint" id="hint"></p>
+</section>
+<section class="panel">
+<div id="colBox"><h2 id="hC"></h2><div class="gl" id="glG"></div><div class="sws" id="swG"></div><div class="gl" id="glM"></div><div class="sws" id="swM"></div></div>
+<div class="stack" id="p1">
+<div>
+<h2 id="h1"></h2>
+<div class="inl"><label for="wr" id="lWr"></label><input id="wr" type="number" min="10" max="30" step="0.1" value="16" inputmode="decimal"><span class="unit">cm</span></div>
+<p class="note" id="nWr"></p>
+</div>
+<div>
+<h2 id="hE"></h2>
+<div class="row"><label for="ez"><span id="lEz"></span><output id="oEz"></output></label><input id="ez" type="range" min="0" max="3" step="0.1" value="1"></div>
+<ul class="gd" id="gd"></ul>
+</div>
+<div class="navb"><button class="btn primary wide" id="next" type="button"></button></div>
+</div>
+<div class="stack" id="p2" hidden>
+<div>
+<h2 id="h1b"></h2>
+<div class="inl"><label for="wr2" id="lWr2"></label><input id="wr2" type="number" min="10" max="30" step="0.1" value="16" inputmode="decimal"><span class="unit">cm</span></div>
+<div class="row"><label for="ez2"><span id="lEz2"></span><output id="oEz2"></output></label><input id="ez2" type="range" min="0" max="3" step="0.1" value="1"></div>
+<p class="note" id="nLen"></p>
+</div>
+<div>
+<h2 id="hPk"></h2>
+<p class="note" id="nPk" style="margin:0 0 8px"></p>
+<div id="pal" role="group"></div>
+</div>
+<div>
+<h2 id="hIn"></h2>
+<p class="note" id="nIn" style="margin:0 0 8px"></p>
+<button class="btn wide" id="rmSel" type="button"></button>
+<button class="btn wide" id="clrAll" type="button" style="margin-top:8px"></button>
+</div>
+<div class="navb"><button class="btn primary wide" id="next2" type="button"></button><p class="note" id="nNext"></p><button class="btn wide" id="prev" type="button" style="margin-top:8px"></button></div>
+</div>
+<div class="stack" id="p3" hidden>
+<div>
+<h2 id="hSum"></h2>
+<dl class="res" id="res3"></dl>
+</div>
+<div>
+<button class="btn wide" id="cap" type="button"></button>
+<p class="note" id="nCap" aria-live="polite"></p>
+</div>
+<div class="navb"><button class="btn primary wide" id="order" type="button"></button><button class="btn wide" id="prev3" type="button" style="margin-top:8px"></button></div>
+</div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="common.js"></script>
+<script>
+var T={ko:{home:'← 만들기',st1:'01 / 사이즈',st2:'02 / 파츠 끼우기',st3:'03 / 미리보기',tag3:'3D 보기',tagP:'위에서 본 모습',tagO:'끼운 순서 · 눌러서 고르기',ordE:'아직 끼운 파츠가 없어요. 왼쪽에서 파츠를 골라 주세요.',
+ h1:'손목 둘레',lWr:'둘레',hE:'여유',lEz:'여유',next:'다음 단계 (파츠 끼우기)',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',prev3:'← 파츠 끼우기로 돌아가기',next2:'다음 단계 (미리보기)',
+ hPk:'파츠 고르기',nPk:'누르면 줄 끝에 차례로 끼워져요.',hIn:'끼운 파츠',nIn:'끼운 순서에서 파츠를 누르면 골라지고, 뺄 수 있어요.',rmSel:'선택한 파츠 빼기',clrAll:'전체 비우기',
+ hSum:'구성',cap:'3D 화면 캡처',capOk:'3D 화면을 이미지로 저장했어요.',capNo:'캡처에 실패했어요.',capHold:'이미지를 길게 눌러 저장하세요.',capCancel:'저장을 취소했어요.',
+ hC:'색상·재질',glossy:'유광',matte:'무광',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',
+ nWr:'손목 둘레를 재서 입력해 주세요. 다음 단계에서도 바꿀 수 있어요.',
+ hint1:'끌어서 돌려볼 수 있어요. 파츠를 하나씩 골라 줄에 차례로 끼워요. 구슬은 자동으로 들어가지 않아요.',hint2:'파츠를 누르면 줄 끝에 끼워져요. 위의 3D 보기에서 파츠를 눌러도 골라져요.',hint3:'끌어서 돌리고, 휠·두 손가락으로 확대할 수 있어요. 출력할 때와 같은 크기·모양이에요.',
+ cLen:function(Ls,In){return '팔찌 안쪽 둘레 '+(In/10).toFixed(1)+'cm. 파츠 중심을 지나는 줄 길이는 '+Ls.toFixed(0)+'mm예요. (가장 두꺼운 파츠 기준)'},
+ short:function(d){return '<span class="r">'+d+'mm 부족해요.</span> 파츠를 더 끼워 주세요.'},over:function(d){return '<span class="r">'+d+'mm 넘쳐요.</span> 파츠를 빼거나 바꿔 주세요.'},fit:'<span class="g">딱 맞아요.</span> (±4mm 안은 줄이 늘어나서 괜찮아요)',
+ used:function(u,Ls){return '끼운 길이 <b>'+u.toFixed(0)+'mm</b> / 줄 길이 '+Ls.toFixed(0)+'mm — '},gShort:function(d){return '부족 '+d+'mm'},gOver:function(d){return '넘침 '+d+'mm'},
+ pcen:function(In){return '둘레 '+(In/10).toFixed(1)+'cm'},nNextNo:'줄 길이를 다 채워야 다음 단계로 갈 수 있어요.',nNextOk:'잘 채웠어요. 미리보기에서 확인하고 제작을 요청해 주세요.',
+ cnt:'파츠',pcs:'개',len:'줄 길이',inner:'안쪽 둘레',hole:'줄 구멍',holeV:'지름 '+'2.4mm (줄 방향으로 관통)',edge:'모서리 둥글기',col:'색상',
+ cClr:'끼운 파츠를 모두 뺄까요?',no:'취소',yes:'모두 빼기',sel:function(i){return i+'번 파츠 선택됨'},rmX:'빼기 ×',noGL:'이 브라우저에서는 3D 보기를 열 수 없어요.',
+ gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
+en:{home:'← Make',st1:'01 / Size',st2:'02 / Stringing',st3:'03 / Preview',tag3:'3D view',tagP:'Top view',tagO:'Stringing order · tap to select',ordE:'No parts yet. Pick parts on the left.',
+ h1:'Wrist size',lWr:'Circumference',hE:'Ease',lEz:'Ease',next:'Next step (string parts)',lib:'My library',save:'Save',order:'Request to make',prev:'← Back to Size',prev3:'← Back to Stringing',next2:'Next step (preview)',
+ hPk:'Pick parts',nPk:'Tap a part to add it to the end of the cord.',hIn:'Strung parts',nIn:'Tap a part in the stringing order to select it and remove it.',rmSel:'Remove selected part',clrAll:'Remove all',
+ hSum:'Build',cap:'Capture 3D view',capOk:'Saved the 3D view as an image.',capNo:'Capture failed.',capHold:'Press and hold the image to save it.',capCancel:'Save cancelled.',
+ hC:'Color',glossy:'Glossy',matte:'Matte',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',
+ nWr:'Measure your wrist and enter it here. You can still change it in the next step.',
+ hint1:'Drag to rotate. You will pick parts one by one and string them in order. Beads are not added automatically.',hint2:'Tap a part to add it to the end of the cord. You can also tap a part in the 3D view to select it.',hint3:'Drag to rotate; scroll or pinch to zoom. Same size and shape as the printed parts.',
+ cLen:function(Ls,In){return 'Inner circumference '+(In/10).toFixed(1)+' cm. The cord through the part centers is '+Ls.toFixed(0)+' mm (based on the thickest part).'},
+ short:function(d){return '<span class="r">'+d+' mm short.</span> Add more parts.'},over:function(d){return '<span class="r">'+d+' mm too long.</span> Remove or change a part.'},fit:'<span class="g">Just right.</span> (Within ±4 mm the elastic cord takes up the difference.)',
+ used:function(u,Ls){return 'Strung <b>'+u.toFixed(0)+' mm</b> / cord '+Ls.toFixed(0)+' mm — '},gShort:function(d){return d+' mm short'},gOver:function(d){return d+' mm over'},
+ pcen:function(In){return 'Circ. '+(In/10).toFixed(1)+' cm'},nNextNo:'Fill the cord length to go to the next step.',nNextOk:'Nicely filled. Check the preview and request to make it.',
+ cnt:'Parts',pcs:'pcs',len:'Cord length',inner:'Inner circ.',hole:'Cord hole',holeV:'2.4 mm dia. (through, along the cord)',edge:'Edge rounding',col:'Color',
+ cClr:'Remove all strung parts?',no:'Cancel',yes:'Remove all',sel:function(i){return 'Part '+i+' selected'},rmX:'Remove ×',noGL:'3D view is not available in this browser.',
+ gd:[[0,5,'Under 0.5 cm','Very snug. May feel tight on the wrist.'],[5,10,'0.5–1 cm','Snug fit that hugs the wrist. Common for thin chains and cord bracelets.'],[10,15,'1–1.5 cm','The most common everyday fit. Moves a little but won\'t slip off.'],[15,26,'1.5–2.5 cm','Loose fit that slides around and turns with your wrist.'],[26,99,'Over 2.5 cm','Very loose. Slips off easily and slides a lot.']]}};
+var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
+/* ===== 규격 (여기 숫자만 바꾸면 전체가 따라 바뀜) ===== */
+var SPEC={R:1.5,HOLE:2.4,CUT:.6,TOL:4,NA:64}; /* R: 모든 모서리 둥글기, HOLE: 줄 구멍 지름, CUT: 구슬 양끝을 평평하게 자르는 양, TOL: ±허용(줄이 늘어나는 만큼), NA: 둘레 분할 수 (mm) */
+/* 파츠: 줄 방향(x) 길이 len, 줄에서 바깥쪽까지 두께 dep. 이름은 화면에 안 보이고 주문서에만 들어가요 */
+var PARTS={sq:{t:'box',w:13,h:13,d:13,ko:'정육면체 13×13×13mm',en:'Cube 13×13×13 mm'},
+ flat:{t:'box',w:13,h:8,d:8,ko:'직사각형 13×8×8mm',en:'Bar 13×8×8 mm'},
+ cy:{t:'cyl',w:13,r:5,ko:'원통 길이 13 · 지름 10mm',en:'Cylinder 13 × dia 10 mm'},
+ b13:{t:'ball',r:6.5,ko:'큰 구슬 지름 13mm',en:'Large bead dia 13 mm'},
+ b10:{t:'ball',r:5,ko:'작은 구슬 지름 10mm',en:'Small bead dia 10 mm'},
+ tri:{t:'tri',w:13,b:13,h:13,ko:'삼각기둥 길이 13 · 단면 13×13mm',en:'Triangular prism 13, section 13×13 mm'}};
+var KEYS=['sq','flat','cy','b13','b10','tri'];
+function plen(k){var p=PARTS[k];return p.t==='ball'?2*(p.r-SPEC.CUT):p.w}
+function pdep(k){var p=PARTS[k];return p.t==='ball'?2*p.r:p.t==='cyl'?2*p.r:p.t==='tri'?p.h:p.d}
+var S={wrist:16,ease:10};
+var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
+var ST={color:'#f2efe6',gloss:1,stage:1,seq:[],sel:-1};
+function innerLen(){return S.wrist*10+S.ease}
+function maxDep(){var m=0;ST.seq.forEach(function(k){m=Math.max(m,pdep(k))});return m||13}
+function cordLen(){return innerLen()+Math.PI*maxDep()} /* 파츠 중심이 지나는 줄 길이 = 안쪽 둘레 + π × 두께 */
+function usedLen(){return ST.seq.reduce(function(a,k){return a+plen(k)},0)}
+function state(){var Ls=cordLen(),u=usedLen(),d=Ls-u;return {Ls:Ls,u:u,d:d,ok:ST.seq.length>0&&Math.abs(d)<=SPEC.TOL}}
+
+/* ===== 파츠 입체: 안쪽 각진 모양을 반지름 R로 감싼 둥근 몸체 + 줄 방향(x)으로 뚫린 구멍. 3D 화면과 STL이 같은 모양 ===== */
+function supF(p){ /* 단면(y=위, z=바깥)에서 θ 방향으로 가장 먼 점(안쪽 모양) */
+ var R=SPEC.R;if(p.t==='cyl'){var a=p.r-R;return function(c,s){return [a*c,a*s]}}
+ var V;if(p.t==='box'){var hy=p.h/2-R,hz=p.d/2-R;V=[[hy,hz],[-hy,hz],[-hy,-hz],[hy,-hz]]}
+ else{var b=p.b,h=p.h,cy=h/3,P=[[-cy,-b/2],[-cy,b/2],[h-cy,0]],L2=function(q,r){return Math.hypot(q[0]-r[0],q[1]-r[1])},A=L2(P[1],P[2]),B=L2(P[0],P[2]),C=L2(P[0],P[1]),pr=A+B+C,I=[(A*P[0][0]+B*P[1][0]+C*P[2][0])/pr,(A*P[0][1]+B*P[1][1]+C*P[2][1])/pr],rin=b*h/pr,k=(rin-R)/rin;
+  V=P.map(function(q){return [I[0]+(q[0]-I[0])*k,I[1]+(q[1]-I[1])*k]})} /* 삼각기둥: 밑변 b(바깥 방향과 직각), 높이 h, 구멍은 무게중심 */
+ return function(c,s){var best=-1e9,bv=V[0];V.forEach(function(v){var d=v[0]*c+v[1]*s;if(d>best){best=d;bv=v}});return bv}}
+var GC={};
+function partMesh(k){if(GC[k])return GC[k];var p=PARTS[k],N=SPEC.NA,R=SPEC.R,h=SPEC.HOLE/2,P=[],Nm=[],I=[],rings=[];
+ function ring(x,pt){var st=P.length/3;for(var j=0;j<N;j++){var th=j/N*2*Math.PI,c=Math.cos(th),s=Math.sin(th),q=pt(c,s,th);P.push(x,q[0],q[1]);Nm.push(q[2],q[3],q[4])}return st}
+ var xs=[];
+ if(p.t==='ball'){var r=p.r,xe=r-SPEC.CUT,M=36;for(var i=0;i<=M;i++){var x=-xe+2*xe*i/M,rr=Math.sqrt(Math.max(0,r*r-x*x));xs.push(x);rings.push(ring(x,function(c,s){return [rr*c,rr*s,x/r,rr*c/r,rr*s/r]}))}}
+ else{var sp=supF(p),hl=p.w/2,K=8,f0=.12;
+  var add=function(x,phi,sg){var o=R*Math.sin(phi),ax=sg*Math.cos(phi);xs.push(x);rings.push(ring(x,function(c,s){var v=sp(c,s);return [v[0]+o*c,v[1]+o*s,ax,Math.sin(phi)*c,Math.sin(phi)*s]}))};
+  for(var i=0;i<=K;i++){var ph=f0+(Math.PI/2-f0)*i/K;add(-(hl-R+R*Math.cos(ph)),ph,-1)}
+  for(var i=K;i>=0;i--){var ph=f0+(Math.PI/2-f0)*i/K;add(hl-R+R*Math.cos(ph),ph,1)}}
+ var x0=xs[0],x1=xs[xs.length-1];
+ /* 바깥 면 */
+ for(var r2=0;r2<rings.length-1;r2++){var a=rings[r2],b=rings[r2+1];for(var j=0;j<N;j++){var j2=(j+1)%N;I.push(a+j,b+j,b+j2,a+j,b+j2,a+j2)}}
+ /* 양 끝 평평한 면 (바깥 링 ~ 구멍) */
+ var hs=ring(x0,function(c,s){return [h*c,h*s,-1,0,0]}),he=ring(x1,function(c,s){return [h*c,h*s,1,0,0]}),r0=rings[0],r1=rings[rings.length-1];
+ for(var j=0;j<N;j++){var j2=(j+1)%N;I.push(r0+j,r0+j2,hs+j2,r0+j,hs+j2,hs+j);I.push(r1+j,he+j,he+j2,r1+j,he+j2,r1+j2)}
+ /* 구멍 안쪽 벽 */
+ var ws=ring(x0,function(c,s){return [h*c,h*s,0,-c,-s]}),we=ring(x1,function(c,s){return [h*c,h*s,0,-c,-s]});
+ for(var j=0;j<N;j++){var j2=(j+1)%N;I.push(ws+j,ws+j2,we+j2,ws+j,we+j2,we+j)}
+ /* 삼각형 방향이 바깥을 향하도록 부피 부호로 맞춘다 */
+ var vol=0;for(var t=0;t<I.length;t+=3){var A=I[t]*3,B=I[t+1]*3,C=I[t+2]*3;vol+=P[A]*(P[B+1]*P[C+2]-P[B+2]*P[C+1])-P[A+1]*(P[B]*P[C+2]-P[B+2]*P[C])+P[A+2]*(P[B]*P[C+1]-P[B+1]*P[C])}
+ if(vol<0)for(var t=0;t<I.length;t+=3){var q=I[t+1];I[t+1]=I[t+2];I[t+2]=q}
+ return GC[k]={P:new Float32Array(P),N:new Float32Array(Nm),I:new Uint32Array(I)}}
+
+/* ===== 3D: 3D 보기 · 위에서 본 모습 · 일자로 편 모습 (three.js) ===== */
+var V={ok:false,yaw:.55,pit:.55,dist:1,need:true,geo:{}};
+function geo(k){if(V.geo[k])return V.geo[k];var m=partMesh(k),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.P,3));g.setAttribute('normal',new THREE.BufferAttribute(m.N,3));g.setIndex(new THREE.BufferAttribute(m.I,1));return V.geo[k]=g}
+function mkR(box){var r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));box.appendChild(r.domElement);return r}
+function lights(s){s.add(new THREE.HemisphereLight(0xffffff,0x8a857c,.6));var k=new THREE.DirectionalLight(0xffffff,.6);k.position.set(-80,120,110);s.add(k);var k2=new THREE.DirectionalLight(0xfff2e6,.25);k2.position.set(120,40,-60);s.add(k2)}
+function vInit(){if(V.ok)return true;if(!window.THREE)return false;try{V.r3=mkR($('cv3'));V.rP=mkR($('cvP'));V.rL=mkR($('cvL'));V.rT=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){return false}
+ V.s=new THREE.Scene();lights(V.s);V.grp=new THREE.Group();V.s.add(V.grp);V.sL=new THREE.Scene();lights(V.sL);V.gL=new THREE.Group();V.sL.add(V.gL);V.sT=new THREE.Scene();lights(V.sT);
+ V.cam=new THREE.PerspectiveCamera(30,1,1,4000);V.camP=new THREE.OrthographicCamera(-1,1,1,-1,1,1000);V.camL=new THREE.OrthographicCamera(-1,1,1,-1,1,1000);V.camT=new THREE.OrthographicCamera(-9,9,9,-9,1,200);
+ V.cord=new THREE.MeshStandardMaterial({color:0x6a655b,roughness:.8});V.dash=new THREE.MeshBasicMaterial({color:0xe5321f});
+ var box=$('v3b'),pt=new Map(),mv=0;
+ box.addEventListener('pointerdown',function(e){try{box.setPointerCapture(e.pointerId)}catch(x){}pt.set(e.pointerId,[e.clientX,e.clientY]);mv=0});
+ box.addEventListener('pointermove',function(e){var o=pt.get(e.pointerId);if(!o)return;mv+=Math.abs(e.clientX-o[0])+Math.abs(e.clientY-o[1]);
+  if(pt.size===2){var q=null;pt.forEach(function(v,k){if(k!==e.pointerId)q=v});V.dist=Math.min(2.5,Math.max(.3,V.dist*Math.hypot(o[0]-q[0],o[1]-q[1])/Math.max(1,Math.hypot(e.clientX-q[0],e.clientY-q[1]))))}
+  else{V.yaw-=(e.clientX-o[0])*.01;V.pit=Math.max(.05,Math.min(1.45,V.pit+(e.clientY-o[1])*.008))}pt.set(e.pointerId,[e.clientX,e.clientY]);V.need=true});
+ var end=function(e){var was=pt.has(e.pointerId);pt.delete(e.pointerId);if(was&&mv<6&&ST.stage===2)pick(e)};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',function(e){pt.delete(e.pointerId)});
+ box.addEventListener('wheel',function(e){e.preventDefault();V.dist=Math.min(2.5,Math.max(.3,V.dist*Math.exp(e.deltaY*.0012)));V.need=true},{passive:false});
+ new ResizeObserver(function(){V.need=true}).observe($('stage'));
+ (function loop(){requestAnimationFrame(loop);if(!V.need)return;V.need=false;paint()})();
+ return V.ok=true}
+/* 3D 보기에서 누른 파츠 고르기 */
+function pick(e){var r=V.r3.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,V.cam);
+ var h=rc.intersectObjects(V.grp.children.filter(function(o){return o.userData.i!=null}),false)[0];if(h){ST.sel=h.object.userData.i===ST.sel?-1:h.object.userData.i;render()}}
+function matFor(i){var C=ST.color,gl=!!ST.gloss,sel=i===ST.sel;return new THREE.MeshPhysicalMaterial({color:sel?'#b1f2d6':C,roughness:gl?.3:.72,clearcoat:gl?.5:0,clearcoatRoughness:.25})}
+function build(){if(!vInit())return;var st=state(),Ls=st.Ls,Rr=Ls/(2*Math.PI),Ri=innerLen()/(2*Math.PI);
+ [V.grp,V.gL].forEach(function(g){g.children.slice().forEach(function(o){g.remove(o);if(o.material&&o.material!==V.cord&&o.material!==V.dash)o.material.dispose()})});
+ var acc=0;ST.seq.forEach(function(k,i){var L=plen(k),a=(acc+L/2)/Rr;acc+=L;var m=new THREE.Mesh(geo(k),matFor(i));m.position.set(Rr*Math.cos(a),0,Rr*Math.sin(a));m.rotation.y=-a-Math.PI/2;m.userData.i=i;V.grp.add(m)});
+ var cord=new THREE.Mesh(new THREE.TorusGeometry(Rr,.6,10,220),V.cord);cord.rotation.x=Math.PI/2;V.grp.add(cord);
+ /* 위에서 본 모습: 팔찌 안쪽 둘레(손목 + 여유)를 빨간 점선으로 */
+ V.dashG=new THREE.Group();var n=Math.max(12,Math.floor(2*Math.PI*Ri/3.4));for(var j=0;j<n;j++){var t=(j+.5)*2*Math.PI/n,d=new THREE.Mesh(new THREE.BoxGeometry(1.9,.4,.7),V.dash);d.position.set(Ri*Math.cos(t),9,Ri*Math.sin(t));d.rotation.y=-t-Math.PI/2;V.dashG.add(d)}V.grp.add(V.dashG);
+ /* 일자로 편 모습: 줄을 곧게 펴고 차례대로 */
+ var W=Math.max(Ls,st.u),x0=-W/2;acc=0;ST.seq.forEach(function(k,i){var L=plen(k),m=new THREE.Mesh(geo(k),matFor(i));m.position.set(x0+acc+L/2,0,0);acc+=L;V.gL.add(m)});
+ var c=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,Ls,10),V.cord);c.rotation.z=Math.PI/2;c.position.x=x0+Ls/2;V.gL.add(c);V.lineW=W;V.Rr=Rr;V.need=true}
+function sizeR(r,box){var b=box.getBoundingClientRect();if(!b.width||!b.height)return null;r.setSize(b.width,b.height,false);return b}
+function paint(){if(!V.ok)return;var Rr=V.Rr||30,b;
+ if(b=sizeR(V.r3,$('cv3'))){V.cam.aspect=b.width/b.height;V.cam.updateProjectionMatrix();var d=(Rr*2+30)*2.0*V.dist/Math.min(1,V.cam.aspect);V.cam.position.set(Math.sin(V.yaw)*Math.cos(V.pit)*d,Math.sin(V.pit)*d,Math.cos(V.yaw)*Math.cos(V.pit)*d);V.cam.lookAt(0,-2,0);V.dashG.visible=false;V.r3.render(V.s,V.cam)}
+ if(ST.stage!==3&&(b=sizeR(V.rP,$('cvP')))){var e=Rr+14,a=b.width/b.height,c=V.camP;c.left=-e*Math.max(1,a);c.right=e*Math.max(1,a);c.top=e*Math.max(1,1/a);c.bottom=-e*Math.max(1,1/a);c.position.set(0,100,0);c.up.set(0,0,-1);c.lookAt(0,0,0);c.updateProjectionMatrix();V.dashG.visible=true;V.rP.render(V.s,c)}
+ if(ST.stage!==3&&(b=sizeR(V.rL,$('cvL')))){var W=(V.lineW||100)+8,c2=V.camL,hh=W/2*b.height/b.width;c2.left=-W/2;c2.right=W/2;c2.top=hh;c2.bottom=-hh;c2.position.set(0,30,70);c2.lookAt(0,0,0);c2.updateProjectionMatrix();V.rL.render(V.sL,c2);gapBox(b)}}
+/* 일자 모습의 부족·넘침 구간 표시 */
+function gapBox(b){var st=state(),g=$('gapb'),t=T[L],W=(V.lineW||100)+8,k=b.width/W,x0=-(V.lineW||100)/2,dd=Math.round(Math.abs(st.d));
+ if(!ST.seq.length||st.ok){g.hidden=true;return}g.hidden=false;var a=st.d>0?x0+st.u:x0+st.Ls,w=Math.abs(st.d);g.style.left=((a+W/2)*k)+'px';g.style.width=Math.max(2,w*k)+'px';g.firstChild.textContent=st.d>0?t.gShort(dd):t.gOver(dd)}
+/* 파츠 아이콘: 같은 축척으로 찍어서 크기 차이가 그대로 보이게 */
+var ICON={};
+function icon(k){var key=k+'|'+ST.color+'|'+ST.gloss;if(ICON[key])return ICON[key];if(!vInit())return '';var r=V.rT,z=96;r.setPixelRatio(1);r.setSize(z,z,false);
+ V.sT.children.filter(function(o){return o.isMesh}).forEach(function(o){V.sT.remove(o);o.material.dispose()});var m=new THREE.Mesh(geo(k),matFor(-2));m.rotation.y=-.5;V.sT.add(m);
+ var c=V.camT;c.position.set(0,14,60);c.lookAt(0,0,0);c.updateProjectionMatrix();r.render(V.sT,c);return ICON[key]=r.domElement.toDataURL('image/png')}
+
+/* ===== 화면 ===== */
+function render(){var t=T[L],st=state();document.documentElement.lang=L;
+ ['h1','lWr','hE','lEz','hC','tag3','tagP','tagO','hPk','nPk','hIn','nIn','rmSel','clrAll','hSum','cap','nWr'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
+ $('h1b').textContent=t.h1;$('lWr2').textContent=t.lWr;$('lEz2').textContent=t.lEz;
+ $('back').innerHTML=t.home;$('next').textContent=t.next;$('next2').textContent=t.next2;$('prev').textContent=t.prev;$('prev3').textContent=t.prev3;$('order').textContent=t.order;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;
+ $('stageTag').textContent=[t.st1,t.st2,t.st3][ST.stage-1];$('hint').textContent=[t.hint1,t.hint2,t.hint3][ST.stage-1];
+ $('p1').hidden=ST.stage!==1;$('p2').hidden=ST.stage!==2;$('p3').hidden=ST.stage!==3;$('stage').classList.toggle('pv',ST.stage===3);
+ document.querySelector('.lang').setAttribute('aria-label',L==='ko'?'언어':'Language');
+ var lb=document.querySelectorAll('.lang button');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
+ $('oEz').textContent=$('oEz2').textContent=t.ease(S.ease);
+ var gd=$('gd');gd.innerHTML='';t.gd.forEach(function(g){if(!(S.ease>=g[0]&&S.ease<g[1]))return;var li=document.createElement('li');li.innerHTML='<b>'+g[2]+'</b>'+g[3];li.className='on';gd.appendChild(li)});
+ $('nLen').textContent=t.cLen(st.Ls,innerLen());$('pcen').innerHTML=t.pcen(innerLen())+(ST.seq.length&&!st.ok?'<br><span>'+(st.d>0?t.gShort(Math.round(st.d)):t.gOver(Math.round(-st.d)))+'</span>':'');
+ var ok3=window.THREE&&vInit();if(!ok3)$('hint').textContent=t.noGL;
+ /* 파츠 고르기 */
+ var pal=$('pal');pal.innerHTML='';KEYS.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='btn';b.title=PARTS[k][L]||PARTS[k].ko;b.setAttribute('aria-label',b.title);var im=document.createElement('img');im.alt='';im.src=icon(k);b.appendChild(im);b.onclick=function(){ST.seq.push(k);ST.sel=-1;render()};pal.appendChild(b)});
+ /* 끼운 순서 */
+ var ol=$('ordL');ol.innerHTML='';ol.setAttribute('data-e',t.ordE);ST.seq.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.className='oi';b.setAttribute('aria-pressed',String(i===ST.sel));b.setAttribute('aria-label',(i+1)+'. '+(PARTS[k][L]||PARTS[k].ko));var im=document.createElement('img');im.alt='';im.src=icon(k);b.appendChild(im);
+  b.onclick=function(e){if(e.target.classList.contains('rm')){rm(i);return}ST.sel=ST.sel===i?-1:i;render()};if(i===ST.sel){var x=document.createElement('span');x.className='rm';x.textContent=t.rmX;b.appendChild(x)}ol.appendChild(b)});
+ $('rmSel').disabled=ST.sel<0;$('clrAll').disabled=!ST.seq.length;
+ /* 길이 안내 */
+ var msg=ST.seq.length?t.used(st.u,st.Ls)+(st.ok?t.fit:st.d>0?t.short(Math.round(st.d)):t.over(Math.round(-st.d))):t.used(0,st.Ls)+t.short(Math.round(st.Ls));$('lmsg').innerHTML=msg;
+ $('next2').disabled=!st.ok;$('nNext').textContent=st.ok?t.nNextOk:t.nNextNo;
+ if(ST.stage===3)sum3();
+ renderColors();if(ok3)build()}
+function sum3(){var t=T[L],st=state(),cnt={};ST.seq.forEach(function(k){cnt[k]=(cnt[k]||0)+1});
+ $('res3').innerHTML='<dt>'+t.cnt+'</dt><dd>'+ST.seq.length+t.pcs+'</dd>'+KEYS.filter(function(k){return cnt[k]}).map(function(k){return '<dt></dt><dd>'+(PARTS[k][L]||PARTS[k].ko)+' × '+cnt[k]+'</dd>'}).join('')+
+ '<dt>'+t.inner+'</dt><dd>'+(innerLen()/10).toFixed(1)+'cm</dd><dt>'+t.len+'</dt><dd>'+st.u.toFixed(0)+' / '+st.Ls.toFixed(0)+'mm</dd><dt>'+t.hole+'</dt><dd>'+t.holeV+'</dd><dt>'+t.edge+'</dt><dd>'+SPEC.R+'mm</dd>'}
+function renderColors(){var t=T[L],g=$('swG'),m=$('swM');g.innerHTML='';m.innerHTML='';
+ COLORS.forEach(function(c){if(HIDE.indexOf(c[0])>=0)return;var b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c[1];b.title=L==='ko'?c[2]:c[0];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(c[1]===ST.color));b.onclick=function(){ST.color=c[1];ST.gloss=c[3];render()};(c[3]?g:m).appendChild(b)});
+ $('glG').textContent=t.glossy;$('glM').textContent=t.matte;$('glG').hidden=!g.children.length;$('glM').hidden=!m.children.length}
+function applyHide(l){HIDE=(l&&l.colors)||[];var vis=COLORS.filter(function(c){return HIDE.indexOf(c[0])<0});if(vis.length&&!vis.some(function(c){return c[1]===ST.color})){ST.color=vis[0][1];ST.gloss=vis[0][3]}}
+function rm(i){if(i<0||i>=ST.seq.length)return;ST.seq.splice(i,1);ST.sel=-1;render()}
+
+/* ===== 출력용 STL: 파츠를 구멍이 세로가 되게 세워서 줄 맞춰 늘어놓는다 ===== */
+var PACK_GAP=3,BED=180;
+function buildTris(){var out=[],x=0,y=0,rowH=0;
+ ST.seq.forEach(function(k){var m=partMesh(k),P=m.P,I=m.I,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  /* 줄 방향(x)을 위(z)로: (x,y,z) → (y,z,x) */
+  var Q=new Float32Array(P.length);for(var i=0;i<P.length;i+=3){Q[i]=P[i+1];Q[i+1]=P[i+2];Q[i+2]=P[i];for(var a=0;a<3;a++){mn[a]=Math.min(mn[a],Q[i+a]);mx[a]=Math.max(mx[a],Q[i+a])}}
+  var w=mx[0]-mn[0],h=mx[1]-mn[1];if(x+w>BED){x=0;y+=rowH+PACK_GAP;rowH=0}var ox=x-mn[0],oy=y-mn[1],oz=-mn[2];x+=w+PACK_GAP;rowH=Math.max(rowH,h);
+  for(var t=0;t<I.length;t+=3){var tri=[];for(var c=0;c<3;c++){var v=I[t+c]*3;tri.push([Q[v]+ox,Q[v+1]+oy,Q[v+2]+oz])}
+   /* (x,y,z)→(y,z,x)는 방향을 유지하는 회전이라 삼각형 순서 그대로 */out.push(tri)}});
+ return out}
+function stlBlob(){var T2=buildTris(),buf=new ArrayBuffer(84+T2.length*50),dv=new DataView(buf);
+ new TextEncoder().encode('Mulle! single bracelet (mm)').forEach(function(b,i){dv.setUint8(i,b)});dv.setUint32(80,T2.length,true);var o=84;
+ T2.forEach(function(t){var a=t[0],b=t[1],c=t[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;
+  [nx/l,ny/l,nz/l].concat(a,b,c).forEach(function(v){dv.setFloat32(o,v,true);o+=4});o+=2});
+ return new Blob([buf],{type:'model/stl'})}
+
+/* ===== 저장(내 보관함) · 제작 요청 ===== */
+var ORDER_MAIL='mullemulleonline@gmail.com',ORDER_URL=MULLE.API,LIBK='mulle_lib_br1',CLOSED=false,OF=null;
+function X2(ko,en){return L==='ko'?ko:en}
+function orderIdNew(){var d=new Date(),z=function(n){return String(n).padStart(2,'0')};return 'B'+String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())}
+var orderId=orderIdNew();
+function mk(t,txt,cls){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function modal(){var box=document.createElement('div');box.className='dlg';box.innerHTML='<div class="box"></div>';document.body.appendChild(box);
+ var kd=function(e){if(e.key==='Escape')close()},close=function(){document.removeEventListener('keydown',kd);box.remove()};
+ document.addEventListener('keydown',kd);box.addEventListener('mousedown',function(e){if(e.target===box)close()});return {B:box.firstChild,close:close}}
+function fmtT(t){var d=new Date(t);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
+function copyTxt(t){return navigator.clipboard.writeText(t).then(function(){return true},function(){return false})}
+function libRead(){try{var a=JSON.parse(localStorage.getItem(LIBK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function libWrite(a){try{localStorage.setItem(LIBK,JSON.stringify(a));return true}catch(e){return false}}
+function postJ(o){return fetch(ORDER_URL,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function askYN(text,no,yes){return new Promise(function(res){var m=modal(),B=m.B;B.appendChild(mk('p',text));var a=mk('div',null,'acts'),n=mk('button',no,'btn'),y=mk('button',yes,'btn primary');a.append(n,y);B.appendChild(a);n.onclick=function(){m.close();res(false)};y.onclick=function(){m.close();res(true)};y.focus()})}
+
+function snap(){return {v:1,kind:'bracelet1',wr:S.wrist,ez:S.ease,col:ST.color,gl:ST.gloss,seq:ST.seq.slice()}}
+function restore(d){if(!d||d.v!==1||d.kind!=='bracelet1')return false;var num=function(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b};
+ if(!num(d.wr,10,30)||!num(d.ez,0,30)||!Array.isArray(d.seq)||d.seq.length>80)return false;var cl=COLORS.filter(function(c){return c[1]===d.col})[0];if(!cl)return false;
+ S.wrist=d.wr;S.ease=Math.round(d.ez);ST.color=cl[1];ST.gloss=cl[3];ST.seq=d.seq.filter(function(k){return KEYS.indexOf(k)>=0});ST.sel=-1;
+ $('wr').value=$('wr2').value=S.wrist;$('ez').value=$('ez2').value=S.ease/10;ST.stage=ST.seq.length?2:1;render();return true}
+function loadDesign(data,reopen){askYN(X2('지금 작업 중인 내용은 사라져요. 불러올까요?','Your current work will be replaced. Load this design?'),X2('취소','Cancel'),X2('불러오기','Load')).then(function(yes){
+ if(!yes){if(reopen)reopen();return}
+ if(!restore(data))askYN(X2('이 디자인은 불러올 수 없어요.','This design cannot be loaded.'),X2('닫기','Close'),X2('확인','OK'))})}
+
+function thumbUrl(){paint();var c=V.ok?V.r3.domElement:null,z=160,t=document.createElement('canvas');t.width=t.height=z;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,z,z);if(c&&c.width){var k=Math.min(z/c.width,z/c.height);g.drawImage(c,(z-c.width*k)/2,(z-c.height*k)/2,c.width*k,c.height*k)}return t.toDataURL('image/jpeg',.7)}
+function autoSaveOrder(oid){try{
+ var data=snap(),item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:X2('주문 ','Order ')+oid,t:Date.now(),thumb:thumbUrl(),data:data,code:''};
+ if(!libWrite([item].concat(libRead()).slice(0,30)))return;
+ postJ({action:'libSave',data:JSON.stringify(data)}).then(function(j){if(j&&j.ok&&j.code){var a=libRead(),x=a.filter(function(y){return y.id===item.id})[0];if(x){x.code=j.code;libWrite(a)}}}).catch(function(){});
+}catch(e){}}
+function openSave(){var m=modal(),B=m.B,close=m.close;
+ B.append(mk('h3',X2('디자인 저장','Save design')),mk('p',X2('이 기기의 내 보관함에 저장하고, 다른 기기에서 불러올 수 있는 6자리 코드도 만들어 드려요. 이름·연락처·주소는 저장되지 않아요.','Saved to My library on this device, plus a 6-character code to open it on another device. Name, contact and address are not stored.'),'st'));
+ var lab=mk('label',null,'fld');lab.appendChild(mk('span',X2('저장 이름','Name')));var nm=mk('input');nm.maxLength=30;nm.value=X2('내 팔찌 ','My bracelet ')+(libRead().length+1);lab.appendChild(nm);B.appendChild(lab);
+ var msg=mk('p',null,'st');B.appendChild(msg);var a=mk('div',null,'acts'),c=mk('button',X2('취소','Cancel'),'btn'),g=mk('button',X2('저장','Save'),'btn primary');a.append(c,g);B.appendChild(a);c.onclick=close;nm.focus();nm.select();
+ function go(){var name=nm.value.trim().slice(0,30)||X2('내 팔찌','My bracelet');g.disabled=true;msg.textContent=X2('저장하는 중이에요…','Saving…');
+  var data=snap(),item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name,t:Date.now(),thumb:thumbUrl(),data:data,code:''};
+  if(!libWrite([item].concat(libRead()).slice(0,30))){msg.textContent=X2('이 기기에 저장하지 못했어요. 브라우저 저장 공간이 가득 찼거나 막혀 있어요. 보관함에서 안 쓰는 디자인을 지워 주세요.','Could not save on this device. Browser storage is full or blocked. Delete unused designs in My library.');g.disabled=false;return}
+  postJ({action:'libSave',data:JSON.stringify(data)}).then(function(j){return j&&j.ok&&j.code?j.code:''},function(){return ''}).then(function(code){
+   if(code){var cur=libRead(),it=cur.filter(function(x){return x.id===item.id})[0];if(it){it.code=code;libWrite(cur)}}
+   B.innerHTML='';B.appendChild(mk('h3',X2('저장했어요','Saved')));
+   if(code){B.appendChild(mk('p',X2('다른 기기에서는 「내 보관함 > 코드로 불러오기」에 아래 코드를 입력하세요.','On another device, enter this code in My library > Open by code.'),'st'));var cd=mk('div',code);cd.style.cssText='font-size:30px;font-weight:700;letter-spacing:.25em;margin:4px 0 14px';B.appendChild(cd)}
+   else B.appendChild(mk('p',X2('이 기기에는 저장됐어요. 코드는 지금 만들지 못했어요. 내 보관함에서 「코드 만들기」를 눌러 다시 시도할 수 있어요.','Saved on this device. The code could not be created right now. You can retry with "Get code" in My library.'),'st'));
+   var a2=mk('div',null,'acts');if(code){var cp=mk('button',X2('코드 복사','Copy code'),'btn');cp.onclick=function(){copyTxt(code).then(function(ok){cp.textContent=ok?X2('복사했어요','Copied'):code})};a2.appendChild(cp)}
+   var lb=mk('button',X2('내 보관함 열기','Open My library'),'btn'),ok=mk('button',X2('닫기','Close'),'btn primary');a2.append(lb,ok);B.appendChild(a2);ok.onclick=close;lb.onclick=function(){close();openLib()}})}
+ g.onclick=go;nm.onkeydown=function(e){if(e.key==='Enter')go()}}
+function openLib(){var m=modal(),B=m.B,close=m.close;
+ function draw(){B.innerHTML='';B.appendChild(mk('h3',X2('내 보관함','My library')));var arr=libRead();
+  B.appendChild(mk('p',arr.length?X2('이 기기에 저장된 디자인이에요. 브라우저 데이터를 지우면 사라지니, 코드를 따로 적어 두면 안전해요.','Designs saved on this device. Clearing browser data removes them, so note down the code to be safe.'):X2('아직 저장한 디자인이 없어요. 상단 「저장하기」로 지금 작업을 저장해 보세요.','Nothing saved yet. Use "Save" at the top to keep your current work.'),'st'));
+  arr.forEach(function(it){var row=mk('div');row.style.cssText='display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)';
+   var im=mk('img');im.alt='';im.style.cssText='width:64px;height:64px;object-fit:contain;background:var(--stage);flex:none';if(typeof it.thumb==='string'&&it.thumb.indexOf('data:image/')===0)im.src=it.thumb;row.appendChild(im);
+   var col=mk('div');col.style.cssText='flex:1;min-width:0';var head=mk('div');head.style.cssText='display:flex;align-items:baseline;justify-content:space-between;gap:10px';
+   var ttl=mk('span',String(it.name||''));ttl.style.cssText='font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';head.appendChild(ttl);
+   if(it.code){var cc=mk('span',it.code);cc.style.cssText='font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--red);flex:none';head.appendChild(cc)}
+   var sub=mk('div',fmtT(it.t),'st');sub.style.margin='2px 0 8px';col.append(head,sub);var bt=mk('div');bt.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+   var bl=mk('button',X2('불러오기','Load'),'btn primary');bl.onclick=function(){close();loadDesign(it.data,openLib)};
+   var br=mk('button',X2('이름 변경','Rename'),'btn');br.onclick=function(){var inp=mk('input');inp.value=it.name;inp.maxLength=30;inp.style.cssText='width:100%;padding:6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line)';ttl.replaceWith(inp);inp.focus();inp.select();
+    var done=function(){var a2=libRead(),x=a2.filter(function(y){return y.id===it.id})[0];if(x){x.name=inp.value.trim().slice(0,30)||x.name;libWrite(a2)}draw()};inp.onblur=done;inp.onkeydown=function(e){if(e.key==='Enter')inp.blur()}};
+   bt.append(bl,br);
+   if(it.code){var bc=mk('button',X2('코드 복사','Copy code'),'btn');bc.onclick=function(){copyTxt(it.code).then(function(ok){bc.textContent=ok?X2('복사했어요','Copied'):it.code})};bt.appendChild(bc)}
+   else{var bc2=mk('button',X2('코드 만들기','Get code'),'btn');bc2.onclick=function(){bc2.disabled=true;postJ({action:'libSave',data:JSON.stringify(it.data)}).then(function(j){if(j&&j.ok&&j.code){var a2=libRead(),x=a2.filter(function(y){return y.id===it.id})[0];if(x){x.code=j.code;libWrite(a2)}draw();return}throw 0}).catch(function(){bc2.disabled=false;bc2.textContent=X2('다시 시도','Retry');sub.textContent=fmtT(it.t)+' · '+X2('지금은 코드를 만들지 못했어요. 잠시 후 다시 시도해 주세요.','Could not create a code right now. Please try again shortly.')})};bt.appendChild(bc2)}
+   var bd=mk('button',X2('삭제','Delete'),'btn'),armed=0;bd.onclick=function(){if(!armed){armed=1;bd.textContent=X2('정말 삭제?','Really delete?');setTimeout(function(){armed=0;bd.textContent=X2('삭제','Delete')},3000);return}libWrite(libRead().filter(function(y){return y.id!==it.id}));draw()};bt.appendChild(bd);
+   col.appendChild(bt);row.appendChild(col);B.appendChild(row)});
+  var sec=mk('div');sec.style.cssText='border-top:1px solid var(--line);margin-top:6px;padding-top:12px';var lab=mk('label',null,'fld');lab.appendChild(mk('span',X2('코드로 불러오기','Open by code')));var ci=mk('input');ci.maxLength=6;ci.placeholder='K7M2QX';ci.autocapitalize='characters';ci.autocomplete='off';ci.style.textTransform='uppercase';lab.appendChild(ci);sec.appendChild(lab);
+  var m2=mk('p',null,'st');sec.appendChild(m2);var go=mk('button',X2('불러오기','Load'),'btn');sec.appendChild(go);B.appendChild(sec);
+  var a=mk('div',null,'acts');a.style.marginTop='14px';var cl=mk('button',X2('닫기','Close'),'btn');a.appendChild(cl);B.appendChild(a);cl.onclick=close;
+  function run(){var code=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){m2.textContent=X2('코드는 6자리예요.','The code has 6 characters.');return}
+   go.disabled=true;m2.textContent=X2('찾는 중이에요…','Looking up…');
+   fetch(ORDER_URL+'?action=libGet&code='+encodeURIComponent(code)).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.ok){var d=null;try{d=JSON.parse(j.data)}catch(e){}if(d&&d.kind==='bracelet1'){close();loadDesign(d,openLib);return}m2.textContent=d?X2('이 코드는 한줄팔찌 디자인이 아니에요. 두줄팔찌나 화분은 해당 만들기 화면에서 불러와 주세요.','This code is not a single-strand bracelet design. Open it in the matching maker.'):X2('이 코드의 디자인을 읽지 못했어요.','Could not read this design.')}
+    else m2.textContent=j&&j.err==='busy'?X2('잠시 후 다시 시도해 주세요.','Please try again shortly.'):X2('이 코드의 디자인을 찾지 못했어요. 코드를 다시 확인해 주세요.','No design found for this code. Please check it.');go.disabled=false}).catch(function(){m2.textContent=X2('연결하지 못했어요. 잠시 후 다시 시도해 주세요.','Could not connect. Please try again shortly.');go.disabled=false})}
+  go.onclick=run;ci.onkeydown=function(e){if(e.key==='Enter')run()}}
+ draw()}
+
+/* ---- 제작 요청 ---- */
+function colorName(){var c=COLORS.filter(function(x){return x[1]===ST.color})[0];return (c?c[2]+' ('+c[0]+') · ':'')+ST.color.toUpperCase()}
+function orderText(f){var st=state(),cnt={};ST.seq.forEach(function(k){cnt[k]=(cnt[k]||0)+1});
+ return ['[Mulle! 제작 요청서 — 한줄팔찌]','주문번호: '+orderId,'','■ 팔찌 사양','- 손목 둘레: '+S.wrist+'cm / 여유: '+(S.ease/10).toFixed(1)+'cm (안쪽 둘레 '+(innerLen()/10).toFixed(1)+'cm)','- 줄 길이(파츠 중심 기준): '+st.Ls.toFixed(0)+'mm / 끼운 길이: '+st.u.toFixed(0)+'mm',
+  '- 파츠: '+ST.seq.length+'개 — '+KEYS.filter(function(k){return cnt[k]}).map(function(k){return PARTS[k].ko+' × '+cnt[k]}).join(', '),
+  '- 끼운 순서: '+ST.seq.map(function(k,i){return (i+1)+'.'+PARTS[k].ko.split(' ')[0]}).join(' → '),
+  '- 모서리 둥글기: '+SPEC.R+'mm (모든 모서리 같음)','- 줄 구멍: 지름 '+SPEC.HOLE+'mm, 줄 방향으로 관통','- 색상: '+colorName(),'- 표면: '+(ST.gloss?'유광':'무광'),
+  '','■ 출력용 STL','- 파츠를 구멍이 세로가 되게 세워서 끼운 순서대로 줄 맞춰 배치했어요.','- 구슬은 위·아래를 '+SPEC.CUT+'mm씩 잘라 바닥을 평평하게 했어요.','','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),''].join('\n')}
+function orderImages(){var out=[];try{var keep=ST.stage;paint();[V.r3.domElement,V.rL.domElement].forEach(function(c){if(!c||!c.width)return;var t=document.createElement('canvas');t.width=c.width;t.height=c.height;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,t.width,t.height);g.drawImage(c,0,0);out.push(t.toDataURL('image/jpeg',.85).split(',')[1])})}catch(e){}return out}
+function thumbB64(){return thumbUrl().split(',')[1]}
+function openOrder(){
+ var run=function(){if(CLOSED){showClosed();return}orderForm()};
+ if(ORDER_URL){Promise.race([fetch(ORDER_URL+'?action=config').then(function(x){return x.json()}),new Promise(function(_,rj){setTimeout(rj,4000)})]).then(function(r){if(r&&r.ok)CLOSED=!!(r.closedBr!==undefined?r.closedBr:r.closed)}).catch(function(){}).then(run)}else run()}
+var ORD=null;
+function ordBox(){if(!ORD||!ORD.B.isConnected){ORD=modal()}ORD.B.innerHTML='';return ORD}
+function showClosed(){var m=ordBox(),B=m.B;B.append(mk('h3',X2('지금은 주문이 어려워요','Orders are unavailable right now')),mk('p',X2('주문이 많아서 지금은 주문을 받을 수 없어요. 작품을 저장해 두시고, 다음 주문을 기다려 주세요. 저장한 작품은 「내 보관함」에서 언제든 다시 불러올 수 있어요.','We have too many orders right now and cannot take more. Please save your design and wait for the next opening. You can reload it any time from "My library".'),'st'));
+ var a=mk('div',null,'acts'),ok=mk('button',X2('닫기','Close'),'btn'),sv=mk('button',X2('작품 저장하기','Save my design'),'btn primary');a.append(ok,sv);B.appendChild(a);ok.onclick=m.close;sv.onclick=function(){m.close();openSave()}}
+function orderForm(){var m=ordBox(),B=m.B,keep=OF||{};
+ B.append(mk('h3',X2('제작 요청하기','Request this bracelet')),mk('p',X2('주문 정보를 적어 요청해 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Fill in your details and request. After we confirm it we will give payment details, and we make and ship the bracelet once payment is received.'),'st'));
+ var oc=mk('div',null,'ocol'),chip=mk('span',null,'ochip');chip.style.background=ST.color;oc.append(chip,mk('span',X2('선택한 색상: ','Selected color: ')+colorName()));B.appendChild(oc);
+ function fld(lbl,tag,key,ph,ac){var l=mk('label',null,'fld');l.appendChild(mk('span',lbl));var e=mk(tag);if(tag==='textarea'){e.maxLength=500;e.rows=3}if(ph)e.placeholder=ph;if(ac)e.autocomplete=ac;e.value=keep[key]||'';l.appendChild(e);B.appendChild(l);return e}
+ var n1=fld(X2('이름 *','Name *'),'input','name',null,'name'),n2=fld(X2('연락처 (전화번호) *','Phone *'),'input','contact',null,'tel'),n3=fld(X2('배송지 (상세주소까지 적어 주세요) *','Shipping address (include apartment / unit number) *'),'input','addr',X2('도로명 주소, 동·호수까지','Street address, apt / unit no.'),'street-address'),n4=fld(X2('요청사항 (선택)','Notes (optional)'),'textarea','note',X2('제작 시 참고할 내용이 있으면 적어 주세요','Anything we should know when making your bracelet'));
+ B.appendChild(mk('p',X2('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.'),'onote'));
+ var st=mk('p',X2('「제작 요청하기」를 누르면 적은 내용을 한 번 더 확인할 수 있어요.','Press Request to review your details once more.'),'st');B.appendChild(st);
+ var a=mk('div',null,'acts'),cl=mk('button',X2('닫기','Close'),'btn'),go=mk('button',X2('제작 요청하기','Request this bracelet'),'btn primary');a.append(cl,go);B.appendChild(a);
+ function rd(){OF={name:n1.value.trim(),contact:n2.value.trim(),addr:n3.value.trim(),note:n4.value.trim()};return OF}
+ cl.onclick=function(){rd();m.close()};
+ go.onclick=function(){var f=rd();if(!(f.name&&f.contact&&f.addr)){st.textContent=X2('이름, 연락처, 배송지를 모두 입력해 주세요.','Please fill in your name, phone and shipping address.');return}confirmOrder(f)}}
+function confirmOrder(f){var m=ordBox(),B=m.B;B.append(mk('h3',X2('주문 정보를 확인해 주세요','Please check your order')),mk('p',X2('아래 내용이 맞으면 「이대로 요청하기」를 눌러 주세요. 요청한 뒤에는 수정할 수 없어요.','If everything is correct, press "Confirm & request". You cannot edit it after sending.'),'st'));
+ var oc=mk('div',null,'ocol'),chip=mk('span',null,'ochip');chip.style.background=ST.color;oc.append(chip,mk('span',X2('선택한 색상: ','Selected color: ')+colorName()));B.appendChild(oc);
+ var Lb=mk('div');Lb.style.cssText='border:1px solid var(--line);padding:4px 12px;margin:0 0 12px';
+ [[X2('이름','Name'),f.name],[X2('연락처','Phone'),f.contact],[X2('배송지','Shipping address'),f.addr],[X2('요청사항','Notes'),f.note||X2('없음','None')]].forEach(function(kv,i){var r=mk('div');r.style.cssText='padding:9px 0;'+(i?'border-top:1px solid var(--line)':'');var a=mk('div',kv[0],'st');a.style.margin='0 0 2px';var b=mk('div',kv[1]);b.style.cssText='font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word';r.append(a,b);Lb.appendChild(r)});B.appendChild(Lb);
+ B.appendChild(mk('p',X2('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.'),'onote'));
+ var msg=mk('p',null,'st');B.appendChild(msg);var a=mk('div',null,'acts'),bk=mk('button',X2('수정하기','Edit'),'btn'),go=mk('button',X2('이대로 요청하기','Confirm & request'),'btn primary');a.append(bk,go);B.appendChild(a);bk.onclick=orderForm;go.focus();
+ go.onclick=function(){go.disabled=true;bk.disabled=true;msg.textContent=X2('주문서를 만들어 보내는 중이에요… (잠시 걸릴 수 있어요)','Preparing and sending your order… (this may take a moment)');
+  setTimeout(function(){var b64Promise;try{var blob=stlBlob();b64Promise=new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(blob)})}catch(e){b64Promise=Promise.reject(e)}
+   b64Promise.then(function(b64){var st=state();return postJ({kind:'bracelet',thumb:thumbB64(),orderId:orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:ST.color,summary:'한줄팔찌 · 손목 '+S.wrist+'cm · 여유 '+(S.ease/10).toFixed(1)+'cm · 파츠 '+ST.seq.length+'개 · 끼운 길이 '+st.u.toFixed(0)+'mm',text:orderText(f),stl:b64,imgs:orderImages()})}).then(function(j){
+    if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
+    var oid=String(j.orderId||orderId);autoSaveOrder(oid);
+    OF=null;orderId=orderId+'x';var mm=ordBox(),BB=mm.B,dn=mk('p',X2('주문번호: '+oid+'\n\n주문서가 접수됐어요. 확인 후 연락처로 입금 안내를 드려요. 입금자명은 주문자 이름과 같아야 해요.\n\n주문한 디자인은 「내 보관함」에 자동으로 저장했어요.','Order number: '+oid+'\n\nYour order has been received. We will contact you with payment details. The depositor name must match the name on the order.\n\nYour design has been saved to "My library" automatically.'),'st');dn.style.whiteSpace='pre-line';BB.append(mk('h3',X2('접수됐어요','Order received')),dn);
+    var a2=mk('div',null,'acts'),ok=mk('button',X2('확인','OK'),'btn primary');a2.appendChild(ok);BB.appendChild(a2);ok.onclick=mm.close}).catch(function(){go.disabled=false;bk.disabled=false;msg.textContent=X2('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')})},30)}}
+
+
+
+/* ===== 캡처 ===== */
+var IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)),IN_APP=/Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line\/|DaumApps|wv\)/i.test(navigator.userAgent);
+function IS_MOB(){return matchMedia('(max-width:819px)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||IS_IOS}
+function capView(url){var o=document.createElement('div');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;box-sizing:border-box';
+ var im=document.createElement('img');im.src=url;im.alt='bracelet';im.style.cssText='max-width:100%;max-height:70vh;display:block;background:#fff;-webkit-touch-callout:default;user-select:auto';
+ var p2=document.createElement('p');p2.textContent=T[L].capHold;p2.style.cssText='margin:0;color:#fff;font-size:13px;text-align:center';
+ var b=document.createElement('button');b.type='button';b.className='btn primary';b.textContent=X2('닫기','Close');b.addEventListener('click',function(){o.remove()});o.addEventListener('click',function(e){if(e.target===o)o.remove()});o.append(im,p2,b);document.body.appendChild(o);b.focus()}
+function capMsg(k){var e=$('nCap');if(e)e.textContent=k?T[L][k]:''}
+
+$('cap').addEventListener('click',function(){
+ if(!V.ok){capMsg('capNo');return}paint();var src=V.r3.domElement,c=document.createElement('canvas');c.width=src.width;c.height=src.height;var g=c.getContext('2d');
+ g.fillStyle=getComputedStyle($('stage')).backgroundColor||'#fafafa';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0);
+ var d=new Date(),z=function(n){return String(n).padStart(2,'0')},name='mulle-bracelet-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())+'.png',url='',blob=null;
+ try{url=c.toDataURL('image/png');var bs=atob(url.split(',')[1]),u=new Uint8Array(bs.length);for(var i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);blob=new Blob([u],{type:'image/png'})}catch(e){}
+ if(!blob){capMsg('capNo');return}
+ function done(){capMsg('capOk')}
+ function dl(){try{var a=document.createElement('a'),hu=URL.createObjectURL(blob);a.href=hu;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(hu)},60000);done()}catch(e){if(IS_MOB()){capView(url)}else capMsg('capNo')}}
+ if(IS_MOB()){var file=null;try{file=new File([blob],name,{type:'image/png'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).then(done,function(e){if(e&&e.name==='AbortError')capMsg('capCancel');else if(IN_APP||IS_IOS){capView(url);capMsg('capHold')}else dl()});return}
+  if(IN_APP||IS_IOS){capView(url);capMsg('capHold');return}}
+ dl()});
+/* ===== 입력 ===== */
+function setWr(v,el){if(!isFinite(v))return;if(v<10||v>30){var nf=$('nWr');nf.textContent=T[L].bad;nf.className='note warn';return}$('nWr').className='note';S.wrist=v;(el===$('wr')?$('wr2'):$('wr')).value=v;render()}
+['wr','wr2'].forEach(function(id){$(id).addEventListener('input',function(){setWr(parseFloat(this.value),this)});$(id).addEventListener('change',function(){var v=parseFloat(this.value);if(!isFinite(v)||v<10||v>30){this.value=S.wrist;render()}})});
+['ez','ez2'].forEach(function(id){$(id).addEventListener('input',function(){S.ease=Math.round(parseFloat(this.value)*10);(id==='ez'?$('ez2'):$('ez')).value=this.value;render()})});
+$('next').onclick=function(){ST.stage=2;render()};
+$('prev').onclick=function(){ST.stage=1;render()};
+$('next2').onclick=function(){if(!state().ok)return;ST.stage=3;ST.sel=-1;V.dist=1;render()};
+$('prev3').onclick=function(){ST.stage=2;render()};
+$('rmSel').onclick=function(){rm(ST.sel)};
+$('clrAll').onclick=function(){askYN(T[L].cClr,T[L].no,T[L].yes).then(function(y){if(y){ST.seq=[];ST.sel=-1;render()}})};
+$('libBtn').onclick=openLib;$('saveBtn').onclick=openSave;$('order').onclick=openOrder;
+document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;L=b.getAttribute('data-l');MULLE.setLang(L);render()});
+document.addEventListener('keydown',function(e){if(ST.stage===2&&ST.sel>=0&&(e.key==='Delete'||e.key==='Backspace')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();rm(ST.sel)}});
+addEventListener('resize',function(){V.need=true});
+try{var cf=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(cf)applyHide(cf)}catch(e){}
+if(MULLE.API)fetch(MULLE.API+'?action=config').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}render()}}).catch(function(){});
+render();
+</script>
+</body>
+</html>
