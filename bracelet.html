@@ -152,7 +152,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div class="inl"><label id="lCnt"></label><div class="cnt"><button class="btn" id="mn" type="button" aria-label="-">&minus;</button><output id="oN"></output><button class="btn" id="pl" type="button" aria-label="+">+</button></div></div>
 <p class="note" id="nFit"></p>
 </div>
-<div>
+<div hidden><!-- 모서리 라운드는 2mm 고정이라 조절 막대를 숨김 -->
 <h2 id="hR"></h2>
 <div class="row"><label for="rd"><span id="lRd"></span><output id="oRd"></output></label><input id="rd" type="range" min="1" max="8" step="0.5" value="1"></div>
 </div>
@@ -256,7 +256,7 @@ en:{home:'← Make',tag3:'3D preview',gOff:'Grid',gOn:'Grid',tagP:'Top view',tag
  fit:function(w){return 'Part width comes out at '+w.toFixed(1)+' mm for this circumference.'},range:'Width can be set between 12 and 20 mm.',
  chipT:function(n,w){return n+' pcs · '+w.toFixed(1)+' mm'},none:'No combination fits this size. Try another circumference or ease.',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',circ:'Circ.',hC:'Color',glossy:'Glossy',matte:'Matte',nCol:'You can change the color any time. It applies to the large parts, balls and decorations together.',hBd:'Bead style',bBall:'Sphere',bCyl:'Cylinder',hR:'Rounding',lRd:'Front corners',nRd:'Rounds the large part\'s edges. Front = the four corners seen from the front, Side = the left/right vertical edges, Top = the upper/lower horizontal edges. 0 means sharp.',rr:'Front corner radius',gd:[[0,5,'Under 0.5 cm','Very snug. May feel tight on the wrist.'],[5,10,'0.5–1 cm','Snug fit that hugs the wrist. Common for thin chains and cord bracelets.'],[10,15,'1–1.5 cm','The most common everyday fit. Moves a little but won\'t slip off.'],[15,26,'1.5–2.5 cm','Loose fit that slides around and turns with your wrist.'],[26,99,'Over 2.5 cm','Very loose. Slips off easily and slides a lot.']]}};
 var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
-var S={wrist:16,ease:10,n:0,round:1,bead:'ball'};
+var S={wrist:16,ease:10,n:0,round:2,bead:'ball'};var ROUND=2; /* 두줄팔찌 큰 파츠 모서리 라운드: 2mm 고정 */
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
 var ST={color:'#f2efe6',gloss:1,stage:1,scope:'all',sel:0,tool:'shape',kind:null,ch:'A',cs:'U',font:'serif',size:8,ang:0,parts:[]};
 var DSIZE=8; /* 모양·글자 장식 크기는 8mm로 고정 (파츠 밖으로 넘어가지 않게). 문양은 앞면 전체라 해당 없음 */
@@ -290,7 +290,7 @@ function render(){clampDeco();var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30
  document.querySelector('.lang').setAttribute('aria-label',L==='ko'?'언어':'Language');
  var lb=document.querySelectorAll('.lang button');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
  $('oEz').textContent=t.ease(S.ease);
- if(S.n>0){var rm=Math.min(Math.floor(Math.min(widthFor(S.n),SPEC.H)/2*2)/2,rMax());if(S.round>rm)S.round=rm;if(S.round<SPEC.EDGE)S.round=SPEC.EDGE;var rdE=$('rd');rdE.max=rm;rdE.value=S.round}
+ S.round=ROUND;if(S.n>0){var rm=Math.min(Math.floor(Math.min(widthFor(S.n),SPEC.H)/2*2)/2,rMax());if(S.round>rm)S.round=rm;if(S.round<SPEC.EDGE)S.round=SPEC.EDGE;var rdE=$('rd');rdE.max=rm;rdE.value=S.round}
  $('oRd').textContent=S.round.toFixed(1)+'mm';
  var bdE=$('bd');bdE.innerHTML='';[['ball',t.bBall],['cyl',t.bCyl]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(S.bead===a[0]));b.onclick=function(){S.bead=a[0];render()};bdE.appendChild(b)});
  var gd=$('gd');gd.innerHTML='';t.gd.forEach(function(g){if(!(S.ease>=g[0]&&S.ease<g[1]))return;var li=document.createElement('li');li.innerHTML='<b>'+g[2]+'</b>'+g[3];li.className='on';gd.appendChild(li)});
@@ -669,7 +669,7 @@ function snap(){return {v:1,kind:'bracelet',wr:S.wrist,ez:S.ease,n:S.n,rd:S.roun
 function restore(d){if(!d||d.v!==1||d.kind!=='bracelet')return false;var num=function(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b};
  if(!num(d.wr,10,30)||!num(d.ez,0,30)||!num(d.rd,1,10))return false;
  var cl=COLORS.filter(function(c){return c[1]===d.col})[0];if(!cl)return false;
- S.wrist=d.wr;S.ease=Math.round(d.ez);S.round=d.rd;S.bead=d.bd==='cyl'?'cyl':'ball';var o=options();if(!o.length)return false;S.n=o.some(function(x){return x.n===d.n})?d.n:pickDefault();
+ S.wrist=d.wr;S.ease=Math.round(d.ez);S.round=ROUND;S.bead=d.bd==='cyl'?'cyl':'ball';var o=options();if(!o.length)return false;S.n=o.some(function(x){return x.n===d.n})?d.n:pickDefault();
  ST.color=cl[1];ST.gloss=cl[3];ST.parts=[];var kinds=SHAPES.map(function(s){return s[0]}).concat(['studs'],PATS.LIST.filter(function(q){return !q.potOnly}).map(function(p){return p.id}));
  for(var i=0;i<S.n;i++){var p=Array.isArray(d.parts)?d.parts[i]:null,ok=p&&(p.k==='text'||kinds.indexOf(p.k)>=0)&&typeof p.c==='string'&&p.c.length>0&&p.c.length<=2&&(p.f==='serif'||p.f==='sans')&&num(p.s,6,40)&&num(p.a,-7,7);
   ST.parts.push(ok?{kind:p.k,ch:p.c,font:p.f,size:isFill(p.k)?p.s:DSIZE,ang:p.a}:null)}
