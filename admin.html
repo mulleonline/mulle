@@ -166,6 +166,7 @@ header .lang button{color:#9a9a9a}header .lang button[aria-pressed="true"]{color
 <body>
 <script src="common.js"></script>
 <script src="catalog.js"></script>
+<script src="makes.js"></script>
 <script>
 const LANG=MULLE.lang(),ORDER_URL=MULLE.API;
 const moneyF=(v,l)=>(window.MULLE&&MULLE.money)?MULLE.money(v,l):String(v==null?'':v); /* common.js가 아직 옛 버전이어도 화면이 깨지지 않게 */
@@ -273,13 +274,33 @@ function openAdmin(){
   }
   load();
  }
+ /* 만들기 가격: 메인 페이지 직접 만들기 카드의 가격. 항목은 makes.js 목록을 그대로 따라가서, 카드를 더하면 여기도 자동으로 생겨요 */
+ function mkPricePanel(X){
+  const MK=window.MULLE_MAKES||[];X.style.cssText='margin:0 0 26px;padding:0 0 18px;border-bottom:1px solid var(--line)';
+  X.appendChild(E('h3',AK('만들기 가격'))).style.margin='0 0 4px';
+  X.appendChild(E('p',AK('메인 페이지 만들기 카드에 마우스를 올리면 보이는 가격이에요(휴대폰은 항상 보여요). 숫자만 적으면 35,000원처럼 쉼표와 단위가 붙어요. 비워 두면 가격이 안 보여요.'))).className='st';
+  const grid=E('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 18px;margin:10px 0';X.appendChild(grid);
+  const ins={};
+  MK.forEach(m=>{const l=E('label');l.style.cssText='display:flex;align-items:center;gap:10px;font-size:13px';
+   const im=E('img');im.src=m.img;im.alt='';im.style.cssText='width:48px;height:48px;object-fit:contain;background:#efefef;border-radius:12px;flex:none';
+   const col=E('div');col.style.cssText='display:flex;flex-direction:column;gap:4px;flex:1;min-width:0';col.appendChild(E('span',m.ko));
+   const i=E('input');i.type='text';i.inputMode='numeric';i.maxLength=40;i.placeholder=AK('예: 35000');i.disabled=true;i.style.cssText='width:100%;box-sizing:border-box;padding:5px 6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0';
+   col.appendChild(i);l.append(im,col);grid.appendChild(l);ins[m.id]=i});
+  const msg=E('p');msg.className='st';X.appendChild(msg);
+  const sv=E('button',AK('가격 저장'));sv.className='btn primary';sv.disabled=true;X.appendChild(sv);
+  note(msg,AK('불러오는 중이에요…'));
+  fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{const p=(j&&j.mkPrices)||{};Object.keys(ins).forEach(k=>{ins[k].value=p[k]||'';ins[k].disabled=false});sv.disabled=false;
+   note(msg,j&&j.mkPrices?'':AK('서버(Apps Script)가 아직 예전 버전이에요. 새 Code.gs를 배포해야 가격을 저장할 수 있어요.'))}).catch(()=>note(msg,ERR.fail));
+  sv.onclick=async()=>{const prices={};Object.keys(ins).forEach(k=>{const v=ins[k].value.trim();if(v)prices[k]=v});
+   sv.disabled=true;note(msg,AK('저장하는 중이에요…'));
+   try{const j=await call({action:'setPrices',token,prices});if(j.ok)note(msg,AK('저장했어요. 메인 페이지에 바로 반영돼요.'),1);else{if(j.err==='auth'){clearSess();step1();return}note(msg,j.err?(ERR[j.err]||ERR.fail):AK('서버(Apps Script)가 아직 예전 버전이에요. 새 Code.gs를 배포해 주세요.'))}}catch(e){note(msg,ERR.fail)}sv.disabled=false}}
  function panel(initial){
   B.innerHTML='';setTop(true);
   if(initial){const w=E('p',AK('처음 비밀번호를 쓰고 있어요. 「비밀번호」 탭에서 꼭 바꿔 주세요.'));w.className='onote';B.appendChild(w)}
   const tabs=E('div');tabs.style.cssText='display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap';B.appendChild(tabs);
   const PO=E('div'),PX=E('div'),PS=E('div'),PP=E('div');B.append(PO,PX,PS,PP);
   [[AK('상품'),PX],[AK('주문'),PO],[AK('재고'),PS],[AK('비밀번호'),PP]].forEach(([n,el],i)=>{const b=E('button',n);b.className='btn';b.setAttribute('aria-pressed',String(el===PO));if(el===PP)b.style.marginLeft='auto';
-   b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PX,PO,PS,PP].forEach(x=>{x.hidden=x!==el});if(el===PX&&!PX.dataset.ready){PX.dataset.ready='1';prodPanel(PX)}};tabs.appendChild(b);el.hidden=el!==PO});
+   b.onclick=()=>{[...tabs.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));[PX,PO,PS,PP].forEach(x=>{x.hidden=x!==el});if(el===PX&&!PX.dataset.ready){PX.dataset.ready='1';const MP=E('div'),PL=E('div');PX.append(MP,PL);mkPricePanel(MP);prodPanel(PL)}};tabs.appendChild(b);el.hidden=el!==PO});
   const mkBar=(kind,title)=>{const bar=E('div');bar.style.cssText='margin:0 0 6px;padding:6px 10px;border:1px solid var(--line);display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap';bar.className='obar';const bt=E('div',title);bt.style.cssText='font-size:12px;font-weight:700;min-width:62px';
    const r1=E('div');r1.style.cssText='display:flex;align-items:center;gap:10px;flex:1;min-width:0';
    const dot=E('span');dot.style.cssText='width:10px;height:10px;border-radius:50%;background:#2e9e5b;flex:none';const tx=E('span',AK('주문 접수 중'));tx.style.cssText='font-size:13px;flex:1;min-width:0;white-space:nowrap';
