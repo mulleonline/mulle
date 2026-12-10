@@ -128,6 +128,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 .oi{position:relative;border:1px solid transparent;border-radius:8px;background:none;padding:2px;cursor:pointer;line-height:0}
 .oi img{display:block;height:44px;width:auto}
 .oi[aria-pressed="true"]{border-color:var(--ink)}
+.oi.fill{border:1.5px dashed var(--mute);cursor:default;display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}.oi.fill small{font-size:10px;color:var(--mute);white-space:nowrap}
 .oi .rm{position:absolute;top:-26px;left:50%;transform:translateX(-50%);min-height:22px;padding:0 9px;font-size:11px;white-space:nowrap;background:var(--ink);color:var(--bg);border:0;border-radius:999px;line-height:22px;cursor:pointer}
 .lnw{position:relative;height:110px}
 .gapb{position:absolute;top:2px;bottom:2px;border:1.5px dashed var(--red);pointer-events:none}.gapb span{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--bg);color:var(--red);font-size:11px;padding:0 6px;white-space:nowrap}
@@ -135,6 +136,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 #pal{display:flex;flex-wrap:wrap;gap:6px}
 #pal .btn{min-width:64px;min-height:58px;padding:4px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
 #pal .btn img{height:46px;width:auto;display:block}
+#pal .btn:disabled{opacity:.3;cursor:not-allowed}
 .stage.pv .plan,.stage.pv .ord,.stage.pv .line{display:none}
 .stage.pv .v3b{grid-column:1/-1;min-height:560px}
 @media (max-width:819px){.stage.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto}.one .v3b,.one .plan{min-height:170px}.stage.pv .v3b{min-height:340px}.one .tag{display:block;font-size:9.5px}.one .ord{padding:22px 8px 6px;min-height:0}#ordL{flex-wrap:nowrap;overflow-x:auto;padding-top:20px;margin-top:-20px}.oi img{height:30px}.one .line{padding:8px 6px 6px}.lnw{height:52px}.lmsg{font-size:10.5px}.pcen{font-size:10px}.one .hint{display:none}} /* 휴대폰: 화면 위에 작게 고정해서 파츠를 고르면서 바로 보이게 */
@@ -207,13 +209,13 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <script>
 var T={ko:{home:'← 만들기',st1:'01 / 사이즈',st2:'02 / 파츠 끼우기',st3:'03 / 미리보기',tag3:'3D 보기',tagP:'위에서 본 모습',tagO:'끼운 순서 · 눌러서 고르기',ordE:'아직 끼운 파츠가 없어요. 왼쪽에서 파츠를 골라 주세요.',
  h1:'손목 둘레',lWr:'둘레',hE:'여유',lEz:'여유',next:'다음 단계 (파츠 끼우기)',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',prev3:'← 파츠 끼우기로 돌아가기',next2:'다음 단계 (미리보기)',
- hPk:'파츠 고르기',nPk:'누르면 줄 끝에 차례로 끼워져요.',hIn:'끼운 파츠',nIn:'끼운 순서에서 파츠를 누르면 골라지고, 뺄 수 있어요.',rmSel:'선택한 파츠 빼기',clrAll:'전체 비우기',
+ hPk:'파츠 고르기',nPk:'누르면 줄 끝에 차례로 끼워져요. 남은 길이가 13mm 이하가 되면 그만큼의 원통이 자동으로 들어가요. 넣으면 넘치는 파츠는 흐리게 바뀌어 더 끼울 수 없어요.',noFit:'넣으면 줄 길이를 넘어요',hIn:'끼운 파츠',nIn:'끼운 순서에서 파츠를 누르면 골라지고, 뺄 수 있어요.',rmSel:'선택한 파츠 빼기',clrAll:'전체 비우기',
  hSum:'구성',cap:'3D 화면 캡처',capOk:'3D 화면을 이미지로 저장했어요.',capNo:'캡처에 실패했어요.',capHold:'이미지를 길게 눌러 저장하세요.',capCancel:'저장을 취소했어요.',
  hC:'색상·재질',glossy:'유광',matte:'무광',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',
  nWr:'손목 둘레를 재서 입력해 주세요. 다음 단계에서도 바꿀 수 있어요.',
  hint1:'끌어서 돌려볼 수 있어요. 파츠를 하나씩 골라 줄에 차례로 끼워요. 구슬은 자동으로 들어가지 않아요.',hint2:'파츠를 누르면 줄 끝에 끼워져요. 위의 3D 보기에서 파츠를 눌러도 골라져요.',hint3:'끌어서 돌리고, 휠·두 손가락으로 확대할 수 있어요. 출력할 때와 같은 크기·모양이에요.',
  cLen:function(Ls,In){return '팔찌 안쪽 둘레 '+(In/10).toFixed(1)+'cm. 파츠 중심을 지나는 줄 길이는 '+Ls.toFixed(0)+'mm예요. (가장 두꺼운 파츠 기준)'},
- short:function(d){return '<span class="r">'+d+'mm 부족해요.</span> 파츠를 더 끼워 주세요.'},over:function(d){return '<span class="r">'+d+'mm 넘쳐요.</span> 파츠를 빼거나 바꿔 주세요.'},fit:'<span class="g">딱 맞아요.</span> (±4mm 안은 줄이 늘어나서 괜찮아요)',
+ short:function(d){return '<span class="r">'+d+'mm 부족해요.</span> 파츠를 더 끼워 주세요.'},over:function(d){return '<span class="r">'+d+'mm 넘쳐요.</span> 파츠를 빼거나 바꿔 주세요.'},fit:'<span class="g">딱 맞아요.</span> (±4mm 안은 줄이 늘어나서 괜찮아요)',fitF:function(f){return '<span class="g">딱 맞아요.</span> 남은 '+f+'mm는 원통으로 자동으로 채웠어요.'},fillT:function(f){return '자동 원통 길이 '+f+'mm · 지름 10mm'},fillS:function(f){return '자동 '+f+'mm'},
  used:function(u,Ls){return '끼운 길이 <b>'+u.toFixed(0)+'mm</b> / 줄 길이 '+Ls.toFixed(0)+'mm — '},gShort:function(d){return '부족 '+d+'mm'},gOver:function(d){return '넘침 '+d+'mm'},
  pcen:function(In){return '둘레 '+(In/10).toFixed(1)+'cm'},nNextNo:'줄 길이를 다 채워야 다음 단계로 갈 수 있어요.',nNextOk:'잘 채웠어요. 미리보기에서 확인하고 제작을 요청해 주세요.',
  cnt:'파츠',pcs:'개',len:'줄 길이',inner:'안쪽 둘레',hole:'줄 구멍',holeV:'지름 '+'2.4mm (줄 방향으로 관통)',edge:'모서리 둥글기',col:'색상',
@@ -221,13 +223,13 @@ var T={ko:{home:'← 만들기',st1:'01 / 사이즈',st2:'02 / 파츠 끼우기'
  gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
 en:{home:'← Make',st1:'01 / Size',st2:'02 / Stringing',st3:'03 / Preview',tag3:'3D view',tagP:'Top view',tagO:'Stringing order · tap to select',ordE:'No parts yet. Pick parts on the left.',
  h1:'Wrist size',lWr:'Circumference',hE:'Ease',lEz:'Ease',next:'Next step (string parts)',lib:'My library',save:'Save',order:'Request to make',prev:'← Back to Size',prev3:'← Back to Stringing',next2:'Next step (preview)',
- hPk:'Pick parts',nPk:'Tap a part to add it to the end of the cord.',hIn:'Strung parts',nIn:'Tap a part in the stringing order to select it and remove it.',rmSel:'Remove selected part',clrAll:'Remove all',
+ hPk:'Pick parts',nPk:'Tap a part to add it to the end of the cord. When 13 mm or less is left, a cylinder of exactly that length is added automatically. Parts that would make it too long are dimmed and can\'t be added.',noFit:'would be longer than the cord',hIn:'Strung parts',nIn:'Tap a part in the stringing order to select it and remove it.',rmSel:'Remove selected part',clrAll:'Remove all',
  hSum:'Build',cap:'Capture 3D view',capOk:'Saved the 3D view as an image.',capNo:'Capture failed.',capHold:'Press and hold the image to save it.',capCancel:'Save cancelled.',
  hC:'Color',glossy:'Glossy',matte:'Matte',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',
  nWr:'Measure your wrist and enter it here. You can still change it in the next step.',
  hint1:'Drag to rotate. You will pick parts one by one and string them in order. Beads are not added automatically.',hint2:'Tap a part to add it to the end of the cord. You can also tap a part in the 3D view to select it.',hint3:'Drag to rotate; scroll or pinch to zoom. Same size and shape as the printed parts.',
  cLen:function(Ls,In){return 'Inner circumference '+(In/10).toFixed(1)+' cm. The cord through the part centers is '+Ls.toFixed(0)+' mm (based on the thickest part).'},
- short:function(d){return '<span class="r">'+d+' mm short.</span> Add more parts.'},over:function(d){return '<span class="r">'+d+' mm too long.</span> Remove or change a part.'},fit:'<span class="g">Just right.</span> (Within ±4 mm the elastic cord takes up the difference.)',
+ short:function(d){return '<span class="r">'+d+' mm short.</span> Add more parts.'},over:function(d){return '<span class="r">'+d+' mm too long.</span> Remove or change a part.'},fit:'<span class="g">Just right.</span> (Within ±4 mm the elastic cord takes up the difference.)',fitF:function(f){return '<span class="g">Just right.</span> The remaining '+f+' mm was filled with a cylinder automatically.'},fillT:function(f){return 'Auto cylinder '+f+' mm long · dia 10 mm'},fillS:function(f){return 'Auto '+f+' mm'},
  used:function(u,Ls){return 'Strung <b>'+u.toFixed(0)+' mm</b> / cord '+Ls.toFixed(0)+' mm — '},gShort:function(d){return d+' mm short'},gOver:function(d){return d+' mm over'},
  pcen:function(In){return 'Circ. '+(In/10).toFixed(1)+' cm'},nNextNo:'Fill the cord length to go to the next step.',nNextOk:'Nicely filled. Check the preview and request to make it.',
  cnt:'Parts',pcs:'pcs',len:'Cord length',inner:'Inner circ.',hole:'Cord hole',holeV:'2.4 mm dia. (through, along the cord)',edge:'Edge rounding',col:'Color',
@@ -235,16 +237,17 @@ en:{home:'← Make',st1:'01 / Size',st2:'02 / Stringing',st3:'03 / Preview',tag3
  gd:[[0,5,'Under 0.5 cm','Very snug. May feel tight on the wrist.'],[5,10,'0.5–1 cm','Snug fit that hugs the wrist. Common for thin chains and cord bracelets.'],[10,15,'1–1.5 cm','The most common everyday fit. Moves a little but won\'t slip off.'],[15,26,'1.5–2.5 cm','Loose fit that slides around and turns with your wrist.'],[26,99,'Over 2.5 cm','Very loose. Slips off easily and slides a lot.']]}};
 var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
 /* ===== 규격 (여기 숫자만 바꾸면 전체가 따라 바뀜) ===== */
-var SPEC={R:1.5,HOLE:2.4,CUT:.4,TOL:4,NA:64}; /* R: 모든 모서리 둥글기, HOLE: 줄 구멍 지름, CUT: 구슬 양끝을 평평하게 자르는 양, TOL: ±허용(줄이 늘어나는 만큼), NA: 둘레 분할 수 (mm) */
+var SPEC={R:1.5,HOLE:2.4,CUT:.4,TOL:4,NA:64,FILL:13}; /* FILL: 부족한 길이가 이만큼(mm) 이하이면 원통으로 자동 채움 */ /* R: 모든 모서리 둥글기, HOLE: 줄 구멍 지름, CUT: 구슬 양끝을 평평하게 자르는 양, TOL: ±허용(줄이 늘어나는 만큼), NA: 둘레 분할 수 (mm) */
 /* 파츠: 줄 방향(x) 길이 len, 줄에서 바깥쪽까지 두께 dep. 이름은 화면에 안 보이고 주문서에만 들어가요 */
 var PARTS={sq:{t:'box',w:13,h:13,d:13,ko:'정육면체 13×13×13mm',en:'Cube 13×13×13 mm'},
  flat:{t:'box',w:13,h:8,d:8,ko:'직사각형 13×8×8mm',en:'Bar 13×8×8 mm'},
  cy:{t:'cyl',w:13,r:5,ko:'원통 길이 13 · 지름 10mm',en:'Cylinder 13 × dia 10 mm'},
  b13:{t:'ball',r:6.5,ko:'큰 구슬 지름 13mm',en:'Large bead dia 13 mm'},
  b10:{t:'ball',r:5,ko:'작은 구슬 지름 10mm',en:'Small bead dia 10 mm'},
- tri:{t:'tri',w:13,b:13,h:13,ko:'삼각기둥 길이 13 · 단면 13×13mm',en:'Triangular prism 13, section 13×13 mm'}};
+ tri:{t:'tri',w:13,b:13,h:13,ko:'삼각기둥 길이 13 · 단면 13×13mm',en:'Triangular prism 13, section 13×13 mm'},
+ fill:{t:'cyl',w:13,r:5,ko:'자동 원통 (지름 10mm)',en:'Auto cylinder (dia 10 mm)'}}; /* 자동 채움 원통: 길이는 부족한 만큼 */
 var KEYS=['sq','flat','cy','b13','b10','tri'];
-function plen(k){var p=PARTS[k];return p.t==='ball'?2*(p.r-SPEC.CUT):p.w}
+function plen(k){var p=PARTS[k];return k==='fill'?FILL:p.t==='ball'?2*(p.r-SPEC.CUT):p.w}
 function pdep(k){var p=PARTS[k];return p.t==='ball'?2*p.r:p.t==='cyl'?2*p.r:p.t==='tri'?p.h:p.d}
 var S={wrist:16,ease:10};
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
@@ -253,7 +256,11 @@ function innerLen(){return S.wrist*10+S.ease}
 function maxDep(){var m=0;ST.seq.forEach(function(k){m=Math.max(m,pdep(k))});return m||13}
 function cordLen(){return innerLen()+Math.PI*maxDep()} /* 파츠 중심이 지나는 줄 길이 = 안쪽 둘레 + π × 두께 */
 function usedLen(){return ST.seq.reduce(function(a,k){return a+plen(k)},0)}
-function state(){var Ls=cordLen(),u=usedLen(),d=Ls-u;return {Ls:Ls,u:u,d:d,ok:ST.seq.length>0&&Math.abs(d)<=SPEC.TOL}}
+/* 자동 원통: 끼운 파츠로 남은 길이가 4mm(TOL)보다 길고 13mm 이하이면, 딱 그 길이의 원통을 줄 끝에 자동으로 넣는다 */
+var FILL=0;
+function calcFill(){var d=cordLen()-usedLen();FILL=ST.seq.length&&d>SPEC.TOL&&d<=SPEC.FILL?Math.round(d*10)/10:0;return FILL}
+function full(){return FILL?ST.seq.concat(['fill']):ST.seq} /* 화면·STL·주문서에 쓰는 전체 순서 (자동 원통 포함) */
+function state(){calcFill();var Ls=cordLen(),u=usedLen()+FILL,d=Ls-u;return {Ls:Ls,u:u,d:d,fill:FILL,ok:ST.seq.length>0&&Math.abs(d)<=SPEC.TOL}}
 
 /* ===== 파츠 입체: 안쪽 각진 모양을 반지름 R로 감싼 둥근 몸체 + 줄 방향(x)으로 뚫린 구멍. 3D 화면과 STL이 같은 모양 ===== */
 function supF(p){ /* 단면(y=위, z=바깥)에서 θ 방향으로 가장 먼 점(안쪽 모양) */
@@ -263,7 +270,7 @@ function supF(p){ /* 단면(y=위, z=바깥)에서 θ 방향으로 가장 먼 �
   V=P.map(function(q){return [I[0]+(q[0]-I[0])*k,I[1]+(q[1]-I[1])*k]})} /* 삼각기둥: 밑변 b(바깥 방향과 직각), 높이 h, 구멍은 무게중심 */
  return function(c,s){var best=-1e9,bv=V[0];V.forEach(function(v){var d=v[0]*c+v[1]*s;if(d>best){best=d;bv=v}});return bv}}
 var GC={};
-function partMesh(k){if(GC[k])return GC[k];var p=PARTS[k],N=SPEC.NA,R=SPEC.R,h=SPEC.HOLE/2,P=[],Nm=[],I=[],rings=[];
+function partMesh(k){var ck=k==='fill'?'fill:'+FILL:k;if(GC[ck])return GC[ck];var p=k==='fill'?{t:'cyl',w:FILL,r:5}:PARTS[k],N=SPEC.NA,R=SPEC.R,h=SPEC.HOLE/2,P=[],Nm=[],I=[],rings=[];
  function ring(x,pt){var st=P.length/3;for(var j=0;j<N;j++){var th=j/N*2*Math.PI,c=Math.cos(th),s=Math.sin(th),q=pt(c,s,th);P.push(x,q[0],q[1]);Nm.push(q[2],q[3],q[4])}return st}
  var xs=[];
  if(p.t==='ball'){var r=p.r,xe=r-SPEC.CUT,M=36;for(var i=0;i<=M;i++){var x=-xe+2*xe*i/M,rr=Math.sqrt(Math.max(0,r*r-x*x));xs.push(x);rings.push(ring(x,function(c,s){return [rr*c,rr*s,x/r,rr*c/r,rr*s/r]}))}}
@@ -283,11 +290,11 @@ function partMesh(k){if(GC[k])return GC[k];var p=PARTS[k],N=SPEC.NA,R=SPEC.R,h=S
  /* 삼각형 방향이 바깥을 향하도록 부피 부호로 맞춘다 */
  var vol=0;for(var t=0;t<I.length;t+=3){var A=I[t]*3,B=I[t+1]*3,C=I[t+2]*3;vol+=P[A]*(P[B+1]*P[C+2]-P[B+2]*P[C+1])-P[A+1]*(P[B]*P[C+2]-P[B+2]*P[C])+P[A+2]*(P[B]*P[C+1]-P[B+1]*P[C])}
  if(vol<0)for(var t=0;t<I.length;t+=3){var q=I[t+1];I[t+1]=I[t+2];I[t+2]=q}
- return GC[k]={P:new Float32Array(P),N:new Float32Array(Nm),I:new Uint32Array(I)}}
+ return GC[ck]={P:new Float32Array(P),N:new Float32Array(Nm),I:new Uint32Array(I)}}
 
 /* ===== 3D: 3D 보기 · 위에서 본 모습 · 일자로 편 모습 (three.js) ===== */
 var V={ok:false,yaw:.55,pit:.55,dist:1,need:true,geo:{}};
-function geo(k){if(V.geo[k])return V.geo[k];var m=partMesh(k),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.P,3));g.setAttribute('normal',new THREE.BufferAttribute(m.N,3));g.setIndex(new THREE.BufferAttribute(m.I,1));return V.geo[k]=g}
+function geo(k){var gk=k==='fill'?'fill:'+FILL:k;if(V.geo[gk])return V.geo[gk];var m=partMesh(k),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.P,3));g.setAttribute('normal',new THREE.BufferAttribute(m.N,3));g.setIndex(new THREE.BufferAttribute(m.I,1));return V.geo[gk]=g}
 function mkR(box){var r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));box.appendChild(r.domElement);return r}
 function lights(s){s.add(new THREE.HemisphereLight(0xffffff,0x8a857c,.6));var k=new THREE.DirectionalLight(0xffffff,.6);k.position.set(-80,120,110);s.add(k);var k2=new THREE.DirectionalLight(0xfff2e6,.25);k2.position.set(120,40,-60);s.add(k2)}
 function vInit(){if(V.ok)return true;if(!window.THREE)return false;try{V.r3=mkR($('cv3'));V.rP=mkR($('cvP'));V.rL=mkR($('cvL'));V.rT=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){return false}
@@ -310,12 +317,12 @@ function pick(e){var r=V.r3.domElement.getBoundingClientRect(),m=new THREE.Vecto
 function matFor(i){var C=ST.color,gl=!!ST.gloss,sel=i===ST.sel;return new THREE.MeshPhysicalMaterial({color:sel?'#b1f2d6':C,roughness:gl?.3:.72,clearcoat:gl?.5:0,clearcoatRoughness:.25})}
 function build(){if(!vInit())return;var st=state(),Ls=st.Ls,Rr=Ls/(2*Math.PI),Ri=innerLen()/(2*Math.PI);
  [V.grp,V.gL].forEach(function(g){g.children.slice().forEach(function(o){g.remove(o);if(o.material&&o.material!==V.cord&&o.material!==V.dash)o.material.dispose()})});
- var acc=0;ST.seq.forEach(function(k,i){var L=plen(k),a=(acc+L/2)/Rr;acc+=L;var m=new THREE.Mesh(geo(k),matFor(i));m.position.set(Rr*Math.cos(a),0,Rr*Math.sin(a));m.rotation.y=-a-Math.PI/2;m.userData.i=i;V.grp.add(m)});
+ var acc=0;full().forEach(function(k,i){var L=plen(k),a=(acc+L/2)/Rr;acc+=L;var m=new THREE.Mesh(geo(k),matFor(i));m.position.set(Rr*Math.cos(a),0,Rr*Math.sin(a));m.rotation.y=-a-Math.PI/2;if(k!=='fill')m.userData.i=i;V.grp.add(m)});
  var cord=new THREE.Mesh(new THREE.TorusGeometry(Rr,.6,10,220),V.cord);cord.rotation.x=Math.PI/2;V.grp.add(cord);
  /* 위에서 본 모습: 팔찌 안쪽 둘레(손목 + 여유)를 빨간 점선으로 */
  V.dashG=new THREE.Group();var n=Math.max(12,Math.floor(2*Math.PI*Ri/3.4));for(var j=0;j<n;j++){var t=(j+.5)*2*Math.PI/n,d=new THREE.Mesh(new THREE.BoxGeometry(1.9,.4,.7),V.dash);d.position.set(Ri*Math.cos(t),9,Ri*Math.sin(t));d.rotation.y=-t-Math.PI/2;V.dashG.add(d)}V.grp.add(V.dashG);
  /* 일자로 편 모습: 줄을 곧게 펴고 차례대로 */
- var W=Math.max(Ls,st.u),x0=-W/2;acc=0;ST.seq.forEach(function(k,i){var L=plen(k),m=new THREE.Mesh(geo(k),matFor(i));m.position.set(x0+acc+L/2,0,0);acc+=L;V.gL.add(m)});
+ var W=Math.max(Ls,st.u),x0=-W/2;acc=0;full().forEach(function(k,i){var L=plen(k),m=new THREE.Mesh(geo(k),matFor(i));m.position.set(x0+acc+L/2,0,0);acc+=L;V.gL.add(m)});
  var c=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,Ls,10),V.cord);c.rotation.z=Math.PI/2;c.position.x=x0+Ls/2;V.gL.add(c);V.lineW=W;V.Rr=Rr;V.need=true}
 function sizeR(r,box){var b=box.getBoundingClientRect();if(!b.width||!b.height)return null;r.setSize(b.width,b.height,false);return b}
 function paint(){if(!V.ok)return;var Rr=V.Rr||30,b;
@@ -327,7 +334,7 @@ function gapBox(b){var st=state(),g=$('gapb'),t=T[L],W=(V.lineW||100)+8,k=b.widt
  if(!ST.seq.length||st.ok){g.hidden=true;return}g.hidden=false;var a=st.d>0?x0+st.u:x0+st.Ls,w=Math.abs(st.d);g.style.left=((a+W/2)*k)+'px';g.style.width=Math.max(2,w*k)+'px';g.firstChild.textContent=st.d>0?t.gShort(dd):t.gOver(dd)}
 /* 파츠 아이콘: 같은 축척으로 찍어서 크기 차이가 그대로 보이게 */
 var ICON={};
-function icon(k){var key=k+'|'+ST.color+'|'+ST.gloss;if(ICON[key])return ICON[key];if(!vInit())return '';var r=V.rT,z=96;r.setPixelRatio(1);r.setSize(z,z,false);
+function icon(k){var key=(k==='fill'?'fill:'+FILL:k)+'|'+ST.color+'|'+ST.gloss;if(ICON[key])return ICON[key];if(!vInit())return '';var r=V.rT,z=96;r.setPixelRatio(1);r.setSize(z,z,false);
  V.sT.children.filter(function(o){return o.isMesh}).forEach(function(o){V.sT.remove(o);o.material.dispose()});var m=new THREE.Mesh(geo(k),matFor(-2));m.rotation.y=-.5;V.sT.add(m);
  var c=V.camT;c.position.set(0,14,60);c.lookAt(0,0,0);c.updateProjectionMatrix();r.render(V.sT,c);return ICON[key]=r.domElement.toDataURL('image/png')}
 
@@ -345,29 +352,32 @@ function render(){var t=T[L],st=state();document.documentElement.lang=L;
  $('nLen').textContent=t.cLen(st.Ls,innerLen());$('pcen').innerHTML=t.pcen(innerLen())+(ST.seq.length&&!st.ok?'<br><span>'+(st.d>0?t.gShort(Math.round(st.d)):t.gOver(Math.round(-st.d)))+'</span>':'');
  var ok3=window.THREE&&vInit();if(!ok3)$('hint').textContent=t.noGL;
  /* 파츠 고르기 */
- var pal=$('pal');pal.innerHTML='';KEYS.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='btn';b.title=PARTS[k][L]||PARTS[k].ko;b.setAttribute('aria-label',b.title);var im=document.createElement('img');im.alt='';im.src=icon(k);b.appendChild(im);b.onclick=function(){ST.seq.push(k);ST.sel=-1;render()};pal.appendChild(b)});
+ var pal=$('pal');pal.innerHTML='';KEYS.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='btn';b.title=PARTS[k][L]||PARTS[k].ko;b.setAttribute('aria-label',b.title);var im=document.createElement('img');im.alt='';im.src=icon(k);b.appendChild(im);var fit=canAdd(k);b.disabled=!fit;if(!fit)b.title+=' — '+t.noFit;b.onclick=function(){if(!canAdd(k))return;ST.seq.push(k);ST.sel=-1;render()};pal.appendChild(b)});
  /* 끼운 순서 */
  var ol=$('ordL');ol.innerHTML='';ol.setAttribute('data-e',t.ordE);ST.seq.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.className='oi';b.setAttribute('aria-pressed',String(i===ST.sel));b.setAttribute('aria-label',(i+1)+'. '+(PARTS[k][L]||PARTS[k].ko));var im=document.createElement('img');im.alt='';im.src=icon(k);b.appendChild(im);
   b.onclick=function(e){if(e.target.classList.contains('rm')){rm(i);return}ST.sel=ST.sel===i?-1:i;render()};if(i===ST.sel){var x=document.createElement('span');x.className='rm';x.textContent=t.rmX;b.appendChild(x)}ol.appendChild(b)});
+ if(FILL){var fb=document.createElement('span');fb.className='oi fill';fb.title=t.fillT(FILL);fb.setAttribute('aria-label',fb.title);var fi=document.createElement('img');fi.alt='';fi.src=icon('fill');fb.appendChild(fi);var fl=document.createElement('small');fl.textContent=t.fillS(FILL);fb.appendChild(fl);ol.appendChild(fb)}
  $('rmSel').disabled=ST.sel<0;$('clrAll').disabled=!ST.seq.length;
  /* 길이 안내 */
- var msg=ST.seq.length?t.used(st.u,st.Ls)+(st.ok?t.fit:st.d>0?t.short(Math.round(st.d)):t.over(Math.round(-st.d))):t.used(0,st.Ls)+t.short(Math.round(st.Ls));$('lmsg').innerHTML=msg;
+ var msg=ST.seq.length?t.used(st.u,st.Ls)+(st.ok?(FILL?t.fitF(FILL):t.fit):st.d>0?t.short(Math.round(st.d)):t.over(Math.round(-st.d))):t.used(0,st.Ls)+t.short(Math.round(st.Ls));$('lmsg').innerHTML=msg;
  $('next2').disabled=!st.ok;$('nNext').textContent=st.ok?t.nNextOk:t.nNextNo;
  if(ST.stage===3)sum3();
  renderColors();if(ok3)build()}
-function sum3(){var t=T[L],st=state(),cnt={};ST.seq.forEach(function(k){cnt[k]=(cnt[k]||0)+1});
- $('res3').innerHTML='<dt>'+t.cnt+'</dt><dd>'+ST.seq.length+t.pcs+'</dd>'+KEYS.filter(function(k){return cnt[k]}).map(function(k){return '<dt></dt><dd>'+(PARTS[k][L]||PARTS[k].ko)+' × '+cnt[k]+'</dd>'}).join('')+
+function sum3(){var t=T[L],st=state(),cnt={};full().forEach(function(k){cnt[k]=(cnt[k]||0)+1});
+ $('res3').innerHTML='<dt>'+t.cnt+'</dt><dd>'+full().length+t.pcs+'</dd>'+KEYS.filter(function(k){return cnt[k]}).map(function(k){return '<dt></dt><dd>'+(PARTS[k][L]||PARTS[k].ko)+' × '+cnt[k]+'</dd>'}).join('')+(FILL?'<dt></dt><dd>'+t.fillT(FILL)+'</dd>':'')+
  '<dt>'+t.inner+'</dt><dd>'+(innerLen()/10).toFixed(1)+'cm</dd><dt>'+t.len+'</dt><dd>'+st.u.toFixed(0)+' / '+st.Ls.toFixed(0)+'mm</dd><dt>'+t.hole+'</dt><dd>'+t.holeV+'</dd><dt>'+t.edge+'</dt><dd>'+SPEC.R+'mm</dd>'}
 function renderColors(){var t=T[L],g=$('swG'),m=$('swM');g.innerHTML='';m.innerHTML='';
  COLORS.forEach(function(c){if(HIDE.indexOf(c[0])>=0)return;var b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c[1];b.title=L==='ko'?c[2]:c[0];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(c[1]===ST.color));b.onclick=function(){ST.color=c[1];ST.gloss=c[3];render()};(c[3]?g:m).appendChild(b)});
  $('glG').textContent=t.glossy;$('glM').textContent=t.matte;$('glG').hidden=!g.children.length;$('glM').hidden=!m.children.length}
 function applyHide(l){HIDE=(l&&l.colors)||[];var vis=COLORS.filter(function(c){return HIDE.indexOf(c[0])<0});if(vis.length&&!vis.some(function(c){return c[1]===ST.color})){ST.color=vis[0][1];ST.gloss=vis[0][3]}}
+/* 너무 많이 끼우지 못하게: 넣었을 때 줄 길이보다 4mm(TOL) 넘게 길어지는 파츠는 막는다 */
+function canAdd(k){ST.seq.push(k);var over=usedLen()-cordLen();ST.seq.pop();return over<=SPEC.TOL}
 function rm(i){if(i<0||i>=ST.seq.length)return;ST.seq.splice(i,1);ST.sel=-1;render()}
 
 /* ===== 출력용 STL: 파츠를 구멍이 세로가 되게 세워서 줄 맞춰 늘어놓는다 ===== */
 var PACK_GAP=3,BED=180;
 function buildTris(){var out=[],x=0,y=0,rowH=0;
- ST.seq.forEach(function(k){var m=partMesh(k),P=m.P,I=m.I,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+ full().forEach(function(k){var m=partMesh(k),P=m.P,I=m.I,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
   /* 줄 방향(x)을 위(z)로: (x,y,z) → (y,z,x) */
   var Q=new Float32Array(P.length);for(var i=0;i<P.length;i+=3){Q[i]=P[i+1];Q[i+1]=P[i+2];Q[i+2]=P[i];for(var a=0;a<3;a++){mn[a]=Math.min(mn[a],Q[i+a]);mx[a]=Math.max(mx[a],Q[i+a])}}
   var w=mx[0]-mn[0],h=mx[1]-mn[1];if(x+w>BED){x=0;y+=rowH+PACK_GAP;rowH=0}var ox=x-mn[0],oy=y-mn[1],oz=-mn[2];x+=w+PACK_GAP;rowH=Math.max(rowH,h);
@@ -456,10 +466,10 @@ function openLib(){var m=modal(),B=m.B,close=m.close;
 
 /* ---- 제작 요청 ---- */
 function colorName(){var c=COLORS.filter(function(x){return x[1]===ST.color})[0];return (c?c[2]+' ('+c[0]+') · ':'')+ST.color.toUpperCase()}
-function orderText(f){var st=state(),cnt={};ST.seq.forEach(function(k){cnt[k]=(cnt[k]||0)+1});
+function orderText(f){var st=state(),cnt={};full().forEach(function(k){if(k!=='fill')cnt[k]=(cnt[k]||0)+1});
  return ['[Mulle! 제작 요청서 — 한줄팔찌]','주문번호: '+orderId,'','■ 팔찌 사양','- 손목 둘레: '+S.wrist+'cm / 여유: '+(S.ease/10).toFixed(1)+'cm (안쪽 둘레 '+(innerLen()/10).toFixed(1)+'cm)','- 줄 길이(파츠 중심 기준): '+st.Ls.toFixed(0)+'mm / 끼운 길이: '+st.u.toFixed(0)+'mm',
-  '- 파츠: '+ST.seq.length+'개 — '+KEYS.filter(function(k){return cnt[k]}).map(function(k){return PARTS[k].ko+' × '+cnt[k]}).join(', '),
-  '- 끼운 순서: '+ST.seq.map(function(k,i){return (i+1)+'.'+PARTS[k].ko.split(' ')[0]}).join(' → '),
+  '- 파츠: '+full().length+'개 — '+KEYS.filter(function(k){return cnt[k]}).map(function(k){return PARTS[k].ko+' × '+cnt[k]}).join(', ')+(FILL?', 자동 원통 길이 '+FILL+'mm × 1 (부족한 길이를 채우려고 자동으로 넣음)':''),
+  '- 끼운 순서: '+full().map(function(k,i){return (i+1)+'.'+(k==='fill'?'자동원통 '+FILL+'mm':PARTS[k].ko.split(' ')[0])}).join(' → '),
   '- 모서리 둥글기: '+SPEC.R+'mm (모든 모서리 같음)','- 줄 구멍: 지름 '+SPEC.HOLE+'mm, 줄 방향으로 관통','- 색상: '+colorName(),'- 표면: '+(ST.gloss?'유광':'무광'),
   '','■ 출력용 STL','- 파츠를 구멍이 세로가 되게 세워서 끼운 순서대로 줄 맞춰 배치했어요.','- 구슬은 위·아래를 '+SPEC.CUT+'mm씩 잘라 바닥을 평평하게 했어요.','','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),''].join('\n')}
 function orderImages(){var out=[];try{var keep=ST.stage;paint();[V.r3.domElement,V.rL.domElement].forEach(function(c){if(!c||!c.width)return;var t=document.createElement('canvas');t.width=c.width;t.height=c.height;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,t.width,t.height);g.drawImage(c,0,0);out.push(t.toDataURL('image/jpeg',.85).split(',')[1])})}catch(e){}return out}
@@ -490,7 +500,7 @@ function confirmOrder(f){var m=ordBox(),B=m.B;B.append(mk('h3',X2('주문 정보
  var msg=mk('p',null,'st');B.appendChild(msg);var a=mk('div',null,'acts'),bk=mk('button',X2('수정하기','Edit'),'btn'),go=mk('button',X2('이대로 요청하기','Confirm & request'),'btn primary');a.append(bk,go);B.appendChild(a);bk.onclick=orderForm;go.focus();
  go.onclick=function(){go.disabled=true;bk.disabled=true;msg.textContent=X2('주문서를 만들어 보내는 중이에요… (잠시 걸릴 수 있어요)','Preparing and sending your order… (this may take a moment)');
   setTimeout(function(){var b64Promise;try{var blob=stlBlob();b64Promise=new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(blob)})}catch(e){b64Promise=Promise.reject(e)}
-   b64Promise.then(function(b64){var st=state();return postJ({kind:'bracelet',thumb:thumbB64(),orderId:orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:ST.color,summary:'한줄팔찌 · 손목 '+S.wrist+'cm · 여유 '+(S.ease/10).toFixed(1)+'cm · 파츠 '+ST.seq.length+'개 · 끼운 길이 '+st.u.toFixed(0)+'mm',text:orderText(f),stl:b64,imgs:orderImages()})}).then(function(j){
+   b64Promise.then(function(b64){var st=state();return postJ({kind:'bracelet',thumb:thumbB64(),orderId:orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:ST.color,summary:'한줄팔찌 · 손목 '+S.wrist+'cm · 여유 '+(S.ease/10).toFixed(1)+'cm · 파츠 '+full().length+'개 · 끼운 길이 '+st.u.toFixed(0)+'mm',text:orderText(f),stl:b64,imgs:orderImages()})}).then(function(j){
     if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
     var oid=String(j.orderId||orderId);autoSaveOrder(oid);
     OF=null;orderId=orderId+'x';var mm=ordBox(),BB=mm.B,dn=mk('p',X2('주문번호: '+oid+'\n\n주문서가 접수됐어요. 확인 후 연락처로 입금 안내를 드려요. 입금자명은 주문자 이름과 같아야 해요.\n\n주문한 디자인은 「내 보관함」에 자동으로 저장했어요.','Order number: '+oid+'\n\nYour order has been received. We will contact you with payment details. The depositor name must match the name on the order.\n\nYour design has been saved to "My library" automatically.'),'st');dn.style.whiteSpace='pre-line';BB.append(mk('h3',X2('접수됐어요','Order received')),dn);
