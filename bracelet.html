@@ -647,8 +647,9 @@ function pvBuild(){var n=S.n,w=widthFor(n),Rr=pathLen()/(2*Math.PI),C=ST.color,g
   [-1,1].forEach(function(sg){var mb=new THREE.Mesh(PV.geoC[ballKey],bmat);mb.matrixAutoUpdate=false;mb.matrix.set(-c2,0,s2,Rb*c2, 0,1,0,sg*SPEC.GAP/2, -s2,0,-c2,Rb*s2, 0,0,0,1);PV.grp.add(mb)})}
  PV.dirty=false;PV.need=true}
 function renderPv(){var t=T[L];$('v3').hidden=false;if(!pvInit()){$('v3tip').textContent=t.noGL;return}
- var pm=$('pvMode');pm.innerHTML='';[['all',t.pvAll],['one',t.pvOne]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(PV.mode===a[0]));b.onclick=function(){PV.mode=a[0];PV.focus();renderPv()};pm.appendChild(b)});
- $('pvPart').hidden=PV.mode!=='one';if(PV.part>=S.n)PV.part=0;$('oPvPart').textContent=(PV.part+1)+' / '+S.n;
+ /* 팔찌 전체 / 파츠 하나 크게 버튼은 없앰: 늘 팔찌 전체로 보여 줌 */
+ var pm=$('pvMode');pm.innerHTML='';pm.hidden=true;PV.mode='all';
+ $('pvPart').hidden=true;if(PV.part>=S.n)PV.part=0;$('oPvPart').textContent=(PV.part+1)+' / '+S.n;
  var ck=ST.color+'|'+ST.gloss;if(PV.dirty){pvBuild();PV.focus()}else if(PV.ck!==ck)pvBuild();PV.ck=ck;PV.need=true}
 /* ===== 저장(내 보관함) · 제작 요청 ===== */
 var ORDER_MAIL='mullemulleonline@gmail.com',ORDER_URL=MULLE.API,LIBK='mulle_lib_br',CLOSED=false,OF=null;
