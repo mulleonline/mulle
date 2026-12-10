@@ -393,11 +393,12 @@ function draw3(){var f=fit($('c3')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);if(S.
  function pathPts(q){x.beginPath();q.forEach(function(p,i){var X=f.w/2+p[0]*sc,Y=f.h/2-p[1]*sc;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath()}
  function capDraw(it,sg,Lh,R){var s2=Math.sin(it.t2),c2=Math.cos(it.t2),sd=bnorm([s2*sg,0,-c2*sg]);if(sd.nz<=0)return;var K=22,q=[],hq=[],HR=SPEC.HOLE/2;for(var k=0;k<K;k++){q.push(bpt(it,sg*Lh,R,k*2*Math.PI/K));hq.push(bpt(it,sg*Lh,HR,k*2*Math.PI/K))}
   pathPts(q);x.fillStyle=rgb(C.ball,Math.max(.5,sd.sh)*.95);x.fill();pathPts(hq);x.fillStyle=rgb(C.ball,.3);x.fill()}
- function cyl3(it){var s2=Math.sin(it.t2),c2=Math.cos(it.t2),R=B/2,Lh=BL()/2,K=22,fs=[];
+ function cyl3(it){var s2=Math.sin(it.t2),c2=Math.cos(it.t2),R=B/2,Lh=BL()/2,K=22,fs=[],pr=cylProf(3).slice(1,-1); /* 둥근 모서리까지 띠로 나눠 그린다 */
   for(var k=0;k<K;k++){var a1=k*2*Math.PI/K,a2=(k+1)*2*Math.PI/K,am=(a1+a2)/2,sd=bnorm([c2*Math.cos(am),Math.sin(am),s2*Math.cos(am)]);if(sd.nz<-.05)continue;
-   var q=[bpt(it,-Lh,R,a1),bpt(it,-Lh,R,a2),bpt(it,Lh,R,a2),bpt(it,Lh,R,a1)];fs.push({q:q,sh:Math.max(.5,sd.sh),z:(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4})}
+   for(var j=0;j<pr.length-1;j++){var p0=pr[j],p1=pr[j+1];if(Math.abs(p1[1]-p0[1])<1e-6)continue;
+    var q=[bpt(it,p0[1],p0[0],a1),bpt(it,p0[1],p0[0],a2),bpt(it,p1[1],p1[0],a2),bpt(it,p1[1],p1[0],a1)];fs.push({q:q,sh:Math.max(.5,sd.sh),z:(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4})}}
   fs.forEach(function(F){pathPts(F.q);x.fillStyle=rgb(C.ball,F.sh*.95);x.fill();x.lineWidth=.6;x.strokeStyle=rgb(C.ball,F.sh*.95);x.stroke()});
-  capDraw(it,-1,Lh,R);capDraw(it,1,Lh,R)}
+  var rc=R-Math.min(CYR,R-SPEC.HOLE/2-.3);capDraw(it,-1,Lh,rc);capDraw(it,1,Lh,rc)}
  function hull(pts){pts=pts.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});function cr(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])}var lo=[],up=[],i;
   for(i=0;i<pts.length;i++){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],pts[i])<=0)lo.pop();lo.push(pts[i])}
   for(i=pts.length-1;i>=0;i--){while(up.length>1&&cr(up[up.length-2],up[up.length-1],pts[i])<=0)up.pop();up.push(pts[i])}up.pop();lo.pop();return lo.concat(up)}
@@ -437,11 +438,11 @@ function drawPlan(){var f=fit($('cp')),x=f.x,C=col();x.clearRect(0,0,f.w,f.h);if
  function rect(th,hw,rin,rout,fill){var ct=Math.cos(th),st=Math.sin(th),mid=(rin+rout)/2,pts=roundOutline(hw,(rout-rin)/2,rad2(hw*2)).map(function(o){return [o[0],mid+o[1]]}).map(function(q){return [cx+(ct*q[1]-st*q[0])*sc,cy-(st*q[1]+ct*q[0])*sc]});x.beginPath();pts.forEach(function(p,k){k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();x.fillStyle=fill;x.fill();x.lineWidth=.8;x.strokeStyle=C.edge;x.stroke()}
  for(var i=0;i<n;i++){var th=i*2*Math.PI/n;rect(th,w/2,ri,ri+TH,rgb(C.part,1));
   var t2=th+(w/2+BL()/2)/rc,rcb=beadR(rc,w,n),bx=cx+rcb*Math.cos(t2)*sc,by=cy-rcb*Math.sin(t2)*sc,r=B/2*sc,bh=BL()/2*sc,tx=-Math.sin(t2),ty=-Math.cos(t2),rx=Math.cos(t2),ry=-Math.sin(t2);
-  x.save();x.translate(bx,by);x.rotate(Math.atan2(ty,tx));x.beginPath();x.rect(-bh,-r,2*bh,2*r);x.clip();x.rotate(-Math.atan2(ty,tx));x.translate(-bx,-by);
+  var cr=S.bead==='cyl'?Math.min(CYR,B/2-SPEC.HOLE/2-.3)*sc:0;x.save();x.translate(bx,by);x.rotate(Math.atan2(ty,tx));x.beginPath();rr(x,-bh,-r,2*bh,2*r,cr);x.clip();x.rotate(-Math.atan2(ty,tx));x.translate(-bx,-by);
   var g=S.bead==='cyl'?x.createLinearGradient(bx-rx*r,by-ry*r,bx+rx*r,by+ry*r):x.createRadialGradient(bx-r*.35,by-r*.35,r*.1,bx,by,r);
   if(S.bead==='cyl'){g.addColorStop(0,rgb(C.ball,.62));g.addColorStop(.35,hl(C));g.addColorStop(1,rgb(C.ball,.62));x.fillStyle=g;x.fillRect(bx-r-bh-r,by-r-bh-r,2*(r+bh+r),2*(r+bh+r))}
   else{g.addColorStop(0,hl(C));g.addColorStop(1,rgb(C.ball,.68));x.beginPath();x.arc(bx,by,r,0,7);x.fillStyle=g;x.fill();x.lineWidth=.8;x.strokeStyle=C.edge;x.stroke()}
-  x.restore();x.lineWidth=.8;x.strokeStyle=C.edge;x.beginPath();[[1,1],[1,-1],[-1,-1],[-1,1]].forEach(function(q,i){var hh=S.bead==='cyl'?r:Math.sqrt(Math.max(0,r*r-bh*bh)),X=bx+tx*bh*q[0]+rx*hh*q[1],Y=by+ty*bh*q[0]+ry*hh*q[1];i?x.moveTo(X,Y):x.lineTo(X,Y)});x.stroke()}
+  x.restore();x.lineWidth=.8;x.strokeStyle=C.edge;x.beginPath();if(S.bead==='cyl'){x.save();x.translate(bx,by);x.rotate(Math.atan2(ty,tx));rr(x,-bh,-r,2*bh,2*r,cr);x.restore()}else[[1,1],[1,-1],[-1,-1],[-1,1]].forEach(function(q,i){var hh=Math.sqrt(Math.max(0,r*r-bh*bh)),X=bx+tx*bh*q[0]+rx*hh*q[1],Y=by+ty*bh*q[0]+ry*hh*q[1];i?x.moveTo(X,Y):x.lineTo(X,Y)});x.stroke()}
  /* 둘레선(빨간 점선): 이 반지름이 입력한 둘레. 팔찌 안쪽 면이 여유만큼 바깥에 놓인다 */
  x.save();x.setLineDash([5,4]);x.lineWidth=1.6;x.strokeStyle=C.dash;x.beginPath();x.arc(cx,cy,rw*sc,0,7);x.stroke();x.restore();
  x.fillStyle=C.dash;x.font='11px sans-serif';x.textAlign='center';x.fillText(T[L].circ+' '+S.wrist.toFixed(1)+'cm',cx,cy+4)}
@@ -456,10 +457,10 @@ function drawFlat(){var cfE=$('cf'),r0=cfE.getBoundingClientRect(),T00=S.n>0?S.n
  for(var i=0;i<n;i++){var x0=pad+i*(w+BL())*sc;
   x.fillStyle=rgb(C.part,1);x.strokeStyle=C.edge;x.lineWidth=.8;x.beginPath();rr(x,x0,cy-H/2,w*sc,H,rad(w)*sc);x.fill();x.stroke();FL.push({x:x0,y:cy-H/2,w:w*sc,h:H});
   [-1,1].forEach(function(s){x.fillStyle=C.str;x.beginPath();x.arc(x0,cy+s*G,1.2,0,7);x.arc(x0+w*sc,cy+s*G,1.2,0,7);x.fill();
-   var bl=BL()*sc,bx=x0+w*sc+bl/2,r=SPEC.BALL*sc/2,by=cy+s*G;x.save();x.beginPath();x.rect(bx-bl/2,by-r,bl,2*r);x.clip();
+   var bl=BL()*sc,bx=x0+w*sc+bl/2,r=SPEC.BALL*sc/2,by=cy+s*G,cr=S.bead==='cyl'?Math.min(CYR,SPEC.BALL/2-SPEC.HOLE/2-.3)*sc:0;x.save();x.beginPath();rr(x,bx-bl/2,by-r,bl,2*r,cr);x.clip();
    if(S.bead==='cyl'){var g=x.createLinearGradient(0,by-r,0,by+r);g.addColorStop(0,rgb(C.ball,.62));g.addColorStop(.35,hl(C));g.addColorStop(1,rgb(C.ball,.62));x.fillStyle=g;x.fillRect(bx-bl/2,by-r,bl,2*r)}
    else{var g2=x.createRadialGradient(bx-r*.35,by-r*.35,r*.1,bx,by,r);g2.addColorStop(0,hl(C));g2.addColorStop(1,rgb(C.ball,.7));x.beginPath();x.arc(bx,by,r,0,7);x.fillStyle=g2;x.fill();x.strokeStyle=C.edge;x.stroke()}
-   x.restore();x.strokeStyle=C.edge;x.lineWidth=.8;var hh=S.bead==='cyl'?r:Math.sqrt(Math.max(0,r*r-bl*bl/4));x.beginPath();if(S.bead==='cyl'){x.rect(bx-bl/2,by-hh,bl,2*hh);x.stroke()}else{x.moveTo(bx-bl/2,by-hh);x.lineTo(bx-bl/2,by+hh);x.moveTo(bx+bl/2,by-hh);x.lineTo(bx+bl/2,by+hh);x.stroke()}});
+   x.restore();x.strokeStyle=C.edge;x.lineWidth=.8;var hh=S.bead==='cyl'?r:Math.sqrt(Math.max(0,r*r-bl*bl/4));x.beginPath();if(S.bead==='cyl'){rr(x,bx-bl/2,by-hh,bl,2*hh,cr);x.stroke()}else{x.moveTo(bx-bl/2,by-hh);x.lineTo(bx-bl/2,by+hh);x.moveTo(bx+bl/2,by-hh);x.lineTo(bx+bl/2,by+hh);x.stroke()}});
   if(ST.stage===2){var d=ST.parts[i];if(d){x.save();x.translate(x0+w*sc/2,cy);x.scale(sc,-sc);paintDeco(x,d,{part:C.part,edge:C.edge});x.restore()}
    if(ST.scope==='each'){x.fillStyle=C.str;x.font='10px sans-serif';x.textAlign='center';x.fillText(String(i+1),x0+w*sc/2,cy+H/2+11);if(i===ST.sel){x.lineWidth=2;x.strokeStyle=C.sel;x.strokeRect(x0-1,cy-H/2-1,w*sc+2,H+2)}}}}}
 /* 회전 다이얼: 화분 시문 단계와 같은 방식(5도 단위) */
@@ -515,11 +516,17 @@ function ballMesh(){var M=new Mesh(),R=SPEC.BALL/2,zc=R-SPEC.CUT,HR=SPEC.HOLE/2,
  for(i=0;i<LON;i++){var i2=(i+1)%LON,a1=i*2*Math.PI/LON,a2=i2*2*Math.PI/LON,h=[-Math.cos(a1+Math.PI/LON),-Math.sin(a1+Math.PI/LON),0];
   M.quad([HR*Math.cos(a1),HR*Math.sin(a1),-zc],[HR*Math.cos(a2),HR*Math.sin(a2),-zc],[HR*Math.cos(a2),HR*Math.sin(a2),zc],[HR*Math.cos(a1),HR*Math.sin(a1),zc],h)}
  return M}
-function cylMesh(){var M=new Mesh(),R=SPEC.BALL/2,HR=SPEC.HOLE/2,Hh=SPEC.BALL/2,N=32,i;
- for(i=0;i<N;i++){var a1=i*2*Math.PI/N,a2=(i+1)*2*Math.PI/N,am=(a1+a2)/2,c1=Math.cos(a1),s1=Math.sin(a1),c2=Math.cos(a2),s2=Math.sin(a2);
-  M.quad([R*c1,R*s1,-Hh],[R*c2,R*s2,-Hh],[R*c2,R*s2,Hh],[R*c1,R*s1,Hh],[Math.cos(am),Math.sin(am),0]);
-  M.quad([HR*c1,HR*s1,-Hh],[HR*c2,HR*s2,-Hh],[HR*c2,HR*s2,Hh],[HR*c1,HR*s1,Hh],[-Math.cos(am),-Math.sin(am),0]);
-  [1,-1].forEach(function(sg){M.quad([HR*c1,HR*s1,sg*Hh],[HR*c2,HR*s2,sg*Hh],[R*c2,R*s2,sg*Hh],[R*c1,R*s1,sg*Hh],[0,0,sg])})}
+/* 원통 구슬: 양쪽 끝 바깥 모서리를 CYR만큼 둥글게. 단면(반지름 r, 줄 방향 z)을 아래 안쪽 → 바깥 → 위 안쪽 순서로 만든다 */
+var CYR=1;
+function cylProf(K){var R=SPEC.BALL/2,Hh=BL()/2,f=Math.min(CYR,R-SPEC.HOLE/2-.3,Hh-.1),o=[[SPEC.HOLE/2,-Hh]],k,a;K=K||8;
+ for(k=0;k<=K;k++){a=-Math.PI/2+k*Math.PI/2/K;o.push([R-f+f*Math.cos(a),-Hh+f+f*Math.sin(a)])}
+ for(k=0;k<=K;k++){a=k*Math.PI/2/K;o.push([R-f+f*Math.cos(a),Hh-f+f*Math.sin(a)])}
+ o.push([SPEC.HOLE/2,Hh]);return o}
+function cylMesh(){var M=new Mesh(),HR=SPEC.HOLE/2,Hh=BL()/2,N=32,pr=cylProf(8),i,j;
+ for(i=0;i<N;i++){var a1=i*2*Math.PI/N,a2=(i+1)*2*Math.PI/N,am=(a1+a2)/2,c1=Math.cos(a1),s1=Math.sin(a1),c2=Math.cos(a2),s2=Math.sin(a2),cm=Math.cos(am),sm=Math.sin(am);
+  for(j=0;j<pr.length-1;j++){var p=pr[j],q=pr[j+1],dr=q[0]-p[0],dz=q[1]-p[1];if(Math.abs(dr)+Math.abs(dz)<1e-9)continue; /* 바깥쪽 법선 = (dz, -dr) */
+   M.quad([p[0]*c1,p[0]*s1,p[1]],[p[0]*c2,p[0]*s2,p[1]],[q[0]*c2,q[0]*s2,q[1]],[q[0]*c1,q[0]*s1,q[1]],[dz*cm,dz*sm,-dr])}
+  M.quad([HR*c1,HR*s1,-Hh],[HR*c2,HR*s2,-Hh],[HR*c2,HR*s2,Hh],[HR*c1,HR*s1,Hh],[-cm,-sm,0])}
  return M}
 /* 장식(양각): 윤곽선을 만들어(모양은 그대로, 글자는 20px/mm로 그린 뒤 경계를 따라) 삼각분할해 위·아래·옆면을 가진 닫힌 입체로 만든다.
    윗면은 파츠 앞면 위 RELIEF, 아랫면은 SINK만큼 파츠 안에 묻는다. */
@@ -739,7 +746,7 @@ function openLib(){var m=modal(),B=m.B,close=m.close;
 var DNAME={studs:'피라미드 징',star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'};
 function colorName(){var c=COLORS.filter(function(x){return x[1]===ST.color})[0];return (c?c[2]+' ('+c[0]+') · ':'')+ST.color.toUpperCase()}
 function orderText(f){var w=widthFor(S.n),dn=ST.parts.map(function(d,i){return (i+1)+'번: '+(d?(d.kind==='studs'?'피라미드 징 (앞면 전체, 약 3mm 간격 · 높이 약 1.5mm)':PATS.isPat(d.kind)?'그림 문양 '+PATS.name(d.kind,'ko')+' (앞면 전체, 높이 '+(+PATS.height(d.kind,0).toFixed(1))+'mm)':(d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':(DNAME[d.kind]||'모양')+' '+d.size+'mm')+' · '+Math.round(d.ang*180/Math.PI)+'도'):'없음')}),same=ST.parts.length&&ST.parts.every(function(d){return JSON.stringify(d)===JSON.stringify(ST.parts[0])});
- return ['[Mulle! 제작 요청서 — 팔찌]','주문번호: '+orderId,'','■ 팔찌 사양','- 둘레: '+S.wrist+'cm / 여유: '+(S.ease/10).toFixed(1)+'cm','- 큰 파츠: '+S.n+'개 · 가로 '+w.toFixed(1)+' × 세로 '+SPEC.H+' × 두께 '+SPEC.TH+'mm','- 앞면 귀퉁이 라운드: '+rad(w).toFixed(1)+'mm / 앞·뒷면 가장자리 라운드: '+SPEC.EDGE+'mm',(S.bead==='cyl'?'- 공: 원통형(가로) '+(2*S.n)+'개 · 지름 '+SPEC.BALL+' × 길이 '+SPEC.BALL+'mm':'- 공: '+(2*S.n)+'개 · 지름 '+SPEC.BALL+'mm (줄 방향 길이 '+BL().toFixed(1)+'mm)'),'- 줄 구멍: 지름 '+SPEC.HOLE+'mm (큰 파츠 옆면 2개, 간격 '+SPEC.GAP+'mm / 공 1개씩)','- 색상: '+colorName(),'- 표면: '+(ST.gloss?'유광':'무광'),'- 장식(양각 '+SPEC.RELIEF+'mm): '+(ST.parts.some(Boolean)?(same?'전체 동일 — '+dn[0].replace(/^1번: /,''):'\n  '+dn.join('\n  ')):'없음'),
+ return ['[Mulle! 제작 요청서 — 팔찌]','주문번호: '+orderId,'','■ 팔찌 사양','- 둘레: '+S.wrist+'cm / 여유: '+(S.ease/10).toFixed(1)+'cm','- 큰 파츠: '+S.n+'개 · 가로 '+w.toFixed(1)+' × 세로 '+SPEC.H+' × 두께 '+SPEC.TH+'mm','- 앞면 귀퉁이 라운드: '+rad(w).toFixed(1)+'mm / 앞·뒷면 가장자리 라운드: '+SPEC.EDGE+'mm',(S.bead==='cyl'?'- 공: 원통형(가로) '+(2*S.n)+'개 · 지름 '+SPEC.BALL+' × 길이 '+SPEC.BALL+'mm · 양끝 모서리 라운드 '+CYR+'mm':'- 공: '+(2*S.n)+'개 · 지름 '+SPEC.BALL+'mm (줄 방향 길이 '+BL().toFixed(1)+'mm)'),'- 줄 구멍: 지름 '+SPEC.HOLE+'mm (큰 파츠 옆면 2개, 간격 '+SPEC.GAP+'mm / 공 1개씩)','- 색상: '+colorName(),'- 표면: '+(ST.gloss?'유광':'무광'),'- 장식(양각 '+SPEC.RELIEF+'mm): '+(ST.parts.some(Boolean)?(same?'전체 동일 — '+dn[0].replace(/^1번: /,''):'\n  '+dn.join('\n  ')):'없음'),
   '','■ 출력용 STL','- 큰 파츠와 공을 각자 세워서(구멍이 세로) 줄 맞춰 배치했어요.',(S.bead==='cyl'?'- 원통은 구멍이 세로로 서게 세워 배치했어요.':'- 공은 위·아래를 '+SPEC.CUT+'mm씩 잘라 바닥을 평평하게 했어요.'),'','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),''].join('\n')}
 function orderImages(){var out=[];try{draw3();drawFlat();[$('c3'),$('cf')].forEach(function(c){var t=document.createElement('canvas');t.width=c.width;t.height=c.height;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,t.width,t.height);g.drawImage(c,0,0);out.push(t.toDataURL('image/jpeg',.85).split(',')[1])})}catch(e){}return out}
 function thumbB64(){return thumbUrl().split(',')[1]}
