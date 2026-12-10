@@ -401,13 +401,19 @@ function randomSeq(){var save=ST.seq,best=null,bs=-1e9,f=RNDV/100,MOT=[[[0,1],[0
  ST.seq=best||save;ST.sel=-1;FILL=0;render()}
 function rm(i){if(i<0||i>=ST.seq.length)return;ST.seq.splice(i,1);ST.sel=-1;render()}
 
-/* ===== 출력용 STL: 파츠를 구멍이 세로가 되게 세워서 줄 맞춰 늘어놓는다 ===== */
+/* ===== 출력용 STL: 파츠를 구멍이 세로가 되게 세워서, 끼운 순서대로 정사각형 격자 칸에 하나씩 놓는다 ===== */
 var PACK_GAP=3,BED=180;
-function buildTris(){var out=[],x=0,y=0,rowH=0;
+/* 같은 크기 칸(가장 큰 파츠 크기)으로 가로·세로 칸 수가 거의 같은 격자를 만들고, 끼운 순서대로 왼쪽 위부터 칸 가운데에 놓는다 */
+function packSquare(fp){var n=fp.length,cw=0,ch=0;fp.forEach(function(f){cw=Math.max(cw,f[0]);ch=Math.max(ch,f[1])});
+ var cols=1,bs=1e9;for(var c=1;c<=n;c++){var W=c*(cw+PACK_GAP)-PACK_GAP,H=Math.ceil(n/c)*(ch+PACK_GAP)-PACK_GAP;if(W>BED)break;var sc=Math.max(W,H)*1000+W*H/1000;if(sc<bs){bs=sc;cols=c}} /* 긴 변이 가장 짧은 칸 수 */
+ return {pos:fp.map(function(f,i){var c=i%cols,r=Math.floor(i/cols);return [c*(cw+PACK_GAP)+(cw-f[0])/2,r*(ch+PACK_GAP)+(ch-f[1])/2]})}}
+function buildTris(){var out=[],parts=[];
  full().forEach(function(k){var m=partMesh(k),P=m.P,I=m.I,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
   /* 줄 방향(x)을 위(z)로: (x,y,z) → (y,z,x) */
   var Q=new Float32Array(P.length);for(var i=0;i<P.length;i+=3){Q[i]=P[i+1];Q[i+1]=P[i+2];Q[i+2]=P[i];for(var a=0;a<3;a++){mn[a]=Math.min(mn[a],Q[i+a]);mx[a]=Math.max(mx[a],Q[i+a])}}
-  var w=mx[0]-mn[0],h=mx[1]-mn[1];if(x+w>BED){x=0;y+=rowH+PACK_GAP;rowH=0}var ox=x-mn[0],oy=y-mn[1],oz=-mn[2];x+=w+PACK_GAP;rowH=Math.max(rowH,h);
+  parts.push({Q:Q,I:I,mn:mn,w:mx[0]-mn[0],h:mx[1]-mn[1]})});
+ var L2=packSquare(parts.map(function(q){return [q.w,q.h]}));
+ parts.forEach(function(q,j){var ox=L2.pos[j][0]-q.mn[0],oy=L2.pos[j][1]-q.mn[1],oz=-q.mn[2],Q=q.Q,I=q.I;
   for(var t=0;t<I.length;t+=3){var tri=[];for(var c=0;c<3;c++){var v=I[t+c]*3;tri.push([Q[v]+ox,Q[v+1]+oy,Q[v+2]+oz])}
    /* (x,y,z)→(y,z,x)는 방향을 유지하는 회전이라 삼각형 순서 그대로 */out.push(tri)}});
  return out}
@@ -498,7 +504,7 @@ function orderText(f){var st=state(),cnt={};full().forEach(function(k){if(k!=='f
   '- 파츠: '+full().length+'개 — '+KEYS.filter(function(k){return cnt[k]}).map(function(k){return PARTS[k].ko+' × '+cnt[k]}).join(', ')+(FILL?', 자동 원통 길이 '+FILL+'mm × 1 (부족한 길이를 채우려고 자동으로 넣음)':''),
   '- 끼운 순서: '+full().map(function(k,i){return (i+1)+'.'+(k==='fill'?'자동원통 '+FILL+'mm':PARTS[k].ko.split(' ')[0])}).join(' → '),
   '- 모서리 둥글기: '+SPEC.R+'mm (모든 모서리 같음)','- 줄 구멍: 지름 '+SPEC.HOLE+'mm, 줄 방향으로 관통','- 색상: '+colorName(),'- 표면: '+(ST.gloss?'유광':'무광'),
-  '','■ 출력용 STL','- 파츠를 구멍이 세로가 되게 세워서 끼운 순서대로 줄 맞춰 배치했어요.','- 구슬은 위·아래를 '+SPEC.CUT+'mm씩 잘라 바닥을 평평하게 했어요.','','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),''].join('\n')}
+  '','■ 출력용 STL','- 파츠를 구멍이 세로가 되게 세워서 끼운 순서대로 정사각형 격자 칸에 하나씩 배치했어요 (왼쪽 위부터 한 줄씩).','- 구슬은 위·아래를 '+SPEC.CUT+'mm씩 잘라 바닥을 평평하게 했어요.','','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),''].join('\n')}
 function orderImages(){var out=[];try{var keep=ST.stage;paint();[V.r3.domElement,V.rL.domElement].forEach(function(c){if(!c||!c.width)return;var t=document.createElement('canvas');t.width=c.width;t.height=c.height;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,t.width,t.height);g.drawImage(c,0,0);out.push(t.toDataURL('image/jpeg',.85).split(',')[1])})}catch(e){}return out}
 function thumbB64(){return thumbUrl().split(',')[1]}
 function openOrder(){
