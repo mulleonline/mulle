@@ -12,21 +12,17 @@ window.MULLE={
   document.addEventListener('click',function(){m.hidden=true});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')m.hidden=true})}
 };
-/* 로고 느낌표: 글꼴(IBM Plex Mono)의 '!'는 아래로 갈수록 가늘어져 옆선이 비스듬해 보여서, 굵기가 일정한 곧은 막대 + 네모난 점으로 바꿔 그려요.
-   'Mulle!'만 적힌 로고 링크·제목과 아래 푸터의 '© MULLE!'를 찾아 바꾸므로 페이지 디자인을 고쳐도 그대로 적용돼요. (글자를 다시 쓰는 경우에도 자동으로 다시 바꿔요) */
+/* 로고 느낌표: 글꼴(IBM Plex Mono)의 '!'는 아래로 갈수록 가늘어져 옆선이 비스듬해 보여서, 로고에만 '!' 한 글자짜리 작은 글꼴(MulleBang: 굵기가 일정한 곧은 막대 + 네모난 점)을 씌워요.
+   진짜 글자라서 드래그해 복사하면 느낌표도 같이 복사되고, 선택했을 때 색도 다른 글자와 같이 바뀌어요.
+   'Mulle!'만 적힌 로고 링크·제목과 아래 푸터의 '© MULLE!'에 붙으므로 페이지 디자인을 고쳐도 그대로 적용돼요 */
 (function(){
- var CSS='.mbang{display:inline-block;position:relative;width:.6em;height:.7em;vertical-align:baseline}'+
-  '.mbang:before,.mbang:after{content:"";position:absolute;left:50%;background:currentColor}'+
-  '.mbang:before{top:0;bottom:.26em;width:.14em;margin-left:-.07em}'+
-  '.mbang:after{bottom:0;width:.14em;height:.14em;margin-left:-.07em}';
+ var CSS="@font-face{font-family:'MulleBang';font-weight:100 900;font-style:normal;unicode-range:U+0021;src:url(data:font/woff;base64,d09GRgABAAAAAAJ4AAoAAAAAApwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAADEAAABgRi1Eq2NtYXAAAAGgAAAAKgAAADQADAB0Z2x5ZgAAAdQAAAA+AAAAPrH8J/5oZWFkAAAA9AAAADYAAAA2L4p0gGhoZWEAAAEsAAAAIAAAACQF9wGraG10eAAAAZgAAAAGAAAABgM+AABsb2NhAAABzAAAAAYAAAAGAB8ADG1heHAAAAFMAAAAFwAAACAABQAKbmFtZQAAAhQAAABTAAAAZphVmuRwb3N0AAACaAAAAA8AAAAmAAgAAAABAAAAAQAAEquf218PPPUAAwPoAAAAAOdAGHIAAAAA50AYcgAAAAAB9AK8AAAAAwACAAAAAAAAeJxjYGRgYGH895aBgSmCgYEhhfELAyMDKmAEAFzFA6d4nGNgZGBgYGLgYGBiYACz0AAAAY0AEAB4nGNgZopgnMDAysDCQBgwInPs7e3tGRgYFBkUWRj/vWVgYGFkFEZTr8DAAAC4eQRgAAAAAlgAAADmAAB4nCXHQQ0AIAwAscImAQHg3xRORjI+dykmAksY/bSRsn2qfuu2PU/3Bn0AAAAAAAwAHwAAAAEAAAAAAfQCvAADAAAxESERAfQCvP1EAAIA5gAAAXICuQADAAcAABMRMxEDNTMV5oyMjAEEAbX+S/78jIwAAHicLYgxCsAgEMByVigupfQJfUQf4O7SHzgctxwOgv8vSjOEECDyIEyEtDwJ7CQ2JCaEi/PvwMFdhrvm2uxVG147hYHjKJlKw3hRbN1K/wCaVw1iAHicY2BiwA9A8iwAAH4ACQA=) format('woff')}";
  function fix(){
   if(!document.getElementById('mbangCss')){var st=document.createElement('style');st.id='mbangCss';st.textContent=CSS;(document.head||document.documentElement).appendChild(st)}
   var els=document.querySelectorAll('a,h1,footer span');
-  for(var i=0;i<els.length;i++){var e=els[i],m=/^\s*(©\s*)?Mulle!\s*$/i.exec(e.textContent);if(e.children.length||!m)continue;
-   var tx=e.textContent.trim();e.textContent=tx.slice(0,-1);var s=document.createElement('span');s.className='mbang';s.setAttribute('aria-hidden','true');e.appendChild(s);
-   if(!e.getAttribute('aria-label'))e.setAttribute('aria-label',tx)}}
+  for(var i=0;i<els.length;i++){var e=els[i];if(e.getAttribute('data-mbang')||e.children.length||!/^\s*(©\s*)?Mulle!\s*$/i.test(e.textContent))continue;
+   e.setAttribute('data-mbang','1');e.style.fontFamily="'MulleBang',"+getComputedStyle(e).fontFamily}}
  var q=0;function later(){if(q)return;q=1;requestAnimationFrame(function(){q=0;fix()})}
- function start(){fix();try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i],t=m.target.nodeType===3?m.target.parentNode:m.target;if(t&&t.nodeType===1&&/^(A|H1|SPAN)$/.test(t.nodeName)){later();return}
-   for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType===1&&(/^(A|H1)$/.test(n.nodeName)||n.querySelector('a,h1,span'))){later();return}}}}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(x){}}
+ function start(){fix();try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType===1&&(/^(A|H1|SPAN)$/.test(n.nodeName)||n.querySelector('a,h1,span'))){later();return}}}}).observe(document.body,{childList:true,subtree:true})}catch(x){}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
