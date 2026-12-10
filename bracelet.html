@@ -239,7 +239,7 @@ function krFont(f,ch){return document.fonts&&document.fonts.load&&isHan(ch)?docu
 function withFont(f,ch,cb){krFont(f,ch).then(function(){capR={};if(PV&&PV.geoC)PV.geoC={};cb()})} /* 한글 글꼴은 글자마다 나눠 받아지므로 받은 뒤에 그린다 */
 var T={ko:{home:'← 만들기',tag3:'3D 미리보기',gOff:'격자',gOn:'격자',tagP:'평면도 (위에서 본 모습)',tagF:'전개도 (정면)',st1:'01 / 사이즈',st2:'02 / 시문',st3:'03 / 미리보기',hPv:'실제 모양 미리보기',nPv:'출력 파일과 똑같은 입체예요. 양각 높이와 문양의 볼록한 정도를 실제 비율로 확인할 수 있어요.',pvAll:'팔찌 전체',pvOne:'파츠 하나 크게',lPvPart:'파츠 번호',pvReset:'처음 각도로',v3tip:'드래그해서 돌리기 · 휠·두 손가락으로 확대',next2:'다음 단계 (실제 모양 보기)',prev3:'← 시문으로 돌아가기',noGL:'이 브라우저에서는 3D 미리보기를 열 수 없어요.',h1:'둘레',h2:'파츠 개수',hE:'여유',h3:'구성',lWr:'둘레',lEz:'여유',lCnt:'큰 파츠 개수',next:'다음 단계',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',
  hS:'적용 범위',mAll:'전체',mEach:'개별',hD:'장식',tShape:'모양',tText:'글자',tPat:'문양',fSerif:'세리프',fSans:'산세리프',cU:'ABC',cL:'abc',cS:'123 &',cK:'가나다',hanPh:'한글 입력 (예: ㄱ, ㅏ, 한)',hanHint:'자음·모음이나 글자를 입력하고, 아래에 나온 글자를 누르면 장식으로 써요.',hanBad:'한글을 입력해 주세요. (자음·모음 또는 완성된 글자)',lSz:'크기',nDial:'동그라미를 돌려서 장식을 돌려요.',cap:'3D 화면 캡처',capOk:'3D 화면을 이미지로 저장했어요.',capNo:'캡처에 실패했어요.',capHold:'이미지를 길게 눌러 저장하세요.',capCancel:'저장을 취소했어요.',clr:'장식 지우기',
- nScopeAll:'고른 장식이 모든 파츠 정면 가운데에 같이 달려요.',nScopeEach:'아래 전개도에서 파츠를 눌러 고르면, 그 파츠에만 달려요.',nDeco:'장식은 큰 파츠 정면 가운데에만 달 수 있어요. 모양·글자는 크기 8mm, 양각 높이 1mm로 고정이에요. 문양(피라미드 징, 그림 문양)은 파츠 앞면 전체에 자동으로 맞춰 들어가요(크기·각도 무관). 징은 높이 약 1.5mm, 그림 문양은 볼록하게 솟아요.',
+ nScopeAll:'고른 장식이 모든 파츠 정면 가운데에 같이 달려요.',nScopeEach:'아래 전개도에서 파츠를 눌러 고르면, 그 파츠에만 달려요.',nDeco:'장식은 큰 파츠 정면 가운데에만 달 수 있어요. 모양·글자는 8mm부터 파츠 앞면보다 작은 크기까지 키울 수 있고, 양각 높이는 1mm로 고정이에요. 문양(피라미드 징, 그림 문양)은 파츠 앞면 전체에 자동으로 맞춰 들어가요(크기·각도 무관). 징은 높이 약 1.5mm, 그림 문양은 볼록하게 솟아요.',
  hint1:'끌어서 돌려볼 수 있어요. (미리보기이며 실제 파츠 모양과 조금 다를 수 있어요) 큰 파츠 사이마다 공이 한 쌍씩 들어가요.',hint2:'장식은 파츠 정면 가운데에 달려요. 전체에 같이 달거나, 파츠를 눌러 각자 다르게 달 수 있어요.',
  sel:function(i){return i+'번 파츠 선택됨'},
  big:'큰 파츠',ball:'공',cnt:'개',total:'파츠 합계 길이',size:'큰 파츠 크기',bsize:'공 지름',hole:'줄 구멍',holeV:'옆면 2개 (간격 10mm)',w:'가로',hh:'세로',tk:'두께',
@@ -248,7 +248,7 @@ var T={ko:{home:'← 만들기',tag3:'3D 미리보기',gOff:'격자',gOn:'격자
  chipT:function(n,w){return n+'개 · '+w.toFixed(1)+'mm'},none:'이 둘레에는 맞는 조합이 없어요. 둘레나 여유를 바꿔 보세요.',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',circ:'둘레',hC:'색상·재질',glossy:'유광',matte:'무광',nCol:'색상은 언제든 바꿀 수 있고, 큰 파츠와 공, 장식에 함께 적용돼요.',hBd:'구슬 형태',bBall:'구',bCyl:'원통',hR:'라운드',lRd:'앞면 모서리',nRd:'큰 파츠의 모서리를 둥글게 해요. 앞면은 앞에서 본 네 귀퉁이, 옆면은 좌우 세로 모서리, 윗면은 위아래 가로 모서리예요. 0이면 각진 모양이에요.',rr:'앞면 모서리 라운드',gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
 en:{home:'← Make',tag3:'3D preview',gOff:'Grid',gOn:'Grid',tagP:'Top view',tagF:'Front layout',st1:'01 / Size',st2:'02 / Decorating',st3:'03 / Preview',hPv:'Real-shape preview',nPv:'The exact solid used for printing, so you can check how far the relief and patterns stand out at true scale.',pvAll:'Whole bracelet',pvOne:'One part, close up',lPvPart:'Part no.',pvReset:'Reset view',v3tip:'Drag to rotate · Scroll or pinch to zoom',next2:'Next step (see the real shape)',prev3:'← Back to Decorating',noGL:'3D preview is not available in this browser.',h1:'Circumference',h2:'Number of parts',hE:'Ease',h3:'Build',lWr:'Circumference',lEz:'Ease',lCnt:'Large parts',next:'Next step',lib:'My library',save:'Save',order:'Request to make',prev:'← Back to Size',
  hS:'Apply to',mAll:'All parts',mEach:'Each part',hD:'Decoration',tShape:'Shape',tText:'Letter',tPat:'Pattern',fSerif:'Serif',fSans:'Sans',cU:'ABC',cL:'abc',cS:'123 &',cK:'가나다',hanPh:'Type Korean (e.g. ㄱ, ㅏ, 한)',hanHint:'Type a Korean consonant, vowel or syllable, then tap it below to use it.',hanBad:'Please type Korean (Hangul) — a consonant, vowel or full syllable.',lSz:'Size',nDial:'Turn the dial to rotate the decoration.',cap:'Capture 3D view',capOk:'Saved the 3D view as an image.',capNo:'Capture failed.',capHold:'Press and hold the image to save it.',capCancel:'Save cancelled.',clr:'Clear decoration',
- nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Shapes and letters are fixed at 8 mm in size with a 1 mm relief. Patterns (pyramid studs and drawn patterns) fit the whole front automatically (size and angle don\'t apply). Studs stand about 1.5 mm tall; drawn patterns puff up softly.',
+ nScopeAll:'The chosen decoration goes on the center of every part\'s front.',nScopeEach:'Tap a part in the front layout below to decorate only that part.',nDeco:'Decorations can only go on the center of the large part\'s front. Shapes and letters can be sized from 8 mm up to just under the part front; relief is fixed at 1 mm. Patterns (pyramid studs and drawn patterns) fit the whole front automatically (size and angle don\'t apply). Studs stand about 1.5 mm tall; drawn patterns puff up softly.',
  hint1:'Drag to rotate. (Preview only — the real parts may look slightly different) One pair of balls sits between each large part.',hint2:'Decorations sit at the center of each part\'s front. Apply to all parts at once, or tap a part to decorate each one differently.',
  sel:function(i){return 'Part '+i+' selected'},
  big:'Large part',ball:'Ball',cnt:'pcs',total:'Total parts length',size:'Large part size',bsize:'Ball diameter',hole:'Cord holes',holeV:'2 on the side face (10 mm apart)',w:'W',hh:'H',tk:'T',
@@ -259,7 +259,12 @@ var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
 var S={wrist:16,ease:10,n:0,round:2,bead:'ball'};var ROUND=2; /* 두줄팔찌 큰 파츠 모서리 라운드: 2mm 고정 */
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
 var ST={color:'#f2efe6',gloss:1,stage:1,scope:'all',sel:0,tool:'shape',kind:null,ch:'A',cs:'U',font:'serif',size:8,ang:0,parts:[]};
-var DSIZE=8; /* 모양·글자 장식 크기는 8mm로 고정 (파츠 밖으로 넘어가지 않게). 문양은 앞면 전체라 해당 없음 */
+var DSIZE=8; /* 모양·글자 장식 최소 크기 8mm. 최대는 파츠 앞면 안(가장자리 1.5mm 여유)에 들어가는 만큼. 문양은 앞면 전체라 해당 없음 */
+var EXT={};
+function extOf(d){var k=d.kind+'|'+(d.kind==='text'?d.ch+'|'+d.font:'')+'|'+(d.ang||0).toFixed(3);if(EXT[k])return EXT[k];
+ var L2=decoLoops({kind:d.kind,ch:d.ch,font:d.font,size:DSIZE,ang:d.ang||0}),x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;L2.forEach(function(l){l.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])})});
+ return EXT[k]=x1>x0?[x1-x0,y1-y0]:[DSIZE,DSIZE]}
+function maxFor(d){if(!d||isFill(d.kind)||S.n<1)return DSIZE;var e=extOf(d),aw=widthFor(S.n)-3,ah=SPEC.H-3;return Math.max(DSIZE,Math.floor(Math.min(aw/e[0],ah/e[1])*DSIZE*2)/2)}
 function rad(w){return Math.max(SPEC.EDGE,Math.min(S.round,w/2,SPEC.H/2,rMax()))}
 function roundOutline(hw,hh,R){if(R<.05)return [[hw,-hh],[hw,hh],[-hw,hh],[-hw,-hh]];var o=[],cs=[[hw-R,-(hh-R),-90],[hw-R,hh-R,0],[-(hw-R),hh-R,90],[-(hw-R),-(hh-R),180]];cs.forEach(function(c){for(var k=0;k<=6;k++){var a=(c[2]+k*15)*Math.PI/180;o.push([c[0]+R*Math.cos(a),c[1]+R*Math.sin(a)])}});return o}
 function rad2(w){return Math.min(SPEC.EDGE,w/2,SPEC.TH/2)}
@@ -274,14 +279,14 @@ function pickDefault(){var o=options();if(!o.length)return 0;var b=o[0];o.forEac
 function ensure(){var o=options();if(!o.length){S.n=0;return}if(!o.some(function(x){return x.n===S.n}))S.n=pickDefault()}
 /* ===== 장식 데이터 ===== */
 function curDeco(){return ST.kind?{kind:ST.kind,ch:ST.ch,font:ST.font,size:ST.size,ang:ST.ang*Math.PI/180}:null}
-function maxSize(){return DSIZE}
+function maxSize(){return maxFor(curDeco())}
 function syncParts(){var n=S.n,a=ST.parts;while(a.length<n)a.push(null);a.length=n;if(ST.sel>=n)ST.sel=0}
 function applyCur(){var d=curDeco();if(!d||S.n<1)return;syncParts();if(ST.scope==='all'){for(var i=0;i<S.n;i++)ST.parts[i]=Object.assign({},d)}else ST.parts[ST.sel]=Object.assign({},d)}
 function clearDeco(){syncParts();if(ST.scope==='all'){ST.parts=ST.parts.map(function(){return null})}else ST.parts[ST.sel]=null}
 /* 선택한 파츠의 장식 값을 도구에 불러온다 */
-function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch||ST.ch;ST.font=d.font||ST.font;ST.size=DSIZE;ST.ang=Math.round(d.ang*180/Math.PI/5)*5%360;ST.tool=d.kind==='text'?'text':isFill(d.kind)?'pat':'shape'}
+function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch||ST.ch;ST.font=d.font||ST.font;ST.size=Math.max(DSIZE,d.size||DSIZE);ST.ang=Math.round(d.ang*180/Math.PI/5)*5%360;ST.tool=d.kind==='text'?'text':isFill(d.kind)?'pat':'shape'}
 /* ===== 화면 ===== */
-function clampDeco(){if(S.n<1)return;ST.size=DSIZE;ST.parts.forEach(function(d){if(d&&!isFill(d.kind))d.size=DSIZE})}
+function clampDeco(){if(S.n<1)return;ST.parts.forEach(function(d){if(d&&!isFill(d.kind))d.size=Math.min(maxFor(d),Math.max(DSIZE,d.size||DSIZE))});var cd=curDeco();if(cd&&!isFill(cd.kind))ST.size=Math.min(maxFor(cd),Math.max(DSIZE,ST.size))}
 function render(){clampDeco();var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.documentElement.lang=L;
  ['h1','h2','hE','hC','hBd','hR','lRd','h3','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
  $('back').innerHTML=t.home;$('next').textContent=t.next;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;$('order').textContent=t.order;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('cap').textContent=t.cap;$('hanQ').placeholder=t.hanPh;$('hanQ').setAttribute('aria-label',t.hanPh);var gOn=!document.querySelector('.stage').classList.contains('nogrid');$('gridBtn').textContent=gOn?t.gOff:t.gOn;$('gridBtn').setAttribute('aria-pressed',String(gOn));$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
@@ -319,7 +324,7 @@ function renderDecoPanel(){var t=T[L];
  var lf=$('lfont');lf.innerHTML='';[['serif',t.fSerif],['sans',t.fSans]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.style.fontFamily=FAMS[a[0]];b.setAttribute('aria-pressed',String(ST.font===a[0]));b.onclick=function(){var f=a[0];withFont(f,ST.ch,function(){ST.font=f;if(ST.kind==='text')applyCur();render()})};lf.appendChild(b)});
  var lc=$('lcase');lc.innerHTML='';[['U',t.cU],['L',t.cL],['S',t.cS],['K',t.cK]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.setAttribute('aria-pressed',String(ST.cs===a[0]));b.onclick=function(){ST.cs=a[0];if(a[0]!=='K'&&SETS[a[0]].indexOf(ST.ch)<0)ST.ch=SETS[a[0]][0];render()};lc.appendChild(b)});
  var lg=$('lgrid'),hk=ST.cs==='K';lg.hidden=hk;$('hanBox').hidden=!hk;lg.innerHTML='';if(hk)renderHan();(hk?[]:SETS[ST.cs].split('')).forEach(function(c){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=c;b.style.fontFamily=FAMS[ST.font];b.setAttribute('aria-pressed',String(ST.kind==='text'&&c===ST.ch));b.onclick=function(){ST.kind='text';ST.ch=c;if(ST.size<6)ST.size=6;applyCur();render()};lg.appendChild(b)});
- ST.size=DSIZE;var sz=$('sz');sz.min=6;sz.max=DSIZE;sz.value=DSIZE;$('oSz').textContent=DSIZE+'mm';sz.closest('.row').hidden=true; /* 크기 조절 막대는 숨김 */
+ var mxs=maxSize(),sz=$('sz');sz.min=DSIZE;sz.max=mxs;sz.step=.5;sz.value=ST.size;$('oSz').textContent=ST.size+'mm';sz.disabled=mxs<=DSIZE; /* 8mm부터 파츠 앞면에 들어가는 크기까지 */
  drawDial()}
 /* ===== 그리기 ===== */
 var col=function(){var d=matchMedia('(prefers-color-scheme:dark)').matches&&innerWidth>=900,hx=ST.color,c=[parseInt(hx.substr(1,2),16),parseInt(hx.substr(3,2),16),parseInt(hx.substr(5,2),16)],lum=(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
@@ -331,11 +336,13 @@ function rgb(c,s){return 'rgb('+Math.round(c[0]*s)+','+Math.round(c[1]*s)+','+Ma
 var mctx=document.createElement('canvas').getContext('2d'),capR={};
 function chRatio(f,ch){if(!isHan(ch))return capRatio(f);var k='K'+f;if(!capR[k]){mctx.font='600 100px '+FAMS[f];var m=mctx.measureText('한');capR[k]=((m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)||80)/100}return capR[k]} /* 한글은 '한' 글자 높이가 크기(mm)가 되게 */
 function capRatio(f){if(!capR[f]){mctx.font='600 100px '+FAMS[f];capR[f]=(mctx.measureText('H').actualBoundingBoxAscent||72)/100}return capR[f]}
-/* 피라미드 징: 파츠 앞면 안쪽(가장자리 1mm 띄움 = 평평한 앞면 끝까지)에 약 3mm 정사각 징을 빈틈없이 깔고, 파츠 폭에 맞게 간격을 조금씩 조정한다. 높이는 한 변의 절반. 앞면 귀퉁이 라운드 밖으로 나가는 징은 뺀다. */
+/* 피라미드 징: 파츠 앞면 안쪽(가장자리 1mm 띄움 = 평평한 앞면 끝까지)에 약 3mm 정사각 징을 빈틈없이 깔고, 파츠 폭에 맞게 간격을 조금씩 조정한다. 높이는 한 변의 절반. 앞면 귀퉁이 라운드(2mm) 안쪽에 들어가는 가장 큰 영역에 맞춰 깔아서 모서리 징까지 모두 나오게 한다. */
 var STUD={T:3,M:1};
-function studCells(w){var M=STUD.M,H=SPEC.H,iw=w-2*M,ih=H-2*M,out=[];if(iw<1||ih<1)return out;var nx=Math.max(1,Math.round(iw/STUD.T)),ny=Math.max(1,Math.round(ih/STUD.T)),px=iw/nx,py=ih/ny,hx=w/2-M,hy=H/2-M,R=Math.max(0,rad(w)-M);
+function studCells(w){var M=STUD.M,H=SPEC.H,R=Math.max(0,rad(w)-M),hx=w/2-M,hy=H/2-M,out=[];
+ /* 귀퉁이 라운드 안에 꽉 차는 가장 큰 직사각형 안에 징 전체를 깐다 → 모서리 징도 잘리지 않음 */
+ var dc=R*(1-Math.SQRT1_2),gx=hx-dc,gy=hy-dc,iw=2*gx,ih=2*gy;if(iw<1||ih<1)return out;var nx=Math.max(1,Math.round(iw/STUD.T)),ny=Math.max(1,Math.round(ih/STUD.T)),px=iw/nx,py=ih/ny;
  function ins(x,y){var ax=Math.abs(x),ay=Math.abs(y);if(ax>hx+1e-6||ay>hy+1e-6)return false;var qx=ax-(hx-R),qy=ay-(hy-R);if(qx>0&&qy>0)return qx*qx+qy*qy<=R*R+1e-6;return true}
- for(var i=0;i<nx;i++)for(var j=0;j<ny;j++){var x0=-hx+i*px,x1=x0+px,y0=-hy+j*py,y1=y0+py;if(ins(x0,y0)&&ins(x1,y0)&&ins(x0,y1)&&ins(x1,y1))out.push({cx:(x0+x1)/2,cy:(y0+y1)/2,px:px,py:py})}
+ for(var i=0;i<nx;i++)for(var j=0;j<ny;j++){var x0=-gx+i*px,x1=x0+px,y0=-gy+j*py,y1=y0+py;if(ins(x0,y0)&&ins(x1,y0)&&ins(x0,y1)&&ins(x1,y1))out.push({cx:(x0+x1)/2,cy:(y0+y1)/2,px:px,py:py})}
  return out}
 function paintStuds(x,d,C,lo){var w=widthFor(S.n||1),cs=studCells(w),L=lo||[0,0],dk=(C.part[0]+C.part[1]+C.part[2])<330,k=dk?[1.35,1.15,.9,.72]:[1.1,.97,.8,.66];
  cs.sort(function(a,b){return (b.cx*L[0]+b.cy*L[1])-(a.cx*L[0]+a.cy*L[1])});
@@ -673,7 +680,7 @@ function restore(d){if(!d||d.v!==1||d.kind!=='bracelet')return false;var num=fun
  S.wrist=d.wr;S.ease=Math.round(d.ez);S.round=ROUND;S.bead=d.bd==='cyl'?'cyl':'ball';var o=options();if(!o.length)return false;S.n=o.some(function(x){return x.n===d.n})?d.n:pickDefault();
  ST.color=cl[1];ST.gloss=cl[3];ST.parts=[];var kinds=SHAPES.map(function(s){return s[0]}).concat(['studs'],PATS.LIST.filter(function(q){return !q.potOnly}).map(function(p){return p.id}));
  for(var i=0;i<S.n;i++){var p=Array.isArray(d.parts)?d.parts[i]:null,ok=p&&(p.k==='text'||kinds.indexOf(p.k)>=0)&&typeof p.c==='string'&&p.c.length>0&&p.c.length<=2&&(p.f==='serif'||p.f==='sans')&&num(p.s,6,40)&&num(p.a,-7,7);
-  ST.parts.push(ok?{kind:p.k,ch:p.c,font:p.f,size:isFill(p.k)?p.s:DSIZE,ang:p.a}:null)}
+  ST.parts.push(ok?{kind:p.k,ch:p.c,font:p.f,size:p.s,ang:p.a}:null)}
  $('wr').value=S.wrist;$('ez').value=S.ease/10;ST.stage=1;ST.scope='all';ST.sel=0;render();
  var ks=ST.parts.filter(function(p){return p&&p.kind==='text'&&isHan(p.ch)});if(ks.length)Promise.all(ks.map(function(p){return krFont(p.font,p.ch)})).then(function(){capR={};if(PV&&PV.geoC)PV.geoC={};PV.dirty=true;render()});return true}
 function loadDesign(data,reopen){askYN(X2('지금 작업 중인 내용은 사라져요. 불러올까요?','Your current work will be replaced. Load this design?'),X2('취소','Cancel'),X2('불러오기','Load')).then(function(yes){
@@ -820,7 +827,7 @@ $('pvPrev').onclick=function(){PV.part=(PV.part+S.n-1)%S.n;PV.focus();renderPv()
 $('pvReset').onclick=function(){PV.focus()};
 [45,90].forEach(function(d){$('a'+d).onclick=function(){ST.ang=(ST.ang+d)%360;applyCur();draw()}});
 $('clr').onclick=function(){clearDeco();render()};
-$('sz').addEventListener('input',function(){ST.size=+this.value;$('oSz').textContent=ST.size+'mm';applyCur();draw()});
+$('sz').addEventListener('input',function(){ST.size=Math.min(maxSize(),Math.max(DSIZE,+this.value));$('oSz').textContent=ST.size+'mm';applyCur();draw()});
 (function(){var cv=$('dial'),on=false;function set(e){var b=cv.getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2);var v=Math.round(((Math.atan2(-dy,dx)*180/Math.PI-90)%360+360)%360/5)*5;if(v>=360)v=0;ST.ang=(360-v)%360;applyCur();draw()}
  cv.addEventListener('pointerdown',function(e){on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';set(e)});cv.addEventListener('pointermove',function(e){if(on)set(e)});
  var end=function(){on=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
