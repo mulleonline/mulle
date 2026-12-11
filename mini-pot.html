@@ -979,19 +979,24 @@ function glyphRaster(ch,size,f){
  const rr=Math.ceil(PXMM*.9),wl=new Float32Array(n),tmp=new Float32Array(n);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let k=Math.max(0,x-rr),e=Math.min(w-1,x+rr);k<=e;k++){const v=sd[y*w+k];if(v>m)m=v}tmp[y*w+x]=m}
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let k=Math.max(0,y-rr),e=Math.min(h-1,y+rr);k<=e;k++){const v=tmp[k*w+x];if(v>m)m=v}wl[y*w+x]=m}
+ /* 반 굵기 지도는 네모 창 최댓값이라 계단이 생긴다 → 한 번 더 부드럽게 (모서리 둥글기가 들쭉날쭉해지는 것 방지) */
+ {const r2=Math.max(1,Math.round(rr/2)),B=new Float32Array(n);for(let y=0;y<h;y++){let t=0;for(let k=-r2;k<=r2;k++)t+=wl[y*w+clamp(k,0,w-1)];for(let x=0;x<w;x++){B[y*w+x]=t/(2*r2+1);t+=wl[y*w+Math.min(w-1,x+r2+1)]-wl[y*w+Math.max(0,x-r2)]}}
+  for(let x=0;x<w;x++){let t=0;for(let k=-r2;k<=r2;k++)t+=B[clamp(k,0,h-1)*w+x];for(let y=0;y<h;y++){wl[y*w+x]=t/(2*r2+1);t+=B[Math.min(h-1,y+r2+1)*w+x]-B[Math.max(0,y-r2)*w+x]}}}
  const R={w,h,sd,wl,cxp:pad+(m.left+m.right)/2,cyp:pad+(m.asc+m.desc)/2,bw:(m.left+m.right)/PXMM,bh:(m.asc+m.desc)/PXMM};
  GLC.set(key,R);if(GLC.size>8)GLC.delete(GLC.keys().next().value);return R}
 function sdSample(R,px,py){
  if(px<0||py<0||px>R.w-1||py>R.h-1)return-(Math.hypot(Math.max(0,-px,px-(R.w-1)),Math.max(0,-py,py-(R.h-1)))/PXMM)-1.5;
  const x0=Math.floor(px),y0=Math.floor(py),x1=Math.min(R.w-1,x0+1),y1=Math.min(R.h-1,y0+1),tx=px-x0,ty=py-y0,s=R.sd,w=R.w;
  return(s[y0*w+x0]*(1-tx)+s[y0*w+x1]*tx)*(1-ty)+(s[y1*w+x0]*(1-tx)+s[y1*w+x1]*tx)*ty}
-function textRelief(ch,size,ang,f){
+function wlSample(R,px,py){if(px<0||py<0||px>R.w-1||py>R.h-1)return 0;const x0=Math.floor(px),y0=Math.floor(py),x1=Math.min(R.w-1,x0+1),y1=Math.min(R.h-1,y0+1),tx=px-x0,ty=py-y0,s=R.wl,w=R.w;
+ return(s[y0*w+x0]*(1-tx)+s[y0*w+x1]*tx)*(1-ty)+(s[y1*w+x0]*(1-tx)+s[y1*w+x1]*tx)*ty}
+function textRelief(ch,size,ang,f,gmin){
  const R=glyphRaster(ch,size,f),cs=Math.cos(ang),sn=Math.sin(ang);
  const hw=Math.max(R.cxp,R.w-R.cxp)/PXMM,hh=Math.max(R.cyp,R.h-R.cyp)/PXMM,ux=Math.abs(hw*cs)+Math.abs(hh*sn),vy=Math.abs(hw*sn)+Math.abs(hh*cs);
- const g=clamp(size/90,.12,.2),nu=Math.ceil(2*ux/g)+1,nv=Math.ceil(2*vy/g)+1,nV=nu*nv;
+ const g=gmin||clamp(size/140,.08,.14),nu=Math.ceil(2*ux/g)+1,nv=Math.ceil(2*vy/g)+1,nV=nu*nv;
  const U=new Float32Array(nV),V=new Float32Array(nV),D=new Float32Array(nV),SD=new Float32Array(nV),bpts=[];
  const hOf=(t,w)=>{const ro=Math.min(RO,Math.max(.3,w*.55)),u=Math.min(1,Math.max(0,(t+.3)/(ro+.3)));return -.4+(REL+.4)*u*u*u*(u*(u*6-15)+10)};
- for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const n=j*nu+i,u=-ux+i*g,v=-vy+j*g,xr=u*cs+v*sn,yr=-u*sn+v*cs,px=R.cxp+xr*PXMM,py=R.cyp-yr*PXMM,t=sdSample(R,px,py),ix=Math.round(px),iy=Math.round(py),w=(ix>=0&&iy>=0&&ix<R.w&&iy<R.h)?R.wl[iy*R.w+ix]:0;
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const n=j*nu+i,u=-ux+i*g,v=-vy+j*g,xr=u*cs+v*sn,yr=-u*sn+v*cs,px=R.cxp+xr*PXMM,py=R.cyp-yr*PXMM,t=sdSample(R,px,py),w=wlSample(R,px,py);
   U[n]=u;V[n]=v;SD[n]=t;D[n]=hOf(t,w);if(t>=0&&t<.45)bpts.push([u,v])}
  const I=[];
  for(let j=0;j<nv-1;j++)for(let i=0;i<nu-1;i++){const a=j*nu+i,b=a+1,c=a+nu+1,d=a+nu;if(Math.max(SD[a],SD[b],SD[c],SD[d])>-.4)I.push(a,b,c,a,c,d)}
@@ -1000,7 +1005,7 @@ function textRelief(ch,size,ang,f){
 /* 실제 입체 형상: 윗면(벽 곡면을 따라 띄움) + 옆면 + 밑면(벽 속에 SINK만큼 묻음) */
 /* 출력·미리보기용 거친 문양도 크기·각도마다 캐시 (마우스를 움직일 때마다 다시 계산하지 않게) */
 const LRCc=new Map();
-function coarseRelief(c){const key=c.kind+'|'+c.size+'|'+c.ang.toFixed(4);if(LRCc.has(key))return LRCc.get(key);const L=patRelief(c.kind,c.size,c.ang,.15);LRCc.set(key,L);if(LRCc.size>10)LRCc.delete(LRCc.keys().next().value);return L}
+function coarseRelief(c){const key=c.kind+'|'+(c.kind==='text'?c.ch+'|'+c.font+'|':'')+c.size+'|'+c.ang.toFixed(4);if(LRCc.has(key))return LRCc.get(key);const L=c.kind==='text'?textRelief(c.ch,c.size,c.ang,c.font,.25):patRelief(c.kind,c.size,c.ang,.15);LRCc.set(key,L);if(LRCc.size>10)LRCc.delete(LRCc.keys().next().value);return L}
 /* 닫힌 입체의 삼각형 목록(윗면+밑면+옆면)은 모양마다 한 번만 만든다 — 위치가 바뀌어도 같음 */
 const TOPO=new WeakMap();
 function topoOf(L){let J=TOPO.get(L);if(J)return J;const I=L.I,nV=L.nV,ed=new Map();J=Array.from(I);
@@ -1009,7 +1014,7 @@ function topoOf(L){let J=TOPO.get(L);if(J)return J;const I=L.I,nV=L.nV,ed=new Ma
  for(const[key,v]of ed){const u=(key-v)/nV;if(!ed.has(v*nV+u))J.push(v,u,u+nV,v,u+nV,v+nV)}
  J=new Uint32Array(J);TOPO.set(L,J);return J}
 function reliefGeom(c,coarse){
- const L=coarse&&PATS.isPat(c.kind)?coarseRelief(c):LR(c),nV=L.nV;let I=L.I;
+ const L=coarse&&(PATS.isPat(c.kind)||c.kind==='text')?coarseRelief(c):LR(c),nV=L.nV; /* 마우스를 올린 미리보기는 가벼운 모양으로 (글자도) */let I=L.I;
  if(L.single){
   /* 글자: 윗면만 있는 열린 면이라 슬라이서(Cura 등)가 버린다 → 밑면(벽 속 SINK_T 깊이)과 옆면을 더해 닫힌 입체로 만든다 */
   const P=new Float32Array(nV*6);
@@ -1248,13 +1253,13 @@ function renderHan(){
  const r=$('hanRes');r.innerHTML='';han.slice(0,12).forEach(c=>{const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=c;b.style.fontFamily=FAMS[dfont];b.setAttribute('aria-pressed',String(c===dch));b.addEventListener('click',()=>pickHan(c));r.appendChild(b)});r.hidden=!han.length;
  const bad=!!q&&all.length>han.length,n=$('nHan');n.textContent=bad?Tr('한글을 입력해 주세요. (자음·모음 또는 완성된 글자)','Please type Korean (Hangul) — a consonant, vowel or full syllable.'):han.length?'':Tr('자음·모음이나 글자를 입력하고, 아래에 나온 글자를 누르면 장식으로 써요.','Type a Korean consonant, vowel or syllable, then tap it below to use it.');n.classList.toggle('warn',bad);
  $('hanQ').placeholder=Tr('한글 입력 (예: ㄱ, ㅏ, 한)','Type Korean (e.g. ㄱ, ㅏ, 한)');$('hanQ').setAttribute('aria-label',$('hanQ').placeholder)}
-async function pickHan(c){await krFont(dfont,c);LRC.clear();GLC.clear();dch=c;
+async function pickHan(c){await krFont(dfont,c);LRC.clear();GLC.clear();LRCc.clear();dch=c;
  if(tool==='text'&&c.charCodeAt(0)>=0xAC00&&dsize<8){dsize=8;tsz.text=8;const el=$('s_dsize');if(el){el.value=8;$('o_dsize').textContent='8mm'}} /* 받침 있는 글자는 획이 가늘어서 8mm 이상으로 */
  renderHan();drawShp();renderPreview()}
 $('hanQ').addEventListener('input',renderHan);
 $('hanQ').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();const f=[...$('hanQ').value].find(isHan);if(f)pickHan(f)});
 buildLetters();
-if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 64px "Noto Serif"','AaBb'),document.fonts.load('600 64px "Noto Sans"','AaBb'),document.fonts.load('600 64px "Noto Serif KR"','가한'),document.fonts.load('600 64px "Noto Sans KR"','가한')]).then(()=>{LRC.clear();GLC.clear();drawShp()}).catch(()=>{});
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 64px "Noto Serif"','AaBb'),document.fonts.load('600 64px "Noto Sans"','AaBb'),document.fonts.load('600 64px "Noto Serif KR"','가한'),document.fonts.load('600 64px "Noto Sans KR"','가한')]).then(()=>{LRC.clear();GLC.clear();LRCc.clear();drawShp()}).catch(()=>{});
 const RN=[['rim','Rim'],['foot','Foot']];
 function syncRound(){RN.forEach(([k])=>{const mx=RD[k+'Max'];S[k]=Math.min(S[k],mx);const tx=mx<=0?Tr('조절 불가','Not adjustable'):Tr(S[k].toFixed(1)+'mm · 최대 ',S[k].toFixed(1)+'mm · max ')+mx.toFixed(1);['r_','r2_'].forEach(pf=>{const el=$(pf+k);el.max=mx;el.disabled=mx<=0;el.value=S[k];$((pf==='r_'?'ro_':'ro2_')+k).textContent=tx})})}
 const inRange=c=>{const L=LR(c),lo=sOfY(RND.lo),hi=sOfY(RND.hi);return L.loc.every(p=>c.s0+p[1]>=lo&&c.s0+p[1]<=hi)};
@@ -1696,7 +1701,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
   list.forEach(x=>{const c={id:++did,kind:x.kind,ch:String(x.ch||'A').slice(0,2),font:(x.font==='sans'?'sans':'serif'),th:+x.th,s0:+x.s0,size:clamp(+x.size,4,60),ang:+x.ang};decos.push(c);const m=new THREE.Mesh(reliefGeom(c),dmat);m.userData.id=c.id;placedGrp.add(m)});
   refreshDeco();
   const hk=decos.filter(c=>c.kind==='text'&&isHan(c.ch));
-  if(hk.length)Promise.all(hk.map(c=>krFont(c.font,c.ch))).then(()=>{LRC.clear();GLC.clear();placedGrp.children.forEach(m=>{const c=decos.find(x=>x.id===m.userData.id);if(c&&c.kind==='text'&&isHan(c.ch)){m.geometry.dispose();m.geometry=reliefGeom(c)}})});
+  if(hk.length)Promise.all(hk.map(c=>krFont(c.font,c.ch))).then(()=>{LRC.clear();GLC.clear();LRCc.clear();placedGrp.children.forEach(m=>{const c=decos.find(x=>x.id===m.userData.id);if(c&&c.kind==='text'&&isHan(c.ch)){m.geometry.dispose();m.geometry=reliefGeom(c)}})});
  }
  setStage(list.length&&target==='body'?'decorate':target);
  requestAnimationFrame(()=>{size();fit()});
