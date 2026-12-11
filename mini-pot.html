@@ -1517,7 +1517,7 @@ async function openOrder(){
 /* 보내기 전에 적은 주문 정보를 한 번 더 보여 준다 */
 function confirmOrder(f){
  const ob=$('ordBox');
- ob.innerHTML='<h3></h3><p class="st" id="ordC1"></p><div class="ocol"><span class="ochip" id="ochip2"></span><span id="ocolT2"></span></div><div id="ordL"></div><p class="onote" id="ordN3"></p><p class="st" id="ordS3"></p><div class="acts"><button class="btn" id="o_back"></button><button class="btn primary" id="o_go"></button></div>';
+ ob.innerHTML='<h3></h3><p class="st" id="ordC1"></p><div class="ocol"><span class="ochip" id="ochip2"></span><span id="ocolT2"></span></div><div id="ordL"></div><p class="onote" id="ordAmt" style="font-weight:700"></p><p class="onote" id="ordN3"></p><p class="st" id="ordS3"></p><div class="acts"><button class="btn" id="o_back"></button><button class="btn primary" id="o_go"></button></div>';
  ob.querySelector('h3').textContent=Tr('주문 정보를 확인해 주세요','Please check your order');
  $('ordC1').textContent=Tr('아래 내용이 맞으면 「이대로 요청하기」를 눌러 주세요. 요청한 뒤에는 수정할 수 없어요.','If everything is correct, press "Confirm & request". You cannot edit it after sending.');
  {const col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col);$('ochip2').style.background=col;$('ocolT2').textContent=Tr('선택한 색상: ','Selected color: ')+(sw?Tr(sw.dataset.sk,sw.dataset.sn)+' · ':'')+col.toUpperCase()}
@@ -1525,6 +1525,7 @@ function confirmOrder(f){
  [[Tr('이름','Name'),f.name],[Tr('연락처','Phone'),f.contact],[Tr('배송지','Shipping address'),f.addr],[Tr('요청사항','Notes'),f.note||Tr('없음','None')]].forEach(([k,v],i)=>{
   const r=document.createElement('div');r.style.cssText='padding:9px 0;'+(i?'border-top:1px solid var(--line)':'');
   const a=document.createElement('div');a.className='st';a.style.margin='0 0 2px';a.textContent=k;const b=document.createElement('div');b.style.cssText='font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word';b.textContent=v;r.append(a,b);L.appendChild(r)});
+ {const MKID=WHEEL?'wheel':'designer',amt=()=>{const e=$('ordAmt');if(e)e.textContent=MULLE.quoteText(MKID,LANG)};amt();if(!MULLE.cfg)MULLE.getCfg().then(amt,()=>{})} /* 예상 입금 금액 */
  $('ordN3').textContent=Tr('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.');
  $('o_back').textContent=Tr('수정하기','Edit');$('o_back').onclick=orderForm;
  $('o_go').textContent=Tr('이대로 요청하기','Confirm & request');$('o_go').onclick=()=>sendOrder(f);
@@ -1536,13 +1537,14 @@ async function sendOrder(f){
   const blob=stlBlob(),b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
   const col='#'+mat.color.getHexString();
   const ims=orderImages(),thumb=await makeThumb(ims[0]);
-  const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({thumb,orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 '+S.wall+'mm · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:ims})});
+  const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({thumb,orderId,mk:WHEEL?'wheel':'designer',name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 '+S.wall+'mm · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:ims})});
   const j=await resp.json();if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
   const oid=String(j.orderId||orderId);autoSaveOrder(oid);
   window.__of=null;orderId=orderId+'x';
   $('ordBox').innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
   $('ordBox').querySelector('h3').textContent=Tr('접수됐어요','Order received');
-  $('ordDone').textContent=Tr('주문번호: '+oid+'\n\n주문서가 접수됐어요. 확인 후 연락처로 입금 안내를 드려요. 입금자명은 주문자 이름과 같아야 해요.\n\n주문한 디자인은 「내 보관함」에 자동으로 저장했어요.','Order number: '+oid+'\n\nYour order has been received. We will contact you with payment details. The depositor name must match the name on the order.\n\nYour design has been saved to "My library" automatically.');$('ordDone').style.whiteSpace='pre-line';
+  $('ordDone').textContent=Tr('주문번호: '+oid+'\n\n주문서가 접수됐어요. 아래 계좌로 입금해 주시면 확인 후 제작을 시작해요.\n주문한 디자인은 「내 보관함」에 자동으로 저장했어요.','Order number: '+oid+'\n\nYour order has been received. Please send the payment to the account below — we start making it once payment is confirmed.\nYour design has been saved to "My library" automatically.');$('ordDone').style.whiteSpace='pre-line';
+  $('ordDone').after(MULLE.payBox(j,f.name,LANG)); /* 무통장입금 안내 */
   $('o_ok').textContent=Tr('확인','OK');$('o_ok').onclick=ordClose;
  }catch(e){btn.disabled=false;bk.disabled=false;msg.textContent=Tr('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')}
 }
@@ -1550,7 +1552,7 @@ function orderForm(){
  const ob=$('ordBox'),keep=window.__of||{};
  ob.innerHTML='<h3></h3><p class="st" id="ordS1"></p><div class="ocol"><span class="ochip" id="ochip"></span><span id="ocolT"></span></div><label class="fld"><span id="oL1"></span><input id="o_name" autocomplete="name"></label><label class="fld"><span id="oL2"></span><input id="o_contact" autocomplete="tel"></label><label class="fld"><span id="oL3"></span><input id="o_addr" autocomplete="street-address"></label><label class="fld"><span id="oL4"></span><textarea id="o_note" maxlength="500" rows="3"></textarea></label><p class="onote" id="ordN"></p><p class="st" id="ordS2"></p><div class="acts"><button class="btn" id="o_close"></button><button class="btn" id="o_copy"></button><button class="btn primary" id="o_mail"></button></div>';
  ob.querySelector('h3').textContent=Tr('제작 요청하기','Request this pot');
- $('ordS1').textContent=ORDER_URL?Tr('주문 정보를 적어 요청해 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Fill in your details and request. After we confirm it we will give payment details, and we make and ship the pot once payment is received.'):Tr('주문서를 메일로 보내 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Send the order by email. After we confirm it we will give payment details, and we make and ship the pot once payment is received.');
+ $('ordS1').textContent=ORDER_URL?Tr('주문 정보를 적어 요청하면 바로 입금 계좌와 금액을 알려 드려요. 무통장입금이 확인되면 제작해서 보내 드려요.','Fill in your details and request — we will show you the bank account and amount right away. We make and ship the pot once your bank transfer is confirmed.'):Tr('주문서를 메일로 보내 주시면 확인 후 입금 안내를 드려요. 입금이 확인되면 제작해서 보내 드려요.','Send the order by email. After we confirm it we will give payment details, and we make and ship the pot once payment is received.');
  {const col='#'+mat.color.getHexString(),sw=[...document.querySelectorAll('#sw .sw')].find(b=>b.dataset.c.toLowerCase()===col);$('ochip').style.background=col;$('ocolT').textContent=Tr('선택한 색상: ','Selected color: ')+(sw?Tr(sw.dataset.sk,sw.dataset.sn)+' · ':'')+col.toUpperCase()}
  $('ordN').textContent=Tr('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.');
  $('oL1').textContent=Tr('이름 *','Name *');$('oL2').textContent=Tr('연락처 (전화번호) *','Phone *');$('oL3').textContent=Tr('배송지 (상세주소까지 적어 주세요) *','Shipping address (include apartment / unit number) *');$('o_addr').placeholder=Tr('도로명 주소, 동·호수까지','Street address, apt / unit no.');$('oL4').textContent=Tr('요청사항 (선택)','Notes (optional)');$('o_note').placeholder=Tr('제작 시 참고할 내용이 있으면 적어 주세요','Anything we should know when making your pot');

@@ -5,6 +5,31 @@ window.MULLE={
  /* 가격 표시: 숫자만 적으면 자릿수 쉼표와 단위(원)를 붙인다. 35000 → 35,000원 (영어 화면은 ₩35,000). 글자가 섞인 값(예: 가격 미정)은 그대로 */
  money:function(v,l){var s=String(v==null?'':v).trim();if(!s)return '';var m=/^[₩\s]*(\d[\d,\s]*)(\.\d+)?\s*(원|won|krw)?$/i.exec(s);if(!m)return s;var n=Number(m[1].replace(/[,\s]/g,'')+(m[2]||''));if(!isFinite(n))return s;var t=n.toLocaleString(l==='ko'?'ko-KR':'en-US',{maximumFractionDigits:0});return l==='ko'?t+'원':'₩'+t},
  setLang:function(l){try{localStorage.setItem('lang',l)}catch(e){}},
+ /* ===== 무통장입금 ===== 서버 설정(config)을 불러 두고, 주문 확인 화면의 예상 금액과 접수 화면의 입금 안내 상자를 만든다 */
+ cfg:null,
+ getCfg:function(){var M=this;return fetch(M.API+'?action=config').then(function(r){return r.json()}).then(function(j){if(j&&j.ok)M.cfg=j;return j})},
+ /* mk: 만들기 종류(makes.js의 id). 가격이 숫자가 아니면 null */
+ quote:function(mk){var c=this.cfg;if(!c||!c.mkPrices)return null;var s=String(c.mkPrices[mk]==null?'':c.mkPrices[mk]).replace(/[,\s원₩]/g,'');if(!/^\d{1,9}$/.test(s))return null;var p=Number(s),sh=c.pay?Number(c.pay.ship)||0:0;return {price:p,ship:sh,total:p+sh}},
+ won:function(n,l){n=Number(n);return l==='ko'?n.toLocaleString('ko-KR')+'원':'₩'+n.toLocaleString('en-US')},
+ quoteText:function(mk,l){var q=this.quote(mk),M=this;if(!q)return l==='ko'?'입금 금액은 주문 확인 후 연락처로 안내해 드려요.':'We will contact you with the amount to pay after checking your order.';
+  return (l==='ko'?'입금 금액: ':'Amount to pay: ')+M.won(q.total,l)+(q.ship?(l==='ko'?' (상품 '+M.won(q.price,l)+' + 배송비 '+M.won(q.ship,l)+')':' (item '+M.won(q.price,l)+' + shipping '+M.won(q.ship,l)+')'):'')},
+ /* 접수 응답(j)으로 입금 안내 상자를 만든다: 금액 · 계좌(복사 버튼) · 입금자명 · 기한 */
+ payBox:function(j,name,l){var M=this,ko=l==='ko',d=document,box=d.createElement('div');box.style.cssText='border:2px solid var(--ink,#111);padding:12px 14px;margin:0 0 12px';
+  var p=j&&j.pay?j.pay:(M.cfg&&M.cfg.pay)||null;
+  function row(k,v,copy){var r=d.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#ddd);font-size:13px';
+   var a=d.createElement('span');a.style.cssText='flex:none;width:76px;opacity:.65;font-size:12px';a.textContent=k;var b=d.createElement('span');b.style.cssText='flex:1;min-width:0;font-weight:600;word-break:break-all';b.textContent=v;r.append(a,b);
+   if(copy){var c=d.createElement('button');c.type='button';c.className='btn';c.style.cssText='flex:none;padding:4px 10px;font-size:11px;min-height:0';c.textContent=ko?'복사':'Copy';
+    c.onclick=function(){var done=function(){c.textContent=ko?'복사했어요':'Copied';setTimeout(function(){c.textContent=ko?'복사':'Copy'},1500)};
+     try{navigator.clipboard.writeText(copy).then(done,function(){prompt(ko?'복사해 주세요':'Copy this',copy)})}catch(e){prompt(ko?'복사해 주세요':'Copy this',copy)}};r.appendChild(c)}
+   box.appendChild(r);return r}
+  var h=d.createElement('div');h.style.cssText='font-weight:700;font-size:13px;margin:0 0 6px;letter-spacing:.04em';h.textContent=ko?'무통장입금 안내':'Bank transfer';box.appendChild(h);
+  if(j&&j.amount!=null)row(ko?'입금 금액':'Amount',M.won(j.amount,l)+(j.ship?(ko?' (배송비 '+M.won(j.ship,l)+' 포함)':' (incl. shipping '+M.won(j.ship,l)+')'):''),String(j.amount));
+  else row(ko?'입금 금액':'Amount',ko?'확인 후 연락처로 안내해 드려요':'We will contact you with the amount');
+  if(p){row(ko?'입금 계좌':'Account',p.bank+' '+p.acct,String(p.acct).replace(/[^0-9]/g,''));row(ko?'예금주':'Holder',p.holder)}
+  if(name)row(ko?'입금자명':'Depositor',name);
+  if(j&&j.due)row(ko?'입금 기한':'Pay by',j.due+(ko?' 까지':' (KST)'));
+  var n=d.createElement('p');n.style.cssText='margin:8px 0 0;font-size:11.5px;line-height:1.5;opacity:.75';n.textContent=ko?'입금자명이 주문자 이름과 같아야 확인이 빨라요. 입금이 확인되면 제작을 시작해요.':'Please use the same name as on the order. We start making it once payment is confirmed.';box.appendChild(n);
+  return box},
  /* 왼쪽 위 메뉴 버튼: 열기/닫기, 바깥을 누르거나 Esc로 닫기 */
  menu:function(){var b=document.getElementById('menuBtn'),m=document.getElementById('menu');if(!b||!m)return;
   b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
