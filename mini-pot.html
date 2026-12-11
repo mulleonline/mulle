@@ -765,7 +765,7 @@ $('smooth').addEventListener('click',()=>{if(blank)return;push();hit=false;smoot
 $('fresh2').addEventListener('click',()=>$('fresh').click());$('smooth2').addEventListener('click',()=>$('smooth').click());
 $('fresh').addEventListener('click',()=>{push();forceDraw=true;blank=true;draw();refreshUndo();msg(Tr('직접 그려서 화분을 만들어 보세요. 아래에서 위로 선을 그으면 새 화분이 만들어져요.','Draw your own pot. Sketch a line from bottom to top to create a new pot.'))});
 
-[['Porcelain','#f2efe6','백자',33],['Black','#2b2724','흑유',33],['Mint Green','#a6d9c3','민트 그린',42],['Light Blue','#9cc8e6','라이트 블루',42],['Peach Pink','#f2b5a7','피치 핑크',42]].forEach(([n,c,kn,g])=>{
+[['Porcelain','#f2efe6','백자',33],['Black','#2b2724','흑유',33],['Mint Green','#a6d9c3','민트 그린',42],['Light Blue','#9cc8e6','라이트 블루',42],['Peach Pink','#f3b6c4','피치 핑크',42]].forEach(([n,c,kn,g])=>{
  const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.c=c;b.dataset.sn=n;b.dataset.sk=kn;b.dataset.g=g;b.title=Tr(kn,n);b.setAttribute('aria-label',Tr(kn+' 색상',n+' color'));
  b.addEventListener('click',()=>{setColor(c);setRough(g)});$(g===33?'swG':'swM').appendChild(b);
 });
@@ -1683,7 +1683,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
   if(R){WF={R};wph=2;const w0=d.w0&&Array.isArray(d.w0.p)&&d.w0.p.length===N?d.w0:null,p0=w0?w0.p.map(x=>num(x,0,1,1)):S.prof.slice(),W0=w0?num(w0.W,40,60,S.W):S.W;
    WF0={R:new Float32Array(NA*N),prof:p0,W:W0};for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF0.R[a*N+j]=p0[j]*W0/2}
   else{WF=null;WF0=null;wph=1}}
- if(hexOk(d.color))setColor(d.color);
+ if(hexOk(d.color))setColor(String(d.color).toLowerCase()==='#f2b5a7'?'#f3b6c4':d.color); /* 예전 피치 핑크 → 새 피치 핑크 */
  setRough(num(d.rough,10,90,33)>37?42:33);
  if(d.base){if(['round','square','none'].includes(d.base.shape))baseShape=d.base.shape;baseUI()}
  const r=d.res||{};

@@ -262,7 +262,7 @@ en:{home:'← Make',tag3:'3D preview',gOff:'Grid',gOn:'Grid',tagP:'Top view',tag
  chipT:function(n,w){return n+' pcs · '+w.toFixed(1)+' mm'},none:'No combination fits this size. Try another circumference or ease.',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',circ:'Circ.',hC:'Color',glossy:'Glossy',matte:'Matte',nCol:'You can change the color any time. It applies to the large parts, balls and decorations together.',hBd:'Bead style',bBall:'Sphere',bCyl:'Cylinder',hR:'Rounding',lRd:'Front corners',nRd:'Rounds the large part\'s edges. Front = the four corners seen from the front, Side = the left/right vertical edges, Top = the upper/lower horizontal edges. 0 means sharp.',rr:'Front corner radius',gd:[[0,5,'Under 0.5 cm','Very snug. May feel tight on the wrist.'],[5,10,'0.5–1 cm','Snug fit that hugs the wrist. Common for thin chains and cord bracelets.'],[10,15,'1–1.5 cm','The most common everyday fit. Moves a little but won\'t slip off.'],[15,26,'1.5–2.5 cm','Loose fit that slides around and turns with your wrist.'],[26,99,'Over 2.5 cm','Very loose. Slips off easily and slides a lot.']]}};
 var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
 var S={wrist:16,ease:10,n:0,round:2,bead:'ball'};var ROUND=2; /* 두줄팔찌 큰 파츠 모서리 라운드: 2mm 고정 */
-var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
+var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]],HIDE=[];
 var ST={color:'#f2efe6',gloss:1,stage:1,scope:'all',sel:0,tool:'shape',kind:null,ch:'A',cs:'U',font:'serif',size:8,ang:0,parts:[]};
 var DSIZE=8; /* 모양·글자 장식 최소 크기 8mm. 최대는 파츠 앞면 안(가장자리 1.5mm 여유)에 들어가는 만큼. 문양은 앞면 전체라 해당 없음 */
 var EXT={};
@@ -682,7 +682,7 @@ var BR={kind:'bracelet',wrongCode:['이 코드는 팔찌가 아닌 디자인이�
 function snap(){return {v:1,kind:'bracelet',wr:S.wrist,ez:S.ease,n:S.n,rd:S.round,bd:S.bead,col:ST.color,gl:ST.gloss,parts:ST.parts.map(function(d){return d?{k:d.kind,c:d.ch,f:d.font,s:d.size,a:Math.round(d.ang*1000)/1000}:null})}}
 function restore(d){if(!d||d.v!==1||d.kind!=='bracelet')return false;var num=function(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b};
  if(!num(d.wr,10,30)||!num(d.ez,0,30)||!num(d.rd,1,10))return false;
- var cl=COLORS.filter(function(c){return c[1]===d.col})[0];if(!cl)return false;
+ var cl=COLORS.filter(function(c){return c[1]===(d.col==='#f2b5a7'?'#f3b6c4':d.col)})[0];if(!cl)return false;
  S.wrist=d.wr;S.ease=Math.round(d.ez);S.round=ROUND;S.bead=d.bd==='cyl'?'cyl':'ball';var o=options();if(!o.length)return false;S.n=o.some(function(x){return x.n===d.n})?d.n:pickDefault();
  ST.color=cl[1];ST.gloss=cl[3];ST.parts=[];var kinds=SHAPES.map(function(s){return s[0]}).concat(['studs'],PATS.LIST.filter(function(q){return !q.potOnly}).map(function(p){return p.id}));
  for(var i=0;i<S.n;i++){var p=Array.isArray(d.parts)?d.parts[i]:null,ok=p&&(p.k==='text'||kinds.indexOf(p.k)>=0)&&typeof p.c==='string'&&p.c.length>0&&p.c.length<=2&&(p.f==='serif'||p.f==='sans')&&num(p.s,6,40)&&num(p.a,-7,7);

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mulle! — Cake</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20fill=%22%23b1f2d6%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAALElEQVR42u3NQQEAQAQAMK5/GWUEkeBK8NsKLGs6Lr04JhAIBAKBQCAQCLZ8h/oCuQPKuAgAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABS0lEQVR42u3SMREAMAgAsVL/ZjCDEBRggJUtkfD3kV0PNl8CzIE5MAfmwByYA3NgDsyBOcAcmANzYA7MgTkwB+bAHJgDzIE5MAfmwByYA3NgDsyBOcAcmANzYA7MgTkwB+bAHJgDc4A5MAfmwByYA3NgDsyBOTAHmANzYA7MgTkwB+bAHJgDc4A5MAfmwByYA3NgDsyBOTAH5gBzYA7MgTkwB+bAHJgDc2AOMAfmwByYA3NgDsyBOTAH5gBzYA7MgTkwB+bAHJgDc2AOzAHmwByYA3NgDsyBOTAH5sAcYA7MgTkwB+bAHJgDc2AOzAHmwByYA3NgDsyBOTAH5sAcmAPMgTkwB+bAHJgDc2AOzIE5wByYA3NgDsyBOTAH5sAcmAPMgTkwB+bAHJgDc2AOzIE5MAeYA3NgDsyBOTAH5sAcmANzgDkwB+bgygDHuAPhLtTx7QAAAABJRU5ErkJggg==">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif:wght@600&family=Noto+Serif+KR:wght@600&family=Noto+Sans:wght@600&display=swap">
+<style>
+/* 점 없는 0 (IBM Plex Mono 대체 글자) */
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-style:normal;unicode-range:U+0030;src:url(data:font/woff2;base64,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) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-style:normal;unicode-range:U+0030;src:url(data:font/woff2;base64,d09GMgABAAAAAAXUABAAAAAADKgAAAV6AAIBRwAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcMAZgADQIVgmCcxEQCoE4gVgBNgIkAwgLCAAEIAWKNAcgDIRCG6wLUZRP0lcQ/Eyw6a4t8BWSAIKiqXO34wibB9U1YoV/6PEAv5b5/p9ZohxRCOYIeFMgsG30kaoGlleZlhUwSLbdqzW9RMWRAtqbxKIjwgLTxZmt26/0rXCdBID/ZXMBqubRR6XCtV/5uazercXKmuGvtV/du89Dmmi1naFROjGd2WK2mC9iHiIhkjQ0Ey2NRNJIJaSIv8XPvZ99IeIOGS763ALK5pov7NhVaLCiFDodgBaWWSR5u6nXXh3vsvm3TU/32XwOZ+00tsO/LEc8E9vYv182XOFgWFksxUq+lIuJZSQCbnXvtiLIWGJJUu3YQpaGMAUBYhqfR7cEEYRNlQg+qW4u5ULGkk6n+oc7HwUwwy77tW1ywjFnXWHck4ZtcpmH3e4+VDse1bBXPtwq7898Z60aDsuHu+VjqhqfV42/qMaZquFb+Umy/aR0pP0dwoVxCp03YjvmSUqSK6+wk5B1Q3IrgeGqhSRmk8Joj50kWXcKk4FdtY61C6Jb7F2I7hRsTheYDkCMONSaGHcCOt7eAnSizXFL1zC3Wut2fXaSyrnSWDGOJNgWcm2LxVb+7SSX7QdMBo90qh2cSBhyI1FW5xyS+OoRD3rV4LNYxOQVi/vMuy2tdlRIkx8tnKKYcbwythQFxs+cceZYOU5URQbR1x3HIq+WUQawJYEIpyYDO+eEiSMxxkRmGTzCVqhju4Zl9YSdlLL95NhkwimUT25nQaKorKnQWWmABOQR0YuVyKOK7Yid1dT61Wc+W3iHp8+9K8tPvU18knNq+Xnwbe2zsviEiU/HKtuucoX6prdTTdP7XnA5MXfo+8mW6a1ZdJAPHk7PJhszf+A1Ob+CuDwv0A1Z59+Yxdeep1dfS+MlUz+At53t4PLiOVKhvk1dD8+bVg3JVLV/Y40mzDmOB3K5WUAMu/8Wf4dj5Yb/FJXkD/itlnkbv6+4+OV5fwtKIgik4f9fsS2TxUywMAMBdbthiV5xvo8AykTJM4KAlo8kQlrCJbhw0O8SHNU9gBPrnBueUnHObK/hvG4/4ILHA1w0PTyOS24Ik7hiWZyPq/rjEVwL3fE+XLcieQg3zU7ewC3V5KfbnOK+ZNy/q7o5RFVtMob9wQwPly+o3xubLi6sBdNOTpP2HDXdkuxKrP5uaY+X2tfjZUm6T6qKZXHY7fcnq1GDJqZV0ElTZeR+WUyKNAzjQERGd2r/pn+oBIYcmSTHokG9Noi0rbCrnGZy2lIUeVnG2x9q6hLJ8kVkiqyeJexE06x02Co9617WAc3G15Xs8KIM4YJz5U0b76xYbJmHpIhnBpnMFOkdxmCfddLMLPmbPFtulr3ebpXZ5cqGu2pmuqJ2zCrFHTXze2O1fSvEMr7spXlndyaByKwSmkiyFRX9wljekEjbh2e8NZweCUY+C6F27w8NGshrAoV9pNcfDdkwWz22lFsC3Sk9FCw9vfhwjZeXsIUm8Qi0bXLqJsmPvFvHqvd2+8zt50vX83U53X29Q2THOnImTEcT7eaBqllhHRFSJShAts2WLPSI6WQmDWUwMYQcnLeT7h90fgadt5cWQrDYySRjnhfUxbHwvIZ4wL1ymuUWmW+GLhTHXtG0xJAFpqsFDGXXYJd1MguiScwC5mlFTGy2wrBOrZkat9fakczGfDnbbLBEvxmnifN2WG0sgVngNewx1xQVpBWt53KDpAlWssnylNBKK+vNKqZrKmO+ijPu1rbZ4IlUdQUMmG7WqqqlhsyVi1zXZ54Zc3peS01hbJL/lGY/mqYJ9+1hC9wFm+FRvonuhy0em8kMGQVwFzwCj8L7fs+aBX/yi/n70Tx0L9wJF+EDtFkGeRD0fQvCAXfqEYHuz7xKH0TAfSJIA65HAAAAAA==) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:600;font-style:normal;unicode-range:U+0030;src:url(data:font/woff2;base64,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) format('woff2')}
+:root{--bg:#fff;--panel:#fff;--ink:#111;--mute:#6f6f6f;--acc:#b1f2d6;--accT:#111;--red:#e5321f;--line:#d6d6d6;--stage:#fafafa;--bar:#fff;--barT:#111;--grid:rgba(0,0,0,.05);
+--mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark) and (min-width:900px){:root{--bg:#0e0e0e;--panel:#151515;--ink:#f1f1f1;--mute:#9a9a9a;--red:#ff4a36;--line:#343434;--stage:#1a1a1a;--bar:#000;--grid:rgba(255,255,255,.05)}}
+*{box-sizing:border-box;border-radius:0}
+html{height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+[hidden]{display:none!important}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--bar);color:var(--barT);border-bottom:2px solid var(--acc)}
+h1{position:absolute;left:50%;top:10px;height:34px;transform:translateX(-50%);z-index:1;font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.1em;font-weight:600;display:flex;align-items:center}
+h1 a{color:inherit;text-decoration:none}
+.hl{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.pill{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--accT);border:1px solid var(--acc);padding:4px 10px;background:var(--acc);white-space:nowrap}
+.lang{display:inline-flex;align-items:center;gap:0;padding:3px;border-radius:999px;background:#eee;font-size:11px;letter-spacing:.08em}
+.lang button{border:0;border-radius:999px;background:transparent;padding:0 10px;min-height:28px;min-width:40px;cursor:pointer;font:inherit;font-size:11px;letter-spacing:.08em;color:#6f6f6f}
+.lang button[aria-pressed="true"]{color:#111;background:#b1f2d6}
+h2{font-size:11px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+main{flex:1;min-height:0;display:grid;gap:10px;padding:12px;grid-template-columns:1fr;grid-template-rows:auto auto;overflow-y:auto}
+.stage{height:830px}
+.stage{position:relative;background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--line);overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.stage canvas{display:block;width:100%;touch-action:pan-y}
+.gbtn{position:absolute;z-index:3;top:8px;right:10px;min-height:28px;min-width:0;padding:0 12px;font-size:11px;background:var(--panel)}.stage.nogrid{background-image:none}
+.gbtn{top:159px}@media (min-width:820px){.gbtn{right:calc(46.5% + 10px)}}
+#c3{flex:none;height:300px;cursor:grab}#c3:active{cursor:grabbing}
+.plan{position:relative;border-top:1px solid var(--line);background:var(--bg);height:300px}
+.stage{display:flex;flex-direction:column}.stage .flat{order:-1}#tag3{top:158px}.flat{position:relative;border-bottom:1px solid var(--line);background:var(--bg);height:150px}
+#cf{display:block;width:100%;height:100%}
+#cp{display:block;width:100%;height:100%}
+.tag{position:absolute;top:8px;left:10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);pointer-events:none;z-index:2}
+.hint{margin:0;padding:7px 10px;font-size:11.5px;line-height:1.4;background:var(--bar);color:var(--barT)}
+.hint::before{content:"> ";color:var(--red);font-weight:600}
+.hint:empty{display:none}
+.panel{display:grid;gap:16px;grid-template-columns:1fr;align-content:start;background:var(--panel);border:1px solid var(--line);padding:14px}
+.row{margin-bottom:8px}
+.row label{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.row output{color:var(--red);font-weight:600;text-transform:none}
+.inl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.inl label{min-width:92px;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.unit{color:var(--mute);font-size:12px}
+input[type=number]{width:96px;min-height:34px;padding:0 12px;border:1px solid #bdbdbd;border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
+input[type=number]:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:20px;background:var(--red);border:0;border-radius:0;margin-top:-9px}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red);border:0;border-radius:0}
+.btn{min-height:34px;min-width:44px;padding:0 14px;border:1px solid #bdbdbd;border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;letter-spacing:.05em;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:0 14px;border:1px solid #bdbdbd;border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;letter-spacing:.05em;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--acc);color:var(--accT);border-color:transparent}
+.cnt{display:flex;align-items:center;gap:10px}.cnt output{min-width:34px;text-align:center;font-size:20px;font-weight:600;color:var(--ink)}
+.res{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}
+.res dt{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.res dd{margin:0;font-weight:500}
+.note{font-size:11.5px;color:var(--mute);line-height:1.55;margin:8px 0 0}
+.warn{color:var(--red)}
+@media (max-width:819px){.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;height:auto}.stage .flat{grid-column:1/-1;grid-row:2;height:auto;border-top:1px solid var(--line);border-bottom:0}.stage #c3{grid-column:1;grid-row:1;height:210px}.stage .plan{grid-column:2;grid-row:1;height:210px;border-top:0;border-left:1px solid var(--line)}.stage .hint{grid-column:1/-1;grid-row:3}.gbtn{right:calc(50% + 10px)}.flat .tag{display:none}main{display:flex;flex-direction:column;padding-top:0}.stage{position:sticky;top:0;z-index:20;flex:none;margin-top:12px;box-shadow:0 10px 0 0 var(--bg)}main .panel{flex:none}}
+@media (min-width:820px){.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}.stage #c3{grid-column:1;grid-row:1}.stage{height:auto}.stage #c3{height:100%;min-height:300px}.stage .plan{grid-column:2;grid-row:1;height:auto;border-top:0;border-left:1px solid var(--line)}.stage .flat{grid-column:1/-1;grid-row:2;order:0;border-top:1px solid var(--line);border-bottom:0;height:auto;padding-top:18px}.stage .hint{grid-column:1/-1;grid-row:3}main{grid-template-columns:360px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main .panel{grid-column:1;grid-row:1;overflow-y:auto}main .stage{grid-column:2;grid-row:1}}
+
+.btn.primary{background:var(--acc);color:var(--accT);border-color:transparent}
+.btn.wide{width:100%;min-height:40px}
+.btn[aria-pressed="true"]{background:var(--acc);color:var(--accT);border-color:transparent}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.pre .btn{min-width:42px;padding:0 12px}
+#shapes .btn{font-size:20px;line-height:1;padding:0;min-width:46px;min-height:44px;font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols2','Noto Sans Symbols','DejaVu Sans',sans-serif}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;margin:0 0 8px}
+.hanq{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.hanq:focus{outline:2px solid var(--ink);outline-offset:1px}
+.lgrid .btn{min-height:38px;padding:0;min-width:0;font-weight:700;font-size:16px}
+.sub{font-size:11px;color:var(--mute);letter-spacing:.06em;margin:2px 0 6px}
+#stageTag{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:4px 2px}
+.dial{display:flex;align-items:center;gap:14px;margin:6px 0}
+#dial{width:84px;height:84px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:grab;touch-action:none;flex:none}
+.stack{display:grid;gap:14px}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#libBtn{background:#eee;border-color:transparent;color:#111}
+#saveBtn{background:var(--acc);color:#111;border-color:transparent}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg .box{background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--acc);padding:18px;max-width:480px;max-height:92vh;overflow-y:auto;width:100%}
+.dlg h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.dlg p{margin:0;line-height:1.6;white-space:pre-line;font-size:13px}
+.dlg .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.dlg .st{font-size:11.5px;color:var(--mute);line-height:1.55;margin:0 0 12px}
+.ocol{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12px}.ochip{width:28px;height:28px;border:1px solid #888;border-radius:50%;display:inline-block}
+.onote{font-size:11.5px!important;line-height:1.55;margin:0 0 12px!important;padding:8px 10px;border-left:3px solid var(--acc);background:var(--stage);color:var(--ink)}
+.fld{display:block;margin:0 0 10px;font-size:11px;letter-spacing:.04em;color:var(--mute)}.fld input,.fld textarea{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0}.fld textarea{min-height:56px;resize:vertical}
+.navb{position:sticky;bottom:0;z-index:5;background:var(--panel);padding:10px 0 2px}
+.gl{font-size:11px;color:var(--mute);letter-spacing:.06em;margin:2px 0 6px}
+.sws{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sw{width:44px;height:44px;border:1px solid #999;border-radius:50%;cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.sw[hidden]{display:none}
+.angv{font-size:22px;font-weight:700}
+.gd{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.gd li{font-size:12px;line-height:1.5;color:var(--mute);padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.gd li b{color:var(--ink,inherit);font-weight:700;margin-right:4px}
+.gd li.on{background:var(--acc);color:var(--accT);border-color:transparent}
+.gd li.on b{color:inherit}
+@media(max-width:560px){#stageTag{display:none}}
+@media(max-width:640px){h1{display:none}.hr .btn{padding:6px 10px;font-size:11px}}
+#pats .btn.pat{min-width:44px;min-height:44px;padding:4px;display:inline-flex;align-items:center;justify-content:center;font-size:20px}#pats .btn.pat img{height:32px;width:auto;display:block}
+#v3{position:absolute;inset:0;z-index:6;background:var(--stage);touch-action:none;cursor:grab}#v3:active{cursor:grabbing}#v3c{position:absolute;inset:0}#v3c canvas{display:block;width:100%!important;height:100%!important}.v3t{position:absolute;left:10px;bottom:8px;right:10px;font-size:11px;color:var(--mute);pointer-events:none}
+/* ===== 케이크 전용 ===== */
+.stage.ck{display:flex;flex-direction:column;height:auto;min-height:520px}
+.ck .v3b{position:relative;flex:1;min-height:520px;cursor:grab;touch-action:none}.ck .v3b:active{cursor:grabbing}
+.ck .cvw{position:absolute;inset:0;top:0}.ck .cvw canvas{display:block;width:100%!important;height:100%!important}
+.ck #tag3{top:8px}
+.busy{position:absolute;right:10px;top:8px;z-index:3;font-size:11px;color:var(--mute);letter-spacing:.06em}
+.types{display:grid;gap:8px}
+.type{display:grid;grid-template-columns:1fr;gap:4px 12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid #bdbdbd;border-radius:14px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.type:hover{border-color:var(--ink)}.type[aria-pressed="true"]{background:var(--acc);border-color:transparent;color:var(--accT)}
+.type b{font-size:14px;letter-spacing:.04em}.type span{font-size:11.5px;line-height:1.5;color:inherit;opacity:.8}.type i{grid-row:1/3;font-style:normal;font-size:24px;line-height:1}
+.opt{margin:0 0 4px}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+@media (min-width:820px){main.ckm{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto}main.ckm .stage{grid-column:1;grid-row:1;min-height:calc(100vh - 110px)}main.ckm .panel{grid-column:2;grid-row:1}}
+@media (max-width:819px){.ck .v3b{min-height:360px}.stage.ck{min-height:360px}}
+</style>
+</head>
+<body>
+<header>
+<div class="hl"><a class="pill" href="index.html" id="back" style="text-decoration:none">&larr; Main</a><span id="stageTag"></span></div>
+<h1><a href="index.html" title="Main">Mulle!</a></h1>
+<div class="hr"><button class="btn" id="libBtn" type="button"></button><button class="btn" id="saveBtn" type="button"></button><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+</header>
+<main class="ckm">
+<section class="stage ck" id="stage">
+<div class="v3b" id="v3b"><span class="tag" id="tag3"></span><span class="busy" id="busy"></span><div class="cvw" id="cv3"></div></div>
+<p class="hint" id="hint"></p>
+</section>
+<section class="panel">
+<div class="stack" id="p1">
+<div><h2 id="hType"></h2><div class="types" id="types"></div></div>
+<div class="navb"><button class="btn primary wide" id="next" type="button"></button></div>
+</div>
+<div class="stack" id="p2" hidden>
+<div><h2 id="hTop"></h2><div class="chips opt" id="tops"></div><p class="note" id="nTop"></p></div>
+<div id="boxBase"><h2 id="hBase"></h2><div class="chips opt" id="bases"></div></div>
+<div id="boxDots"><h2 id="hDots"></h2><div class="chips opt" id="dotsC"></div><p class="note" id="nDots"></p></div>
+<div id="colBox"><h2 id="hC"></h2><div class="gl" id="glG"></div><div class="sws" id="swG"></div><div class="gl" id="glM"></div><div class="sws" id="swM"></div><p class="note" id="nCol"></p></div>
+<div><h2 id="hSum"></h2><dl class="res" id="res"></dl></div>
+<div class="navb"><button class="btn primary wide" id="order" type="button"></button><button class="btn wide" id="prev" type="button" style="margin-top:8px"></button></div>
+</div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="common.js"></script>
+<script src="bracelet-common.js"></script>
+<script src="cake-geo.js"></script>
+<script>
+var T={ko:{back:'← 메인',st1:'01 / 종류 고르기',st2:'02 / 꾸미기',tag3:'3D 보기',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',next:'다음 단계 (꾸미기)',prev:'← 종류 다시 고르기',
+ hType:'무엇으로 만들까요?',hTop:'토핑',hBase:'윗면 바탕',hDots:'테두리 크림',hC:'색상·재질',hSum:'구성',glossy:'유광',matte:'무광',
+ types:{click:['클리커','뚜껑을 누르면 딸깍! 키보드 스위치가 들어가는 케이크예요.'],candle:['초 꽂는 케이크','가운데에 초를 꽂을 수 있는 구멍이 있는 한 덩어리 케이크예요.'],key:['키링','한 덩어리 케이크예요. 위쪽 크림 장식에 있는 구멍에 키링을 끼워요.']},
+ tops:{straw:'딸기',heart:'하트',bow:'리본',none:'없음'},bases:{s:'매끈하게',q:'격자무늬'},dots:{y:'방울 넣기',n:'빼기'},
+ nBow:'리본은 원래 디자인 그대로예요 (격자무늬 바탕 포함).',nBowC:'리본 매듭 자리에 초 받침이 들어가요.',nStrawC:'초가 꽂히는 딸기 끝은 평평하게 다듬어져요.',
+ nHeartDots:'하트는 크기가 커서 테두리 크림과 겹쳐 함께 넣을 수 없어요.',nDotsN:function(n){return n+'개가 들어가요.'},
+ nColClick:'선택한 색은 뚜껑 색이에요. 몸통은 정해진 색으로 만들어요.',nColOne:'케이크 전체가 한 가지 색으로 만들어져요.',
+ type:'종류',top:'토핑',base:'바탕',dotsT:'테두리 크림',col:'색상',size:'크기',hole:'초 구멍',loop:'키링 구멍',sw:'스위치',
+ holeV:function(d,dep){return '지름 '+d+'mm · 깊이 '+dep+'mm (막힌 구멍)'},loopV:'위쪽 크림 장식 안 (약 2.3 × 4.6mm)',swV:'완성품으로 끼워서 보내 드려요',
+ sizeV:function(w,h){return '지름 '+w+'mm · 높이 '+h+'mm'},pcs:'개',none:'없음',
+ hint1:'끌어서 돌려 볼 수 있어요. 오른쪽에서 종류를 골라 주세요.',hint2:'끌어서 돌리고, 휠·두 손가락으로 확대할 수 있어요.',hint2c:'끌어서 돌리고, 휠·두 손가락으로 확대해요. 뚜껑을 누르면 딸깍 눌려요.',
+ loading:'케이크 불러오는 중…',making:'만드는 중…',noGL:'이 브라우저에서는 3D 보기를 열 수 없어요.',fail:'3D를 불러오지 못했어요. 새로고침해 주세요.',capHold:'이미지를 길게 눌러 저장하세요.'},
+en:{back:'← Main',st1:'01 / Choose type',st2:'02 / Decorate',tag3:'3D view',lib:'My library',save:'Save',order:'Request to make',next:'Next step (decorate)',prev:'← Choose type again',
+ hType:'What would you like to make?',hTop:'Topping',hBase:'Top surface',hDots:'Cream border',hC:'Color',hSum:'Build',glossy:'Glossy',matte:'Matte',
+ types:{click:['Clicker','Press the lid and it clicks! A keyboard switch sits inside the cake.'],candle:['Candle cake','A solid cake with a hole in the middle for a candle.'],key:['Keyring','A solid cake. The keyring goes through the hole in the top cream piping.']},
+ tops:{straw:'Strawberry',heart:'Heart',bow:'Ribbon',none:'None'},bases:{s:'Smooth',q:'Quilted'},dots:{y:'Add dollops',n:'None'},
+ nBow:'The ribbon keeps its original design (with the quilted top).',nBowC:'A candle holder sits in the middle of the ribbon knot.',nStrawC:'The tip of the strawberry is flattened where the candle goes in.',
+ nHeartDots:'The heart is large, so it cannot be combined with the cream border.',nDotsN:function(n){return n+' dollops.'},
+ nColClick:'The color you pick is for the lid. The base is made in a set color.',nColOne:'The whole cake is made in one color.',
+ type:'Type',top:'Topping',base:'Top',dotsT:'Cream border',col:'Color',size:'Size',hole:'Candle hole',loop:'Keyring hole',sw:'Switch',
+ holeV:function(d,dep){return d+' mm dia. · '+dep+' mm deep (closed at the bottom)'},loopV:'Through the top cream piping (about 2.3 × 4.6 mm)',swV:'Fitted for you — ships assembled',
+ sizeV:function(w,h){return w+' mm dia. · '+h+' mm tall'},pcs:' pcs',none:'None',
+ hint1:'Drag to rotate. Choose a type on the right.',hint2:'Drag to rotate; scroll or pinch to zoom.',hint2c:'Drag to rotate; scroll or pinch to zoom. Tap the lid to click it.',
+ loading:'Loading the cake…',making:'Building…',noGL:'3D view is not available in this browser.',fail:'Could not load the 3D model. Please refresh.',capHold:'Press and hold the image to save it.'}};
+var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
+var TYPES=['click','candle','key'],TOPS=['straw','heart','bow','none'];
+var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]],HIDE=[];
+var BODY_COLOR='#f2efe6'; /* 클리커 몸통 미리보기 색 (몸통은 고르지 않아요) */
+var ST={stage:1,type:'key',top:'bow',quilt:true,dots:true,color:'#f3b6c4',gloss:0};
+function topOK(){return ST.top!=='bow'}                               /* 바탕·크림을 고를 수 있는지 (리본은 원래 디자인 그대로) */
+function dotsOK(){return ST.top!=='bow'&&!(ST.type!=='click'&&ST.top==='heart')}
+function opts(){return {type:ST.type,top:ST.top,quilt:topOK()?ST.quilt:false,dots:dotsOK()?ST.dots:false}}
+
+/* ===== 입체 (manifold) ===== */
+var GEO=null,GEOERR=false,LAST=null;
+function loadGeo(){if(GEO||window.__geoP)return window.__geoP;
+ window.__geoP=Promise.all([import('https://cdn.jsdelivr.net/npm/manifold-3d@4.0.0/manifold.js').then(function(m){return m.default()}),
+  fetch('models/cake-body.bin').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}),fetch('models/cake-lid.bin').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})]).then(function(a){
+  a[0].setup();GEO=CAKEGEO.make(a[0],{body:a[1],lid:a[2]});V.bodyGeo=bodyGeo();return GEO}).catch(function(e){GEOERR=true;console.error(e);render()});return window.__geoP}
+/* 매끈한 곳은 부드럽게, 꺾인 곳(35° 넘게)은 각지게 보이도록 법선을 만든다 */
+function geoFrom(v,np,tv){var nt=tv.length/3,nv=v.length/np,fn=new Float32Array(nt*3),inc=new Array(nv);
+ for(var i=0;i<nt;i++){var a=tv[3*i]*np,b=tv[3*i+1]*np,c=tv[3*i+2]*np,ux=v[b]-v[a],uy=v[b+1]-v[a+1],uz=v[b+2]-v[a+2],wx=v[c]-v[a],wy=v[c+1]-v[a+1],wz=v[c+2]-v[a+2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx,l=Math.hypot(x,y,z)||1;
+  fn[3*i]=x/l;fn[3*i+1]=y/l;fn[3*i+2]=z/l;for(var k=0;k<3;k++){var q=tv[3*i+k];(inc[q]||(inc[q]=[])).push(i)}}
+ var P=new Float32Array(nt*9),N=new Float32Array(nt*9),cs=Math.cos(35*Math.PI/180);
+ for(var i=0;i<nt;i++)for(var k=0;k<3;k++){var q=tv[3*i+k],o=(3*i+k)*3,nx=0,ny=0,nz=0,L2=inc[q];P[o]=v[q*np];P[o+1]=v[q*np+1];P[o+2]=v[q*np+2];
+  for(var j=0;j<L2.length;j++){var f=L2[j];if(fn[3*f]*fn[3*i]+fn[3*f+1]*fn[3*i+1]+fn[3*f+2]*fn[3*i+2]>=cs){nx+=fn[3*f];ny+=fn[3*f+1];nz+=fn[3*f+2]}}
+  var l=Math.hypot(nx,ny,nz)||1;N[o]=nx/l;N[o+1]=ny/l;N[o+2]=nz/l}
+ var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));return g}
+function meshGeo(m){var me=m.getMesh();return geoFrom(me.vertProperties,me.numProp,me.triVerts)}
+function bodyGeo(){return meshGeo(GEO.BODY)}
+
+/* ===== 3D 보기 ===== */
+var V={ok:false,yaw:-.25,pit:.62,dist:1,need:true,press:0};
+function mat(col,gl){return new THREE.MeshPhysicalMaterial({color:col,roughness:gl?.3:.72,clearcoat:gl?.5:0,clearcoatRoughness:.25})}
+function vInit(){if(V.ok)return true;if(!window.THREE)return false;try{V.r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});V.r.setPixelRatio(Math.min(devicePixelRatio||1,2));$('cv3').appendChild(V.r.domElement)}catch(e){return false}
+ V.s=new THREE.Scene();V.s.add(new THREE.HemisphereLight(0xffffff,0x8a857c,.6));var k=new THREE.DirectionalLight(0xffffff,.62);k.position.set(-60,-90,120);V.s.add(k);var k2=new THREE.DirectionalLight(0xfff2e6,.25);k2.position.set(90,60,40);V.s.add(k2);
+ V.cam=new THREE.PerspectiveCamera(30,1,1,2000);V.cam.up.set(0,0,1);V.grp=new THREE.Group();V.s.add(V.grp);
+ var box=$('v3b'),pt=new Map(),mv=0;
+ box.addEventListener('pointerdown',function(e){try{box.setPointerCapture(e.pointerId)}catch(x){}pt.set(e.pointerId,[e.clientX,e.clientY]);mv=0});
+ box.addEventListener('pointermove',function(e){var o=pt.get(e.pointerId);if(!o)return;mv+=Math.abs(e.clientX-o[0])+Math.abs(e.clientY-o[1]);
+  if(pt.size===2){var q=null;pt.forEach(function(v,k){if(k!==e.pointerId)q=v});V.dist=Math.min(2.2,Math.max(.45,V.dist*Math.hypot(o[0]-q[0],o[1]-q[1])/Math.max(1,Math.hypot(e.clientX-q[0],e.clientY-q[1]))))}
+  else{V.yaw-=(e.clientX-o[0])*.01;V.pit=Math.max(-.2,Math.min(1.5,V.pit+(e.clientY-o[1])*.008))}pt.set(e.pointerId,[e.clientX,e.clientY]);V.need=true});
+ box.addEventListener('pointerup',function(e){var was=pt.has(e.pointerId);pt.delete(e.pointerId);if(was&&mv<6)tapLid(e)});box.addEventListener('pointercancel',function(e){pt.delete(e.pointerId)});
+ box.addEventListener('wheel',function(e){e.preventDefault();V.dist=Math.min(2.2,Math.max(.45,V.dist*Math.exp(e.deltaY*.0012)));V.need=true},{passive:false});
+ new ResizeObserver(function(){V.need=true}).observe($('stage'));
+ (function loop(){requestAnimationFrame(loop);if(V.press){var p=(performance.now()-V.press)/260;if(p>=1){V.press=0;V.dz=0}else V.dz=-2.2*Math.sin(Math.PI*p);setLidZ();V.need=true}if(!V.need)return;V.need=false;paint()})();
+ return V.ok=true}
+/* 클리커 뚜껑을 누르면 딸깍 내려갔다 올라와요 */
+function tapLid(e){if(ST.type!=='click'||!V.top)return;var r=V.r.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,V.cam);if(rc.intersectObject(V.top,false).length)V.press=performance.now()}
+function setLidZ(){if(V.top)V.top.position.z=(ST.type==='click'?CAKEGEO.SPEC.LID_IN_BODY:0)+(V.dz||0)}
+var BUILD=0;
+function build(){if(!vInit())return;if(!GEO){$('busy').textContent=GEOERR?T[L].fail:T[L].loading;loadGeo();return}
+ var my=++BUILD;$('busy').textContent=T[L].making;
+ setTimeout(function(){if(my!==BUILD)return;var o=opts(),res;try{res=GEO.preview(o)}catch(e){console.error(e);$('busy').textContent=T[L].fail;return}
+  if(V.top){V.grp.remove(V.top);V.top.geometry.dispose();V.top.material.dispose()}
+  V.top=new THREE.Mesh(meshGeo(res.top),mat(ST.color,ST.gloss));V.info=res.info;V.dotsN=res.dots||0;res.top.delete();V.grp.add(V.top);setLidZ();
+  if(!V.body){V.body=new THREE.Mesh(V.bodyGeo,mat(BODY_COLOR,1));V.grp.add(V.body)}
+  V.body.material.dispose();V.body.material=ST.type==='click'?mat(BODY_COLOR,1):mat(ST.color,ST.gloss);
+  $('busy').textContent='';V.need=true;sumRender()},30)}
+function paint(){if(!V.ok)return;var b=$('cv3').getBoundingClientRect();if(!b.width||!b.height)return;V.r.setSize(b.width,b.height,false);
+ V.cam.aspect=b.width/b.height;V.cam.updateProjectionMatrix();var d=105*V.dist/Math.min(1,V.cam.aspect),cz=ST.type==='click'?12:13;
+ V.cam.position.set(Math.sin(V.yaw)*Math.cos(V.pit)*d,-Math.cos(V.yaw)*Math.cos(V.pit)*d,Math.sin(V.pit)*d+cz);V.cam.lookAt(0,0,cz);V.r.render(V.s,V.cam)}
+
+/* ===== 화면 ===== */
+function chips(box,keys,lab,cur,set,dis){box.innerHTML='';keys.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=lab[k];b.setAttribute('aria-pressed',String(k===cur));if(dis&&dis(k))b.disabled=true;b.onclick=function(){set(k);render()};box.appendChild(b)})}
+function render(){var t=T[L];document.documentElement.lang=L;
+ ['hType','hTop','hBase','hDots','hC','hSum','tag3'].forEach(function(k){$(k).textContent=t[k]});
+ $('back').innerHTML=t.back;$('next').textContent=t.next;$('prev').textContent=t.prev;$('order').textContent=t.order;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;
+ $('stageTag').textContent=ST.stage===1?t.st1:t.st2;$('hint').textContent=!(window.THREE&&vInit())?t.noGL:ST.stage===1?t.hint1:(ST.type==='click'?t.hint2c:t.hint2);
+ $('p1').hidden=ST.stage!==1;$('p2').hidden=ST.stage!==2;
+ var lb=document.querySelectorAll('.lang button');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));
+ var ty=$('types');ty.innerHTML='';TYPES.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='type';b.setAttribute('aria-pressed',String(k===ST.type));
+  b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=t.types[k][0];b.querySelector('span').textContent=t.types[k][1];b.onclick=function(){ST.type=k;render()};ty.appendChild(b)});
+ chips($('tops'),TOPS,t.tops,ST.top,function(k){ST.top=k});
+ $('nTop').textContent=ST.top==='bow'?(ST.type==='candle'?t.nBow+' '+t.nBowC:t.nBow):(ST.top==='straw'&&ST.type==='candle'?t.nStrawC:'');
+ $('boxBase').hidden=!topOK();chips($('bases'),['s','q'],t.bases,ST.quilt?'q':'s',function(k){ST.quilt=k==='q'});
+ $('boxDots').hidden=ST.top==='bow';chips($('dotsC'),['y','n'],t.dots,dotsOK()&&ST.dots?'y':'n',function(k){ST.dots=k==='y'},function(k){return k==='y'&&!dotsOK()});
+ renderColors();$('nCol').textContent=ST.type==='click'?t.nColClick:t.nColOne;
+ build();sumRender()}
+function sumRender(){var t=T[L],o=opts(),S2=CAKEGEO.SPEC,h=V.info&&V.info.top?V.info.top:(o.type==='click'?S2.LID_Z:S2.TOP_Z),rows=[[t.type,t.types[o.type][0]],[t.top,t.tops[o.top]]];
+ if(o.top!=='bow')rows.push([t.base,o.quilt?t.bases.q:t.bases.s]);
+ $('nDots').textContent=ST.top!=='bow'&&ST.type!=='click'&&ST.top==='heart'?t.nHeartDots:(o.dots&&ST.type==='key'&&V.dotsN&&V.dotsN<8?t.nDotsN(V.dotsN):'');
+ if(o.top!=='bow')rows.push([t.dotsT,o.dots?(V.dotsN||8)+t.pcs:t.none]);
+ var cc=COLORS.filter(function(c){return c[1]===ST.color})[0];rows.push([t.col,(cc?(L==='ko'?cc[2]:cc[0])+' · ':'')+ST.color.toUpperCase()+' · '+(ST.gloss?t.glossy:t.matte)]);
+ if(o.type==='candle')rows.push([t.hole,t.holeV(S2.HOLE,S2.DEPTH)]);if(o.type==='key')rows.push([t.loop,t.loopV]);if(o.type==='click')rows.push([t.sw,t.swV]);
+ $('res').innerHTML='';rows.forEach(function(r){var a=document.createElement('dt'),b=document.createElement('dd');a.textContent=r[0];b.textContent=r[1];$('res').append(a,b)})}
+function renderColors(){var t=T[L],g=$('swG'),m=$('swM');g.innerHTML='';m.innerHTML='';
+ COLORS.forEach(function(c){if(HIDE.indexOf(c[0])>=0)return;var b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c[1];b.title=L==='ko'?c[2]:c[0];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(c[1]===ST.color));b.onclick=function(){ST.color=c[1];ST.gloss=c[3];recolor();renderColors();sumRender()};(c[3]?g:m).appendChild(b)});
+ $('glG').textContent=t.glossy;$('glM').textContent=t.matte;$('glG').hidden=!g.children.length;$('glM').hidden=!m.children.length}
+function recolor(){if(V.top){V.top.material.dispose();V.top.material=mat(ST.color,ST.gloss)}if(V.body&&ST.type!=='click'){V.body.material.dispose();V.body.material=mat(ST.color,ST.gloss)}V.need=true}
+function applyHide(l){HIDE=(l&&l.colors)||[];var vis=COLORS.filter(function(c){return HIDE.indexOf(c[0])<0});if(vis.length&&!vis.some(function(c){return c[1]===ST.color})){ST.color=vis[0][1];ST.gloss=vis[0][3]}}
+
+/* ===== 출력용 STL (클리커는 뚜껑만, 나머지는 몸통까지 한 덩어리) ===== */
+function stlBlob(){return loadGeo().then(function(){var m=GEO.print(opts()),me=m.getMesh(),v=me.vertProperties,np=me.numProp,tv=me.triVerts,n=tv.length/3;m.delete();
+ var buf=new ArrayBuffer(84+n*50),dv=new DataView(buf),o=84;new TextEncoder().encode('Mulle! cake (mm)').forEach(function(b,i){dv.setUint8(i,b)});dv.setUint32(80,n,true);
+ for(var i=0;i<n;i++){var a=tv[3*i]*np,b=tv[3*i+1]*np,c=tv[3*i+2]*np,ux=v[b]-v[a],uy=v[b+1]-v[a+1],uz=v[b+2]-v[a+2],wx=v[c]-v[a],wy=v[c+1]-v[a+1],wz=v[c+2]-v[a+2],nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+  [nx/l,ny/l,nz/l,v[a],v[a+1],v[a+2],v[b],v[b+1],v[b+2],v[c],v[c+1],v[c+2]].forEach(function(x){dv.setFloat32(o,x,true);o+=4});o+=2}
+ return new Blob([buf],{type:'model/stl'})})}
+
+/* ===== 저장(내 보관함) · 제작 요청 ===== */
+var ORDER_MAIL='mullemulleonline@gmail.com',ORDER_URL=MULLE.API,LIBK='mulle_lib_cake',CLOSED=false,OF=null;
+function X2(ko,en){return L==='ko'?ko:en}
+function orderIdNew(){var d=new Date(),z=function(n){return String(n).padStart(2,'0')};return 'C'+String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())}
+var orderId=orderIdNew();
+function mk(t,txt,cls){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+var BR={kind:'cake',orderKind:'cake',mk:'cake',closedKey:'closedCk',nounEn:'cake',saveKo:'내 케이크',saveEn:'My cake',
+ wrongCode:['이 코드는 케이크 디자인이 아니에요. 화분이나 팔찌는 해당 만들기 화면에서 불러와 주세요.','This code is not a cake design. Open it in the matching maker.'],
+ summary:function(){var o=opts(),k=T.ko;return '케이크 '+k.types[o.type][0]+' · 토핑 '+k.tops[o.top]+(o.top!=='bow'?' · '+(o.quilt?'격자':'매끈')+' · 크림 '+(o.dots?(V.dotsN||8)+'개':'없음'):'')}};
+function snap(){var o=opts();return {v:1,kind:'cake',type:o.type,top:o.top,quilt:ST.quilt,dots:ST.dots,col:ST.color,gl:ST.gloss}}
+function restore(d){if(!d||d.v!==1||d.kind!=='cake'||TYPES.indexOf(d.type)<0||TOPS.indexOf(d.top)<0)return false;var cl=COLORS.filter(function(c){return c[1]===d.col})[0];if(!cl)return false;
+ ST.type=d.type;ST.top=d.top;ST.quilt=!!d.quilt;ST.dots=!!d.dots;ST.color=cl[1];ST.gloss=cl[3];ST.stage=2;render();return true}
+function shot(w,h,yaw,pit,dist){if(!V.ok)return null;var r=V.r,ow=r.domElement.width,oh=r.domElement.height,k=[V.yaw,V.pit,V.dist];V.yaw=yaw;V.pit=pit;V.dist=dist;
+ r.setSize(w,h,false);V.cam.aspect=w/h;V.cam.updateProjectionMatrix();var d=105*V.dist,cz=ST.type==='click'?12:13;V.cam.position.set(Math.sin(V.yaw)*Math.cos(V.pit)*d,-Math.cos(V.yaw)*Math.cos(V.pit)*d,Math.sin(V.pit)*d+cz);V.cam.lookAt(0,0,cz);r.render(V.s,V.cam);
+ var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,w,h);g.drawImage(r.domElement,0,0,w,h);V.yaw=k[0];V.pit=k[1];V.dist=k[2];V.need=true;return c}
+function thumbUrl(){var c=shot(320,320,-.25,.62,.95);return c?(function(){var t=document.createElement('canvas');t.width=t.height=160;t.getContext('2d').drawImage(c,0,0,160,160);return t.toDataURL('image/jpeg',.7)})():''}
+function orderImages(){var out=[];try{[[-.25,.62,.9],[0,1.5,.85],[Math.PI,.5,.9]].forEach(function(a){var c=shot(900,900,a[0],a[1],a[2]);if(c)out.push(c.toDataURL('image/jpeg',.85).split(',')[1])})}catch(e){}return out}
+function orderText(f){var o=opts(),k=T.ko,S2=CAKEGEO.SPEC,lines=['[Mulle! 제작 요청서 — 케이크]','주문번호: '+orderId,'','■ 케이크 사양','- 종류: '+k.types[o.type][0],'- 토핑: '+k.tops[o.top]];
+ if(o.top!=='bow')lines.push('- 윗면 바탕: '+(o.quilt?'격자무늬':'매끈하게'),'- 테두리 크림 방울: '+(o.dots?(V.dotsN||8)+'개':'없음'));
+ lines.push('- 색상: '+colorName()+(o.type==='click'?' (뚜껑 색 — 몸통은 정해진 색)':''),'- 표면: '+(ST.gloss?'유광':'무광'));
+ if(o.type==='candle')lines.push('- 초 구멍: 지름 '+S2.HOLE+'mm, 케이크 윗면에서 깊이 '+S2.DEPTH+'mm (바닥까지 뚫리지 않음), 구멍 둘레 두께 '+S2.WALL+'mm 이상');
+ if(o.type==='key')lines.push('- 키링 구멍: 원본 몸통 그대로 (위쪽 크림 장식 안, 약 2.3 × 4.6mm)');
+ if(o.type==='click')lines.push('- 스위치: 끼워서 완성품으로 발송');
+ lines.push('','■ 출력용 STL',o.type==='click'?'- 뚜껑만 들어 있어요 (몸통은 원본 몸통 파일로 출력). 원본 뚜껑 밑판(테두리·십자 기둥 구멍)을 그대로 쓰고 윗판과 토핑을 새로 올렸어요.':'- 몸통과 윗부분을 합친 한 덩어리예요 (속이 꽉 찬 케이크).','- 단위 mm (원본 파일 1000% 크기).',
+  '','■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'));
+ return lines.join('\n')}
+
+/* ===== 입력 ===== */
+$('next').onclick=function(){ST.stage=2;render()};
+$('prev').onclick=function(){ST.stage=1;render()};
+$('libBtn').onclick=openLib;$('saveBtn').onclick=openSave;$('order').onclick=function(){if(!GEO){loadGeo();return}openOrder()};
+document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;L=b.getAttribute('data-l');MULLE.setLang(L);render()});
+addEventListener('resize',function(){V.need=true});
+try{var cf=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(cf)applyHide(cf)}catch(e){}
+if(MULLE.API)fetch(MULLE.API+'?action=config').then(function(r){return r.json()}).then(function(j){if(j&&j.ok){MULLE.cfg=j;if(j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}render()}}}).catch(function(){});
+loadGeo().then(function(){render()});
+render();
+</script>
+</body>
+</html>

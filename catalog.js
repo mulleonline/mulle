@@ -11,7 +11,7 @@ const COLORS_ALL=[
  {n:'Black',k:'흑유',c:'#2b2724',g:33},
  {n:'Mint Green',k:'민트 그린',c:'#a6d9c3',g:42},
  {n:'Light Blue',k:'라이트 블루',c:'#9cc8e6',g:42},
- {n:'Peach Pink',k:'피치 핑크',c:'#f2b5a7',g:42}
+ {n:'Peach Pink',k:'피치 핑크',c:'#f3b6c4',g:42}
 ];
 const smpId=(p,sq)=>p.id+(sq?'_sq':''); /* 샘플 보관 이름: 원형은 pot1, 사각형은 pot1_sq */
 let HIDE={colors:[],samples:[]};

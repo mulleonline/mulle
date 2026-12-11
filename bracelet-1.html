@@ -255,7 +255,7 @@ var KEYS=['sq','flat','cy','b13','b10','tri'];
 function plen(k){var p=PARTS[k];return k==='fill'?FILL:p.t==='ball'?2*(p.r-SPEC.CUT):p.w}
 function pdep(k){var p=PARTS[k];return p.t==='ball'?2*p.r:p.t==='cyl'?2*p.r:p.t==='tri'?p.h:p.d}
 var S={wrist:16,ease:10};
-var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f2b5a7','피치 핑크',0]],HIDE=[];
+var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]],HIDE=[];
 var ST={color:'#f2efe6',gloss:1,stage:1,seq:[],sel:-1};
 function innerLen(){return S.wrist*10+S.ease}
 function maxDep(){var m=0;ST.seq.forEach(function(k){m=Math.max(m,pdep(k))});return m||13}
@@ -435,7 +435,7 @@ var BR={kind:'bracelet1',wrongCode:['이 코드는 한줄팔찌 디자인이 아
  summary:function(){var st=state();return '한줄팔찌 · 손목 '+S.wrist+'cm · 여유 '+(S.ease/10).toFixed(1)+'cm · 파츠 '+full().length+'개 · 끼운 길이 '+st.u.toFixed(0)+'mm'}};
 function snap(){return {v:1,kind:'bracelet1',wr:S.wrist,ez:S.ease,col:ST.color,gl:ST.gloss,seq:ST.seq.slice()}}
 function restore(d){if(!d||d.v!==1||d.kind!=='bracelet1')return false;var num=function(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b};
- if(!num(d.wr,10,30)||!num(d.ez,0,30)||!Array.isArray(d.seq)||d.seq.length>80)return false;var cl=COLORS.filter(function(c){return c[1]===d.col})[0];if(!cl)return false;
+ if(!num(d.wr,10,30)||!num(d.ez,0,30)||!Array.isArray(d.seq)||d.seq.length>80)return false;var cl=COLORS.filter(function(c){return c[1]===(d.col==='#f2b5a7'?'#f3b6c4':d.col)})[0];if(!cl)return false;
  S.wrist=d.wr;S.ease=Math.round(d.ez);ST.color=cl[1];ST.gloss=cl[3];ST.seq=d.seq.filter(function(k){return KEYS.indexOf(k)>=0});ST.sel=-1;
  $('wr').value=$('wr2').value=S.wrist;$('ez').value=$('ez2').value=S.ease/10;ST.stage=ST.seq.length?2:1;render();return true}
 function thumbUrl(){paint();var c=V.ok?V.r3.domElement:null,z=160,t=document.createElement('canvas');t.width=t.height=z;var g=t.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,z,z);if(c&&c.width){var k=Math.min(z/c.width,z/c.height);g.drawImage(c,(z-c.width*k)/2,(z-c.height*k)/2,c.width*k,c.height*k)}return t.toDataURL('image/jpeg',.7)}

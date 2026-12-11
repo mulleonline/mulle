@@ -6,5 +6,6 @@ window.MULLE_MAKES=[
  {id:'wheel',    href:'mini-pot.html?mode=wheel',    cat:'pots',img:'images/sample-pot-wheel.png',   ko:'물레 화분 만들기',  en:'Make a wheel pot'},
  {id:'designer', href:'mini-pot.html?mode=designer', cat:'pots',img:'images/sample-pot-designer.png',ko:'디자이너 화분 만들기',en:'Make a designer pot'},
  {id:'br2',      href:'bracelet.html',               cat:'acc', img:'images/sample-br2.png',         ko:'두줄 팔찌 만들기',  en:'Make a double bracelet'},
- {id:'br1',      href:'bracelet-1.html',             cat:'acc', img:'images/sample-br1.png?v=2',     ko:'한줄 팔찌 만들기',  en:'Make a single bracelet'}
+ {id:'br1',      href:'bracelet-1.html',             cat:'acc', img:'images/sample-br1.png?v=2',     ko:'한줄 팔찌 만들기',  en:'Make a single bracelet'},
+ {id:'cake',     href:'cake.html',                   cat:'acc', img:'images/sample-cake.png',        ko:'케이크 만들기',     en:'Make a cake'}
 ];
