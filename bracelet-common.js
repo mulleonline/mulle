@@ -4,6 +4,8 @@
    각 페이지는 이 파일보다 먼저 아래 값을 정해 둬요: LIBK(보관함 저장 칸), ORDER_URL, OF, orderId, X2, mk, $, T, L, S, ST, COLORS,
    그리고 BR = {kind: 보관함 코드의 디자인 종류, wrongCode: [다른 종류 코드일 때 안내(한), (영)], summary(): 주문 요약 한 줄}
    (선택) orderKind: 서버에 보내는 주문 종류(기본 bracelet), mk: 가격 이름표, closedKey: 주문 닫힘 값 이름(기본 closedBr), nounEn: 영어 안내의 물건 이름, saveKo·saveEn: 저장 이름 기본값 */
+/* 제작 요청 창의 요청 버튼: 회색, 마우스를 올리면 민트 (페이지 버튼과 같게) */
+(function(){var st=document.createElement('style');st.textContent='.btn.primary.req{background:#efefef;color:#111;border-color:#efefef;transition:background .15s,border-color .15s}.btn.primary.req:hover:not(:disabled),.btn.primary.req:focus-visible{background:#b1f2d6;border-color:#b1f2d6;color:#111}';document.head.appendChild(st)})();
 function modal(){var box=document.createElement('div');box.className='dlg';box.innerHTML='<div class="box"></div>';document.body.appendChild(box);
  var kd=function(e){if(e.key==='Escape')close()},close=function(){document.removeEventListener('keydown',kd);box.remove()};
  document.addEventListener('keydown',kd);box.addEventListener('mousedown',function(e){if(e.target===box)close()});return {B:box.firstChild,close:close}}
@@ -80,7 +82,7 @@ function orderForm(){var m=ordBox(),B=m.B,keep=OF||{};
  var n1=fld(X2('이름 *','Name *'),'input','name',null,'name'),n2=fld(X2('연락처 (전화번호) *','Phone *'),'input','contact',null,'tel'),n3=fld(X2('배송지 (상세주소까지 적어 주세요) *','Shipping address (include apartment / unit number) *'),'input','addr',X2('도로명 주소, 동·호수까지','Street address, apt / unit no.'),'street-address'),n4=fld(X2('요청사항 (선택)','Notes (optional)'),'textarea','note',X2('제작 시 참고할 내용이 있으면 적어 주세요','Anything we should know when making your '+NOUN));
  B.appendChild(mk('p',X2('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.'),'onote'));
  var st=mk('p',X2('「제작 요청하기」를 누르면 적은 내용을 한 번 더 확인할 수 있어요.','Press Request to review your details once more.'),'st');B.appendChild(st);
- var a=mk('div',null,'acts'),cl=mk('button',X2('닫기','Close'),'btn'),go=mk('button',X2('제작 요청하기','Request this '+NOUN),'btn primary');a.append(cl,go);B.appendChild(a);
+ var a=mk('div',null,'acts'),cl=mk('button',X2('닫기','Close'),'btn'),go=mk('button',X2('제작 요청하기','Request this '+NOUN),'btn primary req');a.append(cl,go);B.appendChild(a);
  function rd(){OF={name:n1.value.trim(),contact:n2.value.trim(),addr:n3.value.trim(),note:n4.value.trim()};return OF}
  cl.onclick=function(){rd();m.close()};
  go.onclick=function(){var f=rd();if(!(f.name&&f.contact&&f.addr)){st.textContent=X2('이름, 연락처, 배송지를 모두 입력해 주세요.','Please fill in your name, phone and shipping address.');return}confirmOrder(f)}}
@@ -90,7 +92,7 @@ function confirmOrder(f){var m=ordBox(),B=m.B;B.append(mk('h3',X2('주문 정보
  [[X2('이름','Name'),f.name],[X2('연락처','Phone'),f.contact],[X2('배송지','Shipping address'),f.addr],[X2('요청사항','Notes'),f.note||X2('없음','None')]].forEach(function(kv,i){var r=mk('div');r.style.cssText='padding:9px 0;'+(i?'border-top:1px solid var(--line)':'');var a=mk('div',kv[0],'st');a.style.margin='0 0 2px';var b=mk('div',kv[1]);b.style.cssText='font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word';r.append(a,b);Lb.appendChild(r)});B.appendChild(Lb);
  var amt=mk('p',null,'onote');amt.style.fontWeight='700';var MKID=BR.mk||(BR.kind==='bracelet1'?'br1':'br2'),sa=function(){amt.textContent=MULLE.quoteText(MKID,X2('ko','en'))};sa();if(!MULLE.cfg)MULLE.getCfg().then(sa,function(){});B.appendChild(amt); /* 예상 입금 금액 */
  B.appendChild(mk('p',X2('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.'),'onote'));
- var msg=mk('p',null,'st');B.appendChild(msg);var a=mk('div',null,'acts'),bk=mk('button',X2('수정하기','Edit'),'btn'),go=mk('button',X2('이대로 요청하기','Confirm & request'),'btn primary');a.append(bk,go);B.appendChild(a);bk.onclick=orderForm;go.focus();
+ var msg=mk('p',null,'st');B.appendChild(msg);var a=mk('div',null,'acts'),bk=mk('button',X2('수정하기','Edit'),'btn'),go=mk('button',X2('이대로 요청하기','Confirm & request'),'btn primary req');a.append(bk,go);B.appendChild(a);bk.onclick=orderForm;go.focus();
  go.onclick=function(){go.disabled=true;bk.disabled=true;msg.textContent=X2('주문서를 만들어 보내는 중이에요… (잠시 걸릴 수 있어요)','Preparing and sending your order… (this may take a moment)');
   setTimeout(function(){var b64Promise=Promise.resolve().then(stlBlob).then(function(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(blob)})}); /* stlBlob은 바로 파일을 주거나, 만드는 데 시간이 걸리면 Promise를 줘요 */
    b64Promise.then(function(b64){return postJ({kind:BR.orderKind||'bracelet',mk:BR.mk||(BR.kind==='bracelet1'?'br1':'br2'),thumb:thumbB64(),orderId:orderId,name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:ST.color,summary:BR.summary(),text:orderText(f),stl:b64,imgs:orderImages()})}).then(function(j){

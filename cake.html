@@ -130,6 +130,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 .chip:disabled{opacity:.35;cursor:not-allowed}
 @media (min-width:820px){main.ckm{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto}main.ckm .stage{grid-column:1;grid-row:1;min-height:calc(100vh - 110px)}main.ckm .panel{grid-column:2;grid-row:1}}
 @media (max-width:819px){.ck .v3b{min-height:360px}.stage.ck{min-height:360px}}
+
+/* 다음 단계 · 제작 요청 버튼: 회색, 마우스를 올리면 민트 */
+.btn.primary#next,.btn.primary#order{background:#efefef;color:#111;border-color:#efefef;transition:background .15s,border-color .15s}
+.btn.primary#next:hover:not(:disabled),.btn.primary#next:focus-visible,.btn.primary#order:hover:not(:disabled),.btn.primary#order:focus-visible{background:#b1f2d6;border-color:#b1f2d6;color:#111}
 </style>
 </head>
 <body>

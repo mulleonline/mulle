@@ -179,6 +179,10 @@ header .lang button{color:#6f6f6f}header .lang button[aria-pressed="true"]{color
 main:not(.deco) .panel>#navBox{display:flex}
 @media (min-width:820px){main:not(.deco) .panel>#navBox{grid-column:3;grid-row:3;align-self:end}}
 #stageTag.stg{background:none;border-color:transparent;padding:4px 2px;color:var(--mute)}
+
+/* 다음 단계 · 제작 요청 버튼: 회색, 마우스를 올리면 민트 */
+.btn.primary#goDeco,.btn.primary#goResult,.btn.primary#orderBtn,.btn.primary#o_go{background:#efefef;color:#111;border-color:#efefef;transition:background .15s,border-color .15s}
+.btn.primary#goDeco:hover:not(:disabled),.btn.primary#goDeco:focus-visible,.btn.primary#goResult:hover:not(:disabled),.btn.primary#goResult:focus-visible,.btn.primary#orderBtn:hover:not(:disabled),.btn.primary#orderBtn:focus-visible,.btn.primary#o_go:hover:not(:disabled),.btn.primary#o_go:focus-visible{background:#b1f2d6;border-color:#b1f2d6;color:#111}
 </style>
 </head>
 <body>
