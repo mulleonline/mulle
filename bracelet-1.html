@@ -249,13 +249,14 @@ var L=MULLE.lang(),$=function(i){return document.getElementById(i)};
 var SPEC={R:1.5,HOLE:2.4,CUT:.6,TOL:4,NA:64,FILL:13}; /* FILL: 부족한 길이가 이만큼(mm) 이하이면 원통으로 자동 채움 */ /* R: 모든 모서리 둥글기, HOLE: 줄 구멍 지름, CUT: 구슬 양끝을 평평하게 자르는 양, TOL: ±허용(줄이 늘어나는 만큼), NA: 둘레 분할 수 (mm) */
 /* 파츠: 줄 방향(x) 길이 len, 줄에서 바깥쪽까지 두께 dep. 이름은 화면에 안 보이고 주문서에만 들어가요 */
 var PARTS={sq:{t:'box',w:13,h:13,d:13,ko:'정육면체 13×13×13mm',en:'Cube 13×13×13 mm'},
+ sq8:{t:'box',w:8,h:8,d:8,ko:'작은 정육면체 8×8×8mm',en:'Small cube 8×8×8 mm'},
  flat:{t:'box',w:13,h:8,d:8,ko:'직사각형 13×8×8mm',en:'Bar 13×8×8 mm'},
  cy:{t:'cyl',w:13,r:5,ko:'원통 길이 13 · 지름 10mm',en:'Cylinder 13 × dia 10 mm'},
  b13:{t:'ball',r:6.5,ko:'큰 구슬 지름 13mm',en:'Large bead dia 13 mm'},
  b10:{t:'ball',r:5,ko:'작은 구슬 지름 10mm',en:'Small bead dia 10 mm'},
  tri:{t:'tri',w:13,b:13,h:13,ko:'삼각기둥 길이 13 · 단면 13×13mm',en:'Triangular prism 13, section 13×13 mm'},
  fill:{t:'cyl',w:13,r:5,ko:'자동 원통 (지름 10mm)',en:'Auto cylinder (dia 10 mm)'}}; /* 자동 채움 원통: 길이는 부족한 만큼 */
-var KEYS=['sq','flat','cy','b13','b10','tri'];
+var KEYS=['sq','sq8','flat','cy','b13','b10','tri'];
 function plen(k){var p=PARTS[k];return k==='fill'?FILL:p.t==='ball'?2*(p.r-SPEC.CUT):p.w}
 function pdep(k){var p=PARTS[k];return p.t==='ball'?2*p.r:p.t==='cyl'?2*p.r:p.t==='tri'?p.h:p.d}
 var S={wrist:16,ease:10};
