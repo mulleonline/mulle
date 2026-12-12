@@ -16,7 +16,7 @@ var css=`
 .pm-bg{position:fixed;inset:0;z-index:50;background:rgba(20,20,20,.36);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0}
 .pm-wrap{position:fixed;inset:0;z-index:51;display:flex;align-items:center;justify-content:center;perspective:1600px;pointer-events:none}
 .pm{pointer-events:auto;position:relative;width:min(1000px,calc(100vw - 48px));height:min(650px,calc(100vh - 70px));transform-style:preserve-3d;font-family:var(--mono);color:#111}
-.pm .face{position:absolute;inset:0;background:#fff;border:1px solid #111;border-radius:36px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:grid;grid-template-columns:1.1fr 1fr}
+.pm .face{position:absolute;inset:0;background:#fff;border:0;border-radius:36px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:grid;grid-template-columns:1.1fr 1fr}
 .pm .back{transform:rotateY(180deg);display:flex;flex-direction:column}
 .pm:not(.flipped) .back,.pm.flipped .front{pointer-events:none} /* 뒤에 숨은 면은 누를 수 없게 */
 .pm .sheen{position:absolute;inset:0;pointer-events:none;border-radius:36px;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.55),transparent 60%);mix-blend-mode:soft-light}
@@ -56,7 +56,7 @@ var css=`
 @media (max-width:760px){
  .pm-wrap{align-items:flex-end}
  .pm{width:100%;height:calc(100% - 40px)}
- .pm .face{border-radius:28px 28px 0 0;border-bottom:0;grid-template-columns:1fr;grid-template-rows:minmax(240px,44%) 1fr}
+ .pm .face{border-radius:28px 28px 0 0;grid-template-columns:1fr;grid-template-rows:minmax(240px,44%) 1fr}
  .pm .sheen{display:none}
  .pm .v{margin:10px}
  .pm .i{padding:4px 18px 0}
