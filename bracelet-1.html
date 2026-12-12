@@ -257,6 +257,8 @@ function pdep(k){var p=PARTS[k];return p.t==='ball'?2*p.r:p.t==='cyl'?2*p.r:p.t=
 var S={wrist:16,ease:10};
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]],HIDE=[];
 var ST={color:'#f2efe6',gloss:1,stage:1,seq:[],sel:-1};
+/* 메인 페이지 상세 팝업에서 고른 색으로 시작 (?color=#…) */
+(function(){var q=String(new URLSearchParams(location.search).get('color')||'').toLowerCase(),c=COLORS.filter(function(x){return x[1]===q})[0];if(c){ST.color=c[1];ST.gloss=c[3]}})();
 function innerLen(){return S.wrist*10+S.ease}
 function maxDep(){var m=0;ST.seq.forEach(function(k){m=Math.max(m,pdep(k))});return m||13}
 function cordLen(){return innerLen()+Math.PI*maxDep()} /* 파츠 중심이 지나는 줄 길이 = 안쪽 둘레 + π × 두께 */

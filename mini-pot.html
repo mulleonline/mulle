@@ -1803,6 +1803,7 @@ function applyHide(h){
  {const cp=PRE.find(p=>p.id===cur);if(cp&&smpHidden(cp)){const f=PRE.find(p=>p.cat===cat&&!smpHidden(p));if(f&&stage==='body'&&!custom)preset(f.id)}}
  renderPre();syncColorUI();glossLabels();
 }
+{const qc=String(new URLSearchParams(location.search).get('color')||'').toLowerCase(),b=[...document.querySelectorAll('#sw .sw')].find(x=>x.dataset.c.toLowerCase()===qc);if(b)b.click()} /* 메인 페이지 상세 팝업에서 고른 색으로 시작 (?color=#…) */
 try{const c=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(c)applyHide(c)}catch(e){}
 PATS.load(()=>{LRC.clear();if(tool==='pat'){renderPats();drawShp()}if(decos.some(d=>PATS.isPat(d.kind))){placedGrp.children.forEach(m=>{const d=decos.find(x=>x.id===m.userData.id);if(d&&PATS.isPat(d.kind)){m.geometry.dispose();m.geometry=reliefGeom(d)}})}});
 /* 다른 모드에서 불러오기를 눌러 이 페이지로 넘어왔으면 그 디자인을 이어서 불러온다 */

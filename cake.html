@@ -192,6 +192,8 @@ var TYPES=['click','candle','key'],TOPS=['straw','heart','bow','none'];
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]],HIDE=[];
 var BODY_COLOR='#f2efe6'; /* 클리커 몸통 미리보기 색 (몸통은 고르지 않아요) */
 var ST={stage:1,type:'key',top:'bow',quilt:true,dots:true,color:'#f3b6c4',gloss:0};
+/* 메인 페이지 상세 팝업에서 고른 색으로 시작 (?color=#…) */
+(function(){var q=String(new URLSearchParams(location.search).get('color')||'').toLowerCase(),c=COLORS.filter(function(x){return x[1]===q})[0];if(c){ST.color=c[1];ST.gloss=c[3]}})();
 function topOK(){return ST.top!=='bow'}                               /* 바탕·크림을 고를 수 있는지 (리본은 원래 디자인 그대로) */
 function dotsOK(){return ST.top!=='bow'&&!(ST.type!=='click'&&ST.top==='heart')}
 function opts(){return {type:ST.type,top:ST.top,quilt:topOK()?ST.quilt:false,dots:dotsOK()?ST.dots:false}}
