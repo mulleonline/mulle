@@ -80,7 +80,7 @@ if(HOVER)document.addEventListener('pointermove',function(e){var a=e.target.clos
 var THREE_P=null,MODELS={};
 function loadThree(){if(window.THREE)return Promise.resolve();if(THREE_P)return THREE_P;THREE_P=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});return THREE_P}
 function loadModel(m,u){u=u||m.model||('models/sample-'+m.id+'.bin');if(MODELS[u])return MODELS[u];
- MODELS[u]=fetch(u).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(buf){var dv=new DataView(buf),nv=dv.getUint32(0,true),nt=dv.getUint32(4,true);return {v:new Float32Array(buf,8,nv*3),f:new Uint32Array(buf,8+nv*12,nt*3)}});return MODELS[u]}
+ MODELS[u]=fetch(u,{cache:'no-cache'}).then(/* 누를 때마다 바뀐 파일인지 확인해요(안 바뀌었으면 기억해 둔 걸 그대로 써요) */function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(buf){var dv=new DataView(buf),nv=dv.getUint32(0,true),nt=dv.getUint32(4,true);return {v:new Float32Array(buf,8,nv*3),f:new Uint32Array(buf,8+nv*12,nt*3)}});return MODELS[u]}
 /* 매끈한 곳은 부드럽게, 35° 넘게 꺾인 곳은 각지게 */
 function geo(d){var v=d.v,tv=d.f,nt=tv.length/3,nv=v.length/3,fn=new Float32Array(nt*3),inc=new Array(nv),i,k;
  for(i=0;i<nt;i++){var a=tv[3*i]*3,b=tv[3*i+1]*3,c=tv[3*i+2]*3,ux=v[b]-v[a],uy=v[b+1]-v[a+1],uz=v[b+2]-v[a+2],wx=v[c]-v[a],wy=v[c+1]-v[a+1],wz=v[c+2]-v[a+2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx,l=Math.hypot(x,y,z)||1;
