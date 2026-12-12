@@ -25,7 +25,7 @@ var css=`
 .pm .v .tg{position:absolute;left:18px;top:16px;font-size:11px;letter-spacing:.08em;color:#8a8a8a;z-index:1}
 .pm .v .rot{position:absolute;left:0;right:0;bottom:18px;text-align:center;z-index:1;pointer-events:none}
 .pm .v .rot b{display:inline-block;border:1px solid #bbb;border-radius:20px;padding:4px 12px;font-weight:400;font-size:11px;color:#555;background:#fff}
-.pm .v .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#8a8a8a;letter-spacing:.06em}
+.pm .v .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#8a8a8a;letter-spacing:.06em}.pm .v .ld .poster{width:100%;aspect-ratio:1/1;object-fit:contain;display:block}
 .pm .i{padding:30px 30px 24px 14px;display:flex;flex-direction:column;gap:16px;overflow:auto;min-height:0}
 .pm .x{position:absolute;right:18px;top:16px;width:38px;height:38px;border:1px solid #111;border-radius:50%;background:#fff;color:#111;font-size:16px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
 .pm h2{font-size:20px;font-weight:500;letter-spacing:.04em;margin:6px 48px 0 0}
@@ -109,17 +109,26 @@ function Viewer(box){var V={yaw:-.5,pit:.42,dist:1,spin:true,need:true,alive:tru
   var w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;V.r.setSize(w,h,false);V.cam.aspect=w/h;V.cam.updateProjectionMatrix();
   var d=V.R/Math.sin(15*Math.PI/180)*.98*V.dist/Math.min(1,V.cam.aspect),c=V.c;
   V.cam.position.set(c.x+Math.sin(V.yaw)*Math.cos(V.pit)*d,c.y-Math.cos(V.yaw)*Math.cos(V.pit)*d,c.z+Math.sin(V.pit)*d);V.cam.lookAt(c);V.r.render(V.s,V.cam)})(0);
+ /* 닫을 때: 처음 각도·거리로 부드럽게 돌아가서 메인 카드 사진과 같은 모습으로 들어가요 */
+ V.home=function(ms){V.spin=false;var y0=V.yaw,p0=V.pit,d0=V.dist,y1=-.5+Math.round((y0+.5)/(2*Math.PI))*2*Math.PI,t0=performance.now();
+  (function st(){var k=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-k,3);V.yaw=y0+(y1-y0)*e;V.pit=p0+(.42-p0)*e;V.dist=d0+(1-d0)*e;V.need=true;if(k<1&&V.alive)requestAnimationFrame(st)})()};
  V.kill=function(){V.alive=false;try{V.r.dispose();V.r.forceContextLoss()}catch(e){}};return V}
 
 /* ---- 팝업 ---- */
 var cur=null;
+/* 3D 칸이 메인 카드 사진 자리에 딱 맞도록: 팝업을 얼마나 옮기고 줄일지(T), 앞면을 3D 칸만 남게 자를 모양(cl) */
+function morph(pm,im){pm.style.transform='none';var F=pm.getBoundingClientRect(),v=pm.querySelector('.front .v'),C=im&&im.isConnected?im.getBoundingClientRect():null;
+ if(!v||!C||!C.width||!F.width)return null;var V=v.getBoundingClientRect(),q=Math.min(V.width,V.height),qx=V.left+V.width/2,qy=V.top+V.height/2,fx=F.left+F.width/2,fy=F.top+F.height/2,s=C.width/q,
+ dx=C.left+C.width/2-fx-s*(qx-fx),dy=C.top+C.height/2-fy-s*(qy-fy),R=parseFloat(getComputedStyle(im).borderTopLeftRadius)||0;
+ return {T:'translate('+dx+'px,'+dy+'px) scale('+s+')',cl:'inset('+(qy-q/2-F.top)+'px '+(F.right-qx-q/2)+'px '+(F.bottom-qy-q/2)+'px '+(qx-q/2-F.left)+'px round '+(R/s)+'px)',
+  full:'inset(0px 0px 0px 0px round '+(MOB()?'28px 28px 0px 0px':'36px')+')'}}
 function stagger(root,dir){root.querySelectorAll('.st>*').forEach(function(el,i){el.animate(dir>0?[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}]:[{opacity:1},{opacity:0}],{duration:dir>0?420:150,delay:dir>0?160+i*50:0,easing:EASE,fill:'forwards'})})}
 function open(a,m){var D=MKPOP.data(),L=D.lang==='en'?'en':'ko',t=TX[L],det=(D.detail||{})[m.id]||{},price=D.prices[m.id]?MULLE.money(D.prices[m.id],'en'):'',
   hide=D.hiddenColors||[],cols=COLORS.filter(function(c){return hide.indexOf(c[0])<0});if(!cols.length)cols=COLORS.slice(0,1);
  var desc=L==='en'?(det.de||det.dk||''):(det.dk||''),tags=(L==='en'?(det.te&&det.te.length?det.te:det.tk):det.tk)||[],imgs=det.imgs||[],col=cols[0];
  function guide(){var g=m.guide&&(m.guide[L]||m.guide.ko);if(!g||!g.length)return '';return '<div><div class="gd ttl">'+esc(t.how)+'</div><ol class="gd">'+g.map(function(x,i){return '<li><b>0'+(i+1)+' / '+esc(x[0])+'</b><span>'+esc(x[1])+'</span></li>'}).join('')+'</ol></div>'}
  var bg=document.createElement('div');bg.className='pm-bg';var w=document.createElement('div');w.className='pm-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',L==='en'?m.en:m.ko);
- w.innerHTML='<div class="pm"><div class="face front"><div class="v"><span class="tg">3D</span><div class="ld">…</div><div class="rot"><b>⟲ '+esc(t.drag)+'</b></div></div>'+
+ w.innerHTML='<div class="pm"><div class="face front"><div class="v"><span class="tg">3D</span><div class="ld"><img class="poster" alt="" src="'+esc(m.img)+'"></div><div class="rot"><b>⟲ '+esc(t.drag)+'</b></div></div>'+
   '<div class="i st"><h2>'+esc(L==='en'?m.en:m.ko)+'</h2>'+(price?'<div class="pr">'+esc(price)+'</div>':'')+(tags.length?'<div class="chips">'+tags.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+
   (desc?'<p class="ds">'+esc(desc)+'</p>':'')+(m.id==='designer'?'<div class="cl"><span class="lb">'+esc(t.smp)+'</span><div class="sp sps"></div><div class="sp shp"></div></div>':'')+'<div class="cl"><span class="lb">'+esc(t.color)+'</span><div class="sws"></div><span class="cn"></span></div><button class="flip" type="button">'+esc(t.imgs)+' ↻</button>'+guide()+'<a class="go" href="#">'+esc(t.start)+'</a></div><div class="sheen"></div><button class="x" type="button" aria-label="'+esc(t.close)+'">✕</button></div>'+
   '<div class="face back"><div class="bi st">'+(imgs.length?'<h3>'+esc(t.back)+'</h3><div class="ph">'+imgs.map(function(f){return '<button type="button" data-f="'+esc(f)+'"><img loading="lazy" alt="" src="'+esc(img(f,600))+'"></button>'}).join('')+'</div>':'<div style="flex:1"></div>')+
@@ -140,13 +149,14 @@ function open(a,m){var D=MKPOP.data(),L=D.lang==='en'?'en':'ko',t=TX[L],det=(D.d
  cn.textContent=(L==='ko'?col[2]:col[0])+' · '+(col[3]?t.glossy:t.matte);smpUI();link();
  var im=a.querySelector('.img');im.style.transform='';cur={a:a,im:im,id:m.id,bg:bg,w:w,pm:pm,flipped:false,V:null};im.style.visibility='hidden';
  /* 누른 카드 자리에서 커지며 열기 (FLIP) */
- var r=im.getBoundingClientRect(),f=pm.getBoundingClientRect(),dx=(r.left+r.width/2)-(f.left+f.width/2),dy=(r.top+r.height/2)-(f.top+f.height/2),sx=r.width/f.width,sy=r.height/f.height;
- pm.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'},{transform:'none'}],{duration:620,easing:SPRING});
- pm.querySelectorAll('.face').forEach(function(fc){fc.animate([{borderRadius:(50/sx)+'px / '+(50/sy)+'px'},{borderRadius:MOB()?'28px 28px 0 0':'36px'}],{duration:620,easing:SPRING})});
+ /* 카드 사진이 3D 칸으로 커지고, 설명 칸은 뒤따라 펼쳐져요 */
+ var M=morph(pm,im);
+ if(M){pm.animate([{transform:M.T},{transform:'none'}],{duration:640,easing:SPRING});
+  pm.querySelector('.front').animate([{clipPath:M.cl},{clipPath:M.full}],{duration:560,delay:110,easing:EASE,fill:'backwards'})}
  bg.animate([{opacity:0},{opacity:1}],{duration:320,fill:'forwards'});stagger(pm.querySelector('.front'),1);
  /* 3D */
  var box=w.querySelector('.v'),ld=w.querySelector('.ld'),me=cur;
- loadThree().then(function(){return loadModel(m,smp?smpUrl():null)}).then(function(d){if(me!==cur)return;var V=Viewer(box);if(!V){ld.textContent=t.noGL;return}cur.V=V;V.set(d,col);ld.remove()}).catch(function(){if(me!==cur)return;ld.innerHTML='<img alt="" src="'+esc(m.img)+'" style="width:78%;height:auto">'});
+ loadThree().then(function(){return loadModel(m,smp?smpUrl():null)}).then(function(d){if(me!==cur)return;var V=Viewer(box);if(!V){ld.textContent=t.noGL;return}cur.V=V;V.set(d,col);ld.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'}).onfinish=function(){ld.remove()}}).catch(function(){if(me!==cur)return;ld.innerHTML='<img alt="" src="'+esc(m.img)+'" style="width:78%;height:auto">'});
  /* 포인터 따라 살짝 기울고 빛이 움직여요 (마우스가 있는 화면만) */
  if(HOVER)w.addEventListener('pointermove',function(ev){if(!cur||cur.busy||cur.flipped||ev.target.closest('.v'))return; /* 뒤집힌 면은 기울이지 않아요 (뒷면 버튼이 마우스 아래서 흔들려 깜박이지 않게) */var b=pm.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width,y=(ev.clientY-b.top)/b.height;
   pm.querySelectorAll('.sheen').forEach(function(s){s.style.setProperty('--mx',x*100+'%');s.style.setProperty('--my',y*100+'%')});pm.style.transform='rotateY('+((cur.flipped?180:0)+(x-.5)*5)+'deg) rotateX('+(-(y-.5)*4)+'deg)'});
@@ -160,9 +170,17 @@ function flip(){if(!cur)return;var pm=cur.pm,from=cur.flipped?180:0,to=from+180;
  cur.busy=true;var c0=cur;pm.animate([{transform:'rotateY('+from+'deg) scale(1)'},{transform:'rotateY('+(from+90)+'deg) scale(.94)',offset:.5},{transform:'rotateY('+to+'deg) scale(1)'}],{duration:760,easing:'cubic-bezier(.45,.05,.2,1)'}).onfinish=function(){c0.busy=false};
  if(cur.flipped)stagger(pm.querySelector('.back'),1)}
 /* 닫기: 원래 카드 자리로 줄어들며 */
-function close(fromPop){if(!cur)return;var c=cur;cur=null;/* 새로고침 직후 가격이 도착하면 메인 카드가 다시 그려져요: 지금 화면에 있는 카드를 다시 찾아서 그쪽으로 돌아가요 */if(!c.im.isConnected){var na=c.id&&document.querySelector('a.card.mk[data-id="'+c.id+'"]'),ni=na&&na.querySelector('.img');if(ni){c.a=na;c.im=ni;ni.style.visibility='hidden'}}var r=c.im.getBoundingClientRect(),f=c.pm.getBoundingClientRect(),dx=(r.left+r.width/2)-(f.left+f.width/2),dy=(r.top+r.height/2)-(f.top+f.height/2),sx=r.width/f.width,sy=r.height/f.height;
- c.pm.style.transform='none';stagger(c.pm,-1);c.bg.animate([{opacity:1},{opacity:0}],{duration:360,fill:'forwards'});
- var ok=c.im.isConnected&&r.width>0,rf=c.flipped?' rotateY(180deg)':'';var an=ok?c.pm.animate([{transform:(c.flipped?'rotateY(180deg)':'none')},{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'+rf}],{duration:420,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}):c.pm.animate([{transform:(c.flipped?'rotateY(180deg)':'none'),opacity:1},{transform:'scale(.9)'+rf,opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});
+function close(fromPop){if(!cur)return;var c=cur;cur=null;/* 새로고침 직후 가격이 도착하면 메인 카드가 다시 그려져요: 지금 화면에 있는 카드를 다시 찾아서 그쪽으로 돌아가요 */if(!c.im.isConnected){var na=c.id&&document.querySelector('a.card.mk[data-id="'+c.id+'"]'),ni=na&&na.querySelector('.img');if(ni){c.a=na;c.im=ni;ni.style.visibility='hidden'}}
+ stagger(c.pm,-1);c.bg.animate([{opacity:1},{opacity:0}],{duration:360,fill:'forwards'});
+ var M=c.flipped?null:morph(c.pm,c.im),an,E2='cubic-bezier(.5,0,.2,1)';
+ if(M&&c.V)c.V.home(380);
+ if(M){/* 설명 칸이 먼저 빨리 접히고, 3D 칸이 카드 사진 자리에 맞춰 들어가요 */
+  c.pm.querySelector('.front').animate([{clipPath:M.full},{clipPath:M.cl}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  an=c.pm.animate([{transform:'none'},{transform:M.T}],{duration:480,easing:E2,fill:'forwards'});
+  c.pm.animate([{opacity:1},{opacity:0}],{duration:120,delay:360,fill:'forwards'});setTimeout(function(){c.im.style.visibility=''},360)}
+ else{var r=c.im.getBoundingClientRect(),f=c.pm.getBoundingClientRect(),dx=(r.left+r.width/2)-(f.left+f.width/2),dy=(r.top+r.height/2)-(f.top+f.height/2),sx=r.width/f.width,sy=r.height/f.height,ok=c.im.isConnected&&r.width>0,rf=c.flipped?' rotateY(180deg)':'';
+  an=ok?c.pm.animate([{transform:(c.flipped?'rotateY(180deg)':'none')},{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'+rf}],{duration:420,easing:E2,fill:'forwards'})
+  :c.pm.animate([{transform:(c.flipped?'rotateY(180deg)':'none'),opacity:1},{transform:'scale(.9)'+rf,opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'})}
  an.onfinish=function(){c.im.style.visibility='';if(c.V)c.V.kill();c.bg.remove();c.w.remove()};
  if(!fromPop){try{if(history.state&&history.state.mkpop)history.back()}catch(e){}}
  try{c.a.focus({preventScroll:true})}catch(e){}}
