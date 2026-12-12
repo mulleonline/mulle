@@ -132,6 +132,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 .oi{position:relative;border:1px solid transparent;border-radius:8px;background:none;padding:2px;cursor:pointer;line-height:0}
 .oi img{display:block;height:44px;width:auto}
 .oi[aria-pressed="true"]{border-color:var(--ink)}
+.oi:not(.fill){cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.oi.drag{opacity:.25}.oi-ghost{opacity:.92;background:var(--bg);border-color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:grabbing} /* 끌어서 순서 바꾸기 */
 .oi.fill{border:1.5px dashed var(--mute);cursor:default;display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}.oi.fill small{font-size:10px;color:var(--mute);white-space:nowrap}
 .oi .rm{position:absolute;top:-26px;left:50%;transform:translateX(-50%);min-height:22px;padding:0 9px;font-size:11px;white-space:nowrap;background:var(--ink);color:var(--bg);border:0;border-radius:999px;line-height:22px;cursor:pointer}
 .lnw{position:relative;height:110px}
@@ -218,9 +219,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <script src="common.js"></script>
 <script src="bracelet-common.js"></script>
 <script>
-var T={ko:{home:'← 만들기',st1:'01 / 사이즈',st2:'02 / 파츠 끼우기',st3:'03 / 미리보기',tag3:'3D 보기',tagP:'위에서 본 모습',tagO:'끼운 순서 · 눌러서 고르기',ordE:'아직 끼운 파츠가 없어요. 왼쪽에서 파츠를 골라 주세요.',
+var T={ko:{home:'← 만들기',st1:'01 / 사이즈',st2:'02 / 파츠 끼우기',st3:'03 / 미리보기',tag3:'3D 보기',tagP:'위에서 본 모습',tagO:'끼운 순서 · 눌러서 고르기 · 끌어서 옮기기',ordE:'아직 끼운 파츠가 없어요. 왼쪽에서 파츠를 골라 주세요.',
  h1:'손목 둘레',lWr:'둘레',hE:'여유',lEz:'여유',next:'다음 단계 (파츠 끼우기)',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',prev3:'← 파츠 끼우기로 돌아가기',next2:'다음 단계 (미리보기)',
- hPk:'파츠 고르기',rnd:'랜덤',lRndV:'랜덤 정도',rndW:['규칙적','보통','자유롭게'],rndT:'줄 길이에 맞게 파츠를 골고루 자동으로 끼워요',noFit:'넣으면 줄 길이를 넘어요',hIn:'끼운 파츠',nIn:'끼운 순서에서 파츠를 누르면 골라지고, 뺄 수 있어요.',rmSel:'선택한 파츠 빼기',clrAll:'전체 비우기',
+ hPk:'파츠 고르기',rnd:'랜덤',lRndV:'랜덤 정도',rndW:['규칙적','보통','자유롭게'],rndT:'줄 길이에 맞게 파츠를 골고루 자동으로 끼워요',noFit:'넣으면 줄 길이를 넘어요',hIn:'끼운 파츠',nIn:'끼운 순서에서 파츠를 누르면 골라지고, 뺄 수 있어요. 파츠를 끌어서 순서를 바꿀 수 있어요. 휴대폰에서는 꾹 누른 채로 끌면 돼요. 마지막 자동 원통은 옮길 수 없어요.',rmSel:'선택한 파츠 빼기',clrAll:'전체 비우기',
  hSum:'구성',cap:'3D 화면 캡처',capOk:'3D 화면을 이미지로 저장했어요.',capNo:'캡처에 실패했어요.',capHold:'이미지를 길게 눌러 저장하세요.',capCancel:'저장을 취소했어요.',
  hC:'색상·재질',glossy:'유광',matte:'무광',ease:function(v){return (v/10).toFixed(1)+'cm'},bad:'둘레는 10~30cm 사이로 입력해 주세요.',
  nWr:'손목 둘레를 재서 입력해 주세요. 다음 단계에서도 바꿀 수 있어요.',
@@ -231,9 +232,9 @@ var T={ko:{home:'← 만들기',st1:'01 / 사이즈',st2:'02 / 파츠 끼우기'
  cnt:'파츠',pcs:'개',len:'줄 길이',inner:'안쪽 둘레',hole:'줄 구멍',holeV:'지름 '+'2.4mm (줄 방향으로 관통)',edge:'모서리 둥글기',col:'색상',
  cClr:'끼운 파츠를 모두 뺄까요?',no:'취소',yes:'모두 빼기',sel:function(i){return i+'번 파츠 선택됨'},rmX:'빼기 ×',noGL:'이 브라우저에서는 3D 보기를 열 수 없어요.',
  gd:[[0,5,'0.5cm 미만','아주 타이트해요. 손목에 꽉 끼어 답답할 수 있어요.'],[5,10,'0.5~1cm','손목에 붙는 타이트한 핏이에요. 얇은 체인이나 끈 팔찌에 많이 써요.'],[10,15,'1~1.5cm','가장 흔한 기본 핏이에요. 살짝 움직이지만 흘러내리진 않아요.'],[15,26,'1.5~2.5cm','헐렁하게 흘러내리는 핏이에요. 손목을 돌릴 때 같이 돌아가요.'],[26,99,'2.5cm 초과','아주 헐렁해요. 손이 쉽게 빠지고 많이 흘러내려요.']]},
-en:{home:'← Make',st1:'01 / Size',st2:'02 / Stringing',st3:'03 / Preview',tag3:'3D view',tagP:'Top view',tagO:'Stringing order · tap to select',ordE:'No parts yet. Pick parts on the left.',
+en:{home:'← Make',st1:'01 / Size',st2:'02 / Stringing',st3:'03 / Preview',tag3:'3D view',tagP:'Top view',tagO:'Stringing order · tap to select · drag to reorder',ordE:'No parts yet. Pick parts on the left.',
  h1:'Wrist size',lWr:'Circumference',hE:'Ease',lEz:'Ease',next:'Next step (string parts)',lib:'My library',save:'Save',order:'Request to make',prev:'← Back to Size',prev3:'← Back to Stringing',next2:'Next step (preview)',
- hPk:'Pick parts',rnd:'Random',lRndV:'Randomness',rndW:['Regular','Medium','Free'],rndT:'Automatically strings a balanced mix of parts to fit the cord',noFit:'would be longer than the cord',hIn:'Strung parts',nIn:'Tap a part in the stringing order to select it and remove it.',rmSel:'Remove selected part',clrAll:'Remove all',
+ hPk:'Pick parts',rnd:'Random',lRndV:'Randomness',rndW:['Regular','Medium','Free'],rndT:'Automatically strings a balanced mix of parts to fit the cord',noFit:'would be longer than the cord',hIn:'Strung parts',nIn:'Tap a part in the stringing order to select it and remove it. Drag a part to change the order; on a phone, press and hold, then drag. The auto cylinder at the end can\'t be moved.',rmSel:'Remove selected part',clrAll:'Remove all',
  hSum:'Build',cap:'Capture 3D view',capOk:'Saved the 3D view as an image.',capNo:'Capture failed.',capHold:'Press and hold the image to save it.',capCancel:'Save cancelled.',
  hC:'Color',glossy:'Glossy',matte:'Matte',ease:function(v){return (v/10).toFixed(1)+' cm'},bad:'Please enter a circumference between 10 and 30 cm.',
  nWr:'Measure your wrist and enter it here. You can still change it in the next step.',
@@ -367,8 +368,8 @@ function render(){var t=T[L],st=state();document.documentElement.lang=L;
  var pal=$('pal');pal.innerHTML='';KEYS.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='btn';b.title=PARTS[k][L]||PARTS[k].ko;b.setAttribute('aria-label',b.title);var im=document.createElement('img');im.alt='';im.src=icon(k);b.appendChild(im);var fit=canAdd(k);b.disabled=!fit;if(!fit)b.title+=' — '+t.noFit;b.onclick=function(){if(!canAdd(k))return;ST.seq.push(k);ST.sel=-1;render()};pal.appendChild(b)});
  $('rnd').title=t.rndT;$('rnd').onclick=randomSeq;$('rndV').value=RNDV;$('oRndV').textContent=t.rndW[RNDV/50];
  /* 끼운 순서 */
- var ol=$('ordL');ol.innerHTML='';ol.setAttribute('data-e',t.ordE);ST.seq.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.className='oi';b.setAttribute('aria-pressed',String(i===ST.sel));b.setAttribute('aria-label',(i+1)+'. '+(PARTS[k][L]||PARTS[k].ko));var im=document.createElement('img');im.alt='';im.src=icon(k);b.appendChild(im);
-  b.onclick=function(e){if(e.target.classList.contains('rm')){rm(i);return}ST.sel=ST.sel===i?-1:i;render()};if(i===ST.sel){var x=document.createElement('span');x.className='rm';x.textContent=t.rmX;b.appendChild(x)}ol.appendChild(b)});
+ var ol=$('ordL');ol.innerHTML='';ol.setAttribute('data-e',t.ordE);ST.seq.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.className='oi';b.setAttribute('aria-pressed',String(i===ST.sel));b.setAttribute('aria-label',(i+1)+'. '+(PARTS[k][L]||PARTS[k].ko));b.dataset.i=i;var im=document.createElement('img');im.alt='';im.draggable=false;im.src=icon(k);b.appendChild(im);
+  b.onclick=function(e){if(OSKIP)return;if(e.target.classList.contains('rm')){rm(i);return}ST.sel=ST.sel===i?-1:i;render()};if(i===ST.sel){var x=document.createElement('span');x.className='rm';x.textContent=t.rmX;b.appendChild(x)}ol.appendChild(b)});
  if(FILL){var fb=document.createElement('span');fb.className='oi fill';fb.title=t.fillT(FILL);fb.setAttribute('aria-label',fb.title);var fi=document.createElement('img');fi.alt='';fi.src=icon('fill');fb.appendChild(fi);var fl=document.createElement('small');fl.textContent=t.fillS(FILL);fb.appendChild(fl);ol.appendChild(fb)}
  $('rmSel').disabled=ST.sel<0;$('clrAll').disabled=!ST.seq.length;
  /* 길이 안내 */
@@ -479,6 +480,33 @@ $('prev').onclick=function(){ST.stage=1;render()};
 $('next2').onclick=function(){if(!state().ok)return;ST.stage=3;ST.sel=-1;V.dist=1;render()};
 $('prev3').onclick=function(){ST.stage=2;render()};
 $('rmSel').onclick=function(){rm(ST.sel)};
+/* 끼운 순서: 파츠를 끌어서 순서를 바꿔요. 마우스는 바로 끌고, 손가락은 꾹 누른 뒤 끌어요(그냥 밀면 목록이 옆으로 넘어가요). 자동 원통은 항상 맨 끝이라 옮길 수 없어요 */
+var OSKIP=false;
+(function(){var ol=$('ordL'),D=null;
+ function its(){return [].slice.call(ol.querySelectorAll('.oi:not(.fill):not(.oi-ghost)'))}
+ function start(){var b=D.b,r=b.getBoundingClientRect(),g=b.cloneNode(true),x=g.querySelector('.rm');if(x)x.remove();g.className='oi oi-ghost';g.removeAttribute('aria-pressed');
+  g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;margin:0;pointer-events:none;z-index:60';document.body.appendChild(g);
+  D.g=g;D.ox=D.x-r.left;D.oy=D.y-r.top;D.on=true;b.classList.add('drag');var rx=b.querySelector('.rm');if(rx)rx.style.visibility='hidden'}
+ function move(x,y){D.g.style.left=(x-D.ox)+'px';D.g.style.top=(y-D.oy)+'px';
+  /* 손가락·마우스보다 앞(윗줄이거나 같은 줄에서 왼쪽)에 있는 파츠 개수 = 들어갈 자리 */
+  var o=its().filter(function(e){return e!==D.b}),n=0;o.forEach(function(e){var r=e.getBoundingClientRect();if(r.bottom<y-2||(y>=r.top-6&&y<=r.bottom+6&&r.left+r.width/2<x))n++});
+  var ref=n<o.length?o[n]:(ol.querySelector('.oi.fill')||null);if(ref!==D.b.nextSibling)ol.insertBefore(D.b,ref);
+  var R=ol.getBoundingClientRect();if(ol.scrollWidth>ol.clientWidth){if(x<R.left+36)ol.scrollLeft-=10;else if(x>R.right-36)ol.scrollLeft+=10}}
+ function end(){var ord=its().map(function(e){return +e.dataset.i}),i0=D.i;D.g.remove();D.b.classList.remove('drag');D=null;
+  OSKIP=true;setTimeout(function(){OSKIP=false},0);
+  if(ord.some(function(v,k){return v!==k})){ST.seq=ord.map(function(i){return ST.seq[i]});ST.sel=ord.indexOf(i0)}else ST.sel=i0; /* 옮긴 파츠가 골라진 채로 보여요 */
+  render()}
+ ol.addEventListener('dragstart',function(e){e.preventDefault()});
+ ol.addEventListener('pointerdown',function(e){var b=e.target.closest('.oi');if(!b||b.classList.contains('fill')||e.target.classList.contains('rm')||e.button>0||D)return;
+  D={b:b,i:+b.dataset.i,x:e.clientX,y:e.clientY,id:e.pointerId,m:e.pointerType==='mouse',on:false};
+  if(!D.m)D.lp=setTimeout(function(){if(D&&!D.on){start();try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}}},320)});
+ document.addEventListener('pointermove',function(e){if(!D||e.pointerId!==D.id)return;
+  if(!D.on){var d=Math.hypot(e.clientX-D.x,e.clientY-D.y);if(D.m){if(d>5)start()}else if(d>8){clearTimeout(D.lp);D=null;return}}
+  if(D&&D.on){e.preventDefault();move(e.clientX,e.clientY)}});
+ ol.addEventListener('touchmove',function(e){if(D&&D.on)e.preventDefault()},{passive:false}); /* 끄는 동안은 목록이 스크롤되지 않게 */
+ ol.addEventListener('contextmenu',function(e){if(D)e.preventDefault()});
+ function up(e){if(!D||e.pointerId!==D.id)return;clearTimeout(D.lp);if(D.on)end();else D=null}
+ document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
 $('clrAll').onclick=function(){askYN(T[L].cClr,T[L].no,T[L].yes).then(function(y){if(y){ST.seq=[];ST.sel=-1;render()}})};
 $('libBtn').onclick=openLib;$('saveBtn').onclick=openSave;$('order').onclick=openOrder;
 document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;L=b.getAttribute('data-l');MULLE.setLang(L);render()});
