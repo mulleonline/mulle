@@ -1,12 +1,14 @@
 /* Mulle! 메인 페이지 — 만들기 상세 팝업
    만들기 카드를 누르면 그 카드 자리에서 커지며 열리는 창: 3D 샘플(돌려 보기 · 색 바꾸기) · 이름 · 가격 · 종류 표시 · 설명 · 만들기 시작
    「제품 이미지 보기」를 누르면 카드가 뒤집히며 관리자가 올린 제품 이미지가 나와요 (없으면 빈 화면).
-   필요한 것: common.js(MULLE), makes.js(MULLE_MAKES), index.html이 넘겨 주는 MKPOP.data() = {lang, prices, detail, hiddenColors}
+   필요한 것: common.js(MULLE), makes.js(MULLE_MAKES), index.html이 넘겨 주는 MKPOP.data() = {lang, prices, detail, hiddenColors, hiddenSamples}
+   디자이너 화분은 샘플(경사형·직선형·볼록형·립형 × 원형·사각형)을 골라 볼 수 있어요: models/sample-designer-<샘플>[_sq].bin
    3D 모델: models/sample-<이름표>.bin (꼭짓점·삼각형 묶음, z가 위). three.js는 처음 열 때 불러와요. */
 (function(){
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]];
-var TX={ko:{drag:'끌어서 돌려 보세요',imgs:'제품 이미지 보기',front:'앞면으로',back:'제품 이미지',start:'만들기 시작',close:'닫기',color:'색상',glossy:'유광',matte:'무광',noGL:'이 브라우저에서는 3D를 볼 수 없어요'},
- en:{drag:'Drag to rotate',imgs:'See product images',front:'Back to front',back:'Product images',start:'Start making',close:'Close',color:'Color',glossy:'Glossy',matte:'Matte',noGL:'3D is not available in this browser'}};
+var SMP=[['pot1','경사형','Tapered'],['pot2','직선형','Straight'],['pot3','볼록형','Bulging'],['pot4','립형','Rim']],SHP=[['round','원형','Round'],['sq','사각형','Square']]; /* 디자이너 화분 샘플 (mini-pot.html의 PRE와 같은 이름) */
+var TX={ko:{how:'만드는 과정',smp:'샘플',drag:'끌어서 돌려 보세요',imgs:'제품 이미지 보기',front:'앞면으로',back:'제품 이미지',start:'만들기 시작',close:'닫기',color:'색상',glossy:'유광',matte:'무광',noGL:'이 브라우저에서는 3D를 볼 수 없어요'},
+ en:{how:'How it works',smp:'Sample',drag:'Drag to rotate',imgs:'See product images',front:'Back to front',back:'Product images',start:'Start making',close:'Close',color:'Color',glossy:'Glossy',matte:'Matte',noGL:'3D is not available in this browser'}};
 var css=`
 #grid a.card.mk{perspective:900px}
 #grid a.card.mk .img{transition:transform .35s cubic-bezier(.2,.9,.3,1.2),box-shadow .35s,background .15s;will-change:transform}
@@ -35,8 +37,12 @@ var css=`
 .pm .sw{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0;transition:transform .2s}
 .pm .sw:hover{transform:scale(1.12)}.pm .sw[aria-pressed="true"]{outline:2px solid #111;outline-offset:3px}
 .pm .cn{font-size:11px;color:#555;letter-spacing:.04em}
+.pm .sp{display:flex;gap:6px;flex-wrap:wrap}.pm .sp button{border:1px solid #111;border-radius:20px;background:#fff;color:#111;padding:5px 11px;font:inherit;font-size:11px;cursor:pointer;transition:background .15s,color .15s}
+.pm .sp button:hover{background:#efefef}.pm .sp button[aria-pressed="true"]{background:#111;color:#fff}.pm .sp+.sp{margin-top:-2px}
 .pm .flip{align-self:flex-start;border:1px solid #111;border-radius:22px;background:#fff;color:#111;padding:8px 14px;font-size:12px;cursor:pointer;letter-spacing:.04em;font-family:inherit}
 .pm .flip:hover{background:#111;color:#fff}
+.pm .gd{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:12px;line-height:1.65;color:#333}
+.pm .gd li{display:flex;flex-direction:column;gap:1px}.pm .gd b{font-weight:500;color:#111;white-space:nowrap}.pm .gd.ttl{font-size:11px;letter-spacing:.08em;color:#8a8a8a;margin-top:2px}
 .pm .go{margin-top:auto;display:block;text-align:center;background:#efefef;color:#111;border:0;border-radius:999px;padding:14px;font-size:13px;letter-spacing:.08em;text-decoration:none;cursor:pointer;transition:background .2s,transform .35s cubic-bezier(.2,.9,.3,1.3)}
 .pm .go:hover,.pm .go:focus-visible{background:#b1f2d6;transform:scale(1.035)}
 .pm .bi{padding:28px 30px;display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
@@ -73,7 +79,7 @@ if(HOVER)document.addEventListener('pointermove',function(e){var a=e.target.clos
 /* ---- 3D 보기 ---- */
 var THREE_P=null,MODELS={};
 function loadThree(){if(window.THREE)return Promise.resolve();if(THREE_P)return THREE_P;THREE_P=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});return THREE_P}
-function loadModel(m){var u=m.model||('models/sample-'+m.id+'.bin');if(MODELS[u])return MODELS[u];
+function loadModel(m,u){u=u||m.model||('models/sample-'+m.id+'.bin');if(MODELS[u])return MODELS[u];
  MODELS[u]=fetch(u).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(buf){var dv=new DataView(buf),nv=dv.getUint32(0,true),nt=dv.getUint32(4,true);return {v:new Float32Array(buf,8,nv*3),f:new Uint32Array(buf,8+nv*12,nt*3)}});return MODELS[u]}
 /* 매끈한 곳은 부드럽게, 35° 넘게 꺾인 곳은 각지게 */
 function geo(d){var v=d.v,tv=d.f,nt=tv.length/3,nv=v.length/3,fn=new Float32Array(nt*3),inc=new Array(nv),i,k;
@@ -101,7 +107,7 @@ function Viewer(box){var V={yaw:-.5,pit:.42,dist:1,spin:true,need:true,alive:tru
  V.color=function(c){if(V.mesh){V.mesh.material.dispose();V.mesh.material=mat(c);V.need=true}};
  (function loop(t){if(!V.alive)return;requestAnimationFrame(loop);var dt=Math.min(50,t-(last||t));last=t;if(V.spin&&V.mesh){V.yaw+=dt*.00035;V.need=true}if(!V.need||!V.mesh)return;V.need=false;
   var w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;V.r.setSize(w,h,false);V.cam.aspect=w/h;V.cam.updateProjectionMatrix();
-  var d=V.R/Math.sin(15*Math.PI/180)*1.12*V.dist/Math.min(1,V.cam.aspect),c=V.c;
+  var d=V.R/Math.sin(15*Math.PI/180)*.98*V.dist/Math.min(1,V.cam.aspect),c=V.c;
   V.cam.position.set(c.x+Math.sin(V.yaw)*Math.cos(V.pit)*d,c.y-Math.cos(V.yaw)*Math.cos(V.pit)*d,c.z+Math.sin(V.pit)*d);V.cam.lookAt(c);V.r.render(V.s,V.cam)})(0);
  V.kill=function(){V.alive=false;try{V.r.dispose();V.r.forceContextLoss()}catch(e){}};return V}
 
@@ -111,17 +117,27 @@ function stagger(root,dir){root.querySelectorAll('.st>*').forEach(function(el,i)
 function open(a,m){var D=MKPOP.data(),L=D.lang==='en'?'en':'ko',t=TX[L],det=(D.detail||{})[m.id]||{},price=D.prices[m.id]?MULLE.money(D.prices[m.id],'en'):'',
   hide=D.hiddenColors||[],cols=COLORS.filter(function(c){return hide.indexOf(c[0])<0});if(!cols.length)cols=COLORS.slice(0,1);
  var desc=L==='en'?(det.de||det.dk||''):(det.dk||''),tags=(L==='en'?(det.te&&det.te.length?det.te:det.tk):det.tk)||[],imgs=det.imgs||[],col=cols[0];
+ function guide(){var g=m.guide&&(m.guide[L]||m.guide.ko);if(!g||!g.length)return '';return '<div><div class="gd ttl">'+esc(t.how)+'</div><ol class="gd">'+g.map(function(x,i){return '<li><b>0'+(i+1)+' / '+esc(x[0])+'</b><span>'+esc(x[1])+'</span></li>'}).join('')+'</ol></div>'}
  var bg=document.createElement('div');bg.className='pm-bg';var w=document.createElement('div');w.className='pm-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',L==='en'?m.en:m.ko);
  w.innerHTML='<div class="pm"><div class="face front"><div class="v"><span class="tg">3D</span><div class="ld">…</div><div class="rot"><b>⟲ '+esc(t.drag)+'</b></div></div>'+
   '<div class="i st"><h2>'+esc(L==='en'?m.en:m.ko)+'</h2>'+(price?'<div class="pr">'+esc(price)+'</div>':'')+(tags.length?'<div class="chips">'+tags.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+
-  (desc?'<p class="ds">'+esc(desc)+'</p>':'')+'<div class="cl"><span class="lb">'+esc(t.color)+'</span><div class="sws"></div><span class="cn"></span></div><button class="flip" type="button">'+esc(t.imgs)+' ↻</button><a class="go" href="#">'+esc(t.start)+'</a></div><div class="sheen"></div><button class="x" type="button" aria-label="'+esc(t.close)+'">✕</button></div>'+
+  (desc?'<p class="ds">'+esc(desc)+'</p>':'')+(m.id==='designer'?'<div class="cl"><span class="lb">'+esc(t.smp)+'</span><div class="sp sps"></div><div class="sp shp"></div></div>':'')+'<div class="cl"><span class="lb">'+esc(t.color)+'</span><div class="sws"></div><span class="cn"></span></div><button class="flip" type="button">'+esc(t.imgs)+' ↻</button>'+guide()+'<a class="go" href="#">'+esc(t.start)+'</a></div><div class="sheen"></div><button class="x" type="button" aria-label="'+esc(t.close)+'">✕</button></div>'+
   '<div class="face back"><div class="bi st">'+(imgs.length?'<h3>'+esc(t.back)+'</h3><div class="ph">'+imgs.map(function(f){return '<button type="button" data-f="'+esc(f)+'"><img loading="lazy" alt="" src="'+esc(img(f,600))+'"></button>'}).join('')+'</div>':'<div style="flex:1"></div>')+
   '<button class="flip" type="button">↻ '+esc(t.front)+'</button></div><div class="sheen"></div><button class="x" type="button" aria-label="'+esc(t.close)+'">✕</button></div></div>';
  document.body.append(bg,w);var pm=w.querySelector('.pm'),go=w.querySelector('.go'),sws=w.querySelector('.sws'),cn=w.querySelector('.cn');
- function link(){go.href=m.href+(m.href.indexOf('?')<0?'?':'&')+'color='+encodeURIComponent(col[1])}
+ var hs=D.hiddenSamples||[],smp=null,shp='round';
+ function smpOk(id,sh){return hs.indexOf(id+(sh==='sq'?'_sq':''))<0}
+ function smpUrl(){return 'models/sample-designer-'+smp+(shp==='sq'?'_sq':'')+'.bin'}
+ function link(){go.href=m.href+(m.href.indexOf('?')<0?'?':'&')+'color='+encodeURIComponent(col[1])+(smp?'&pot='+smp+'&shape='+shp:'')}
+ function smpUI(){var a=w.querySelector('.sps'),b=w.querySelector('.shp');if(!a)return;a.innerHTML='';b.innerHTML='';
+  SMP.forEach(function(x){if(!smpOk(x[0],shp))return;var e=document.createElement('button');e.type='button';e.textContent=L==='ko'?x[1]:x[2];e.setAttribute('aria-pressed',String(x[0]===smp));e.onclick=function(){smp=x[0];smpUI();showSmp()};a.appendChild(e)});
+  SHP.forEach(function(x){if(!SMP.some(function(p){return smpOk(p[0],x[0])}))return;var e=document.createElement('button');e.type='button';e.textContent=L==='ko'?x[1]:x[2];e.setAttribute('aria-pressed',String(x[0]===shp));
+   e.onclick=function(){shp=x[0];if(!smpOk(smp,shp)){var f=SMP.filter(function(p){return smpOk(p[0],shp)})[0];if(f)smp=f[0]}smpUI();showSmp()};b.appendChild(e)})}
+ function showSmp(){link();var me2=cur,u=smpUrl();loadModel(m,u).then(function(d){if(cur===me2&&cur.V&&smpUrl()===u)cur.V.set(d,col)})}
+ if(m.id==='designer'){smp=smpOk('pot3','round')?'pot3':null;if(!smp){var ok=[];SHP.forEach(function(h){SMP.forEach(function(p){if(smpOk(p[0],h[0]))ok.push([p[0],h[0]])})});if(ok.length){smp=ok[0][0];shp=ok[0][1]}}}
  cols.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c[1];b.title=L==='ko'?c[2]:c[0];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(c===col));
   b.onclick=function(){col=c;sws.querySelectorAll('.sw').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});cn.textContent=(L==='ko'?c[2]:c[0])+' · '+(c[3]?t.glossy:t.matte);link();if(cur&&cur.V)cur.V.color(c)};sws.appendChild(b)});
- cn.textContent=(L==='ko'?col[2]:col[0])+' · '+(col[3]?t.glossy:t.matte);link();
+ cn.textContent=(L==='ko'?col[2]:col[0])+' · '+(col[3]?t.glossy:t.matte);smpUI();link();
  var im=a.querySelector('.img');im.style.transform='';cur={a:a,im:im,bg:bg,w:w,pm:pm,flipped:false,V:null};im.style.visibility='hidden';
  /* 누른 카드 자리에서 커지며 열기 (FLIP) */
  var r=im.getBoundingClientRect(),f=pm.getBoundingClientRect(),dx=(r.left+r.width/2)-(f.left+f.width/2),dy=(r.top+r.height/2)-(f.top+f.height/2),sx=r.width/f.width,sy=r.height/f.height;
@@ -130,9 +146,9 @@ function open(a,m){var D=MKPOP.data(),L=D.lang==='en'?'en':'ko',t=TX[L],det=(D.d
  bg.animate([{opacity:0},{opacity:1}],{duration:320,fill:'forwards'});stagger(pm.querySelector('.front'),1);
  /* 3D */
  var box=w.querySelector('.v'),ld=w.querySelector('.ld'),me=cur;
- loadThree().then(function(){return loadModel(m)}).then(function(d){if(me!==cur)return;var V=Viewer(box);if(!V){ld.textContent=t.noGL;return}cur.V=V;V.set(d,col);ld.remove()}).catch(function(){if(me!==cur)return;ld.innerHTML='<img alt="" src="'+esc(m.img)+'" style="width:78%;height:auto">'});
+ loadThree().then(function(){return loadModel(m,smp?smpUrl():null)}).then(function(d){if(me!==cur)return;var V=Viewer(box);if(!V){ld.textContent=t.noGL;return}cur.V=V;V.set(d,col);ld.remove()}).catch(function(){if(me!==cur)return;ld.innerHTML='<img alt="" src="'+esc(m.img)+'" style="width:78%;height:auto">'});
  /* 포인터 따라 살짝 기울고 빛이 움직여요 (마우스가 있는 화면만) */
- if(HOVER)w.addEventListener('pointermove',function(ev){if(!cur||ev.target.closest('.v'))return;var b=pm.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width,y=(ev.clientY-b.top)/b.height;
+ if(HOVER)w.addEventListener('pointermove',function(ev){if(!cur||cur.busy||cur.flipped||ev.target.closest('.v'))return; /* 뒤집힌 면은 기울이지 않아요 (뒷면 버튼이 마우스 아래서 흔들려 깜박이지 않게) */var b=pm.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width,y=(ev.clientY-b.top)/b.height;
   pm.querySelectorAll('.sheen').forEach(function(s){s.style.setProperty('--mx',x*100+'%');s.style.setProperty('--my',y*100+'%')});pm.style.transform='rotateY('+((cur.flipped?180:0)+(x-.5)*5)+'deg) rotateX('+(-(y-.5)*4)+'deg)'});
  w.addEventListener('pointerleave',function(){if(cur)pm.style.transform='rotateY('+(cur.flipped?180:0)+'deg)'});
  pm.querySelectorAll('.flip').forEach(function(b){b.onclick=flip});pm.querySelectorAll('.x').forEach(function(b){b.onclick=function(){close()}});bg.onclick=function(){close()};
@@ -141,7 +157,7 @@ function open(a,m){var D=MKPOP.data(),L=D.lang==='en'?'en':'ko',t=TX[L],det=(D.d
  try{history.pushState({mkpop:1},'')}catch(e){}
  setTimeout(function(){var x=w.querySelector('.x');if(x)x.focus({preventScroll:true})},50)}
 function flip(){if(!cur)return;var pm=cur.pm,from=cur.flipped?180:0,to=from+180;cur.flipped=!cur.flipped;pm.classList.toggle('flipped',cur.flipped);pm.style.transform='rotateY('+(to%360)+'deg)';
- pm.animate([{transform:'rotateY('+from+'deg) scale(1)'},{transform:'rotateY('+(from+90)+'deg) scale(.94)',offset:.5},{transform:'rotateY('+to+'deg) scale(1)'}],{duration:760,easing:'cubic-bezier(.45,.05,.2,1)'});
+ cur.busy=true;var c0=cur;pm.animate([{transform:'rotateY('+from+'deg) scale(1)'},{transform:'rotateY('+(from+90)+'deg) scale(.94)',offset:.5},{transform:'rotateY('+to+'deg) scale(1)'}],{duration:760,easing:'cubic-bezier(.45,.05,.2,1)'}).onfinish=function(){c0.busy=false};
  if(cur.flipped)stagger(pm.querySelector('.back'),1)}
 /* 닫기: 원래 카드 자리로 줄어들며 */
 function close(fromPop){if(!cur)return;var c=cur;cur=null;var r=c.im.getBoundingClientRect(),f=c.pm.getBoundingClientRect(),dx=(r.left+r.width/2)-(f.left+f.width/2),dy=(r.top+r.height/2)-(f.top+f.height/2),sx=r.width/f.width,sy=r.height/f.height;

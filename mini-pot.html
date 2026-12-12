@@ -1400,6 +1400,7 @@ $('s_soil').addEventListener('input',e=>{soilPct=+e.target.value;buildResult();s
 
 drawShp();
 setColor('#f2efe6');preset('pot1');
+{const q=new URLSearchParams(location.search),pid=q.get('pot');if(!WHEEL&&PRE.some(p=>p.id===pid)){if(q.get('shape')==='sq'){const b=document.querySelector('button[data-v="sq"]');if(b)b.click()}preset(pid)}} /* 메인 페이지 상세 팝업에서 고른 샘플로 시작 (?pot=pot3&shape=sq) */
 if(WHEEL){custom=true;hist.length=0;newClay();tx($('toSample'),'새 점토','New clay');document.title='Mulle! — '+Tr('물레 돌리기','Spin the wheel')}
 fit();size();setStage('body');
 
