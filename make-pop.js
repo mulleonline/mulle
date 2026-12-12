@@ -138,7 +138,7 @@ function open(a,m){var D=MKPOP.data(),L=D.lang==='en'?'en':'ko',t=TX[L],det=(D.d
  cols.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c[1];b.title=L==='ko'?c[2]:c[0];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(c===col));
   b.onclick=function(){col=c;sws.querySelectorAll('.sw').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});cn.textContent=(L==='ko'?c[2]:c[0])+' · '+(c[3]?t.glossy:t.matte);link();if(cur&&cur.V)cur.V.color(c)};sws.appendChild(b)});
  cn.textContent=(L==='ko'?col[2]:col[0])+' · '+(col[3]?t.glossy:t.matte);smpUI();link();
- var im=a.querySelector('.img');im.style.transform='';cur={a:a,im:im,bg:bg,w:w,pm:pm,flipped:false,V:null};im.style.visibility='hidden';
+ var im=a.querySelector('.img');im.style.transform='';cur={a:a,im:im,id:m.id,bg:bg,w:w,pm:pm,flipped:false,V:null};im.style.visibility='hidden';
  /* 누른 카드 자리에서 커지며 열기 (FLIP) */
  var r=im.getBoundingClientRect(),f=pm.getBoundingClientRect(),dx=(r.left+r.width/2)-(f.left+f.width/2),dy=(r.top+r.height/2)-(f.top+f.height/2),sx=r.width/f.width,sy=r.height/f.height;
  pm.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'},{transform:'none'}],{duration:620,easing:SPRING});
@@ -160,9 +160,9 @@ function flip(){if(!cur)return;var pm=cur.pm,from=cur.flipped?180:0,to=from+180;
  cur.busy=true;var c0=cur;pm.animate([{transform:'rotateY('+from+'deg) scale(1)'},{transform:'rotateY('+(from+90)+'deg) scale(.94)',offset:.5},{transform:'rotateY('+to+'deg) scale(1)'}],{duration:760,easing:'cubic-bezier(.45,.05,.2,1)'}).onfinish=function(){c0.busy=false};
  if(cur.flipped)stagger(pm.querySelector('.back'),1)}
 /* 닫기: 원래 카드 자리로 줄어들며 */
-function close(fromPop){if(!cur)return;var c=cur;cur=null;var r=c.im.getBoundingClientRect(),f=c.pm.getBoundingClientRect(),dx=(r.left+r.width/2)-(f.left+f.width/2),dy=(r.top+r.height/2)-(f.top+f.height/2),sx=r.width/f.width,sy=r.height/f.height;
+function close(fromPop){if(!cur)return;var c=cur;cur=null;/* 새로고침 직후 가격이 도착하면 메인 카드가 다시 그려져요: 지금 화면에 있는 카드를 다시 찾아서 그쪽으로 돌아가요 */if(!c.im.isConnected){var na=c.id&&document.querySelector('a.card.mk[data-id="'+c.id+'"]'),ni=na&&na.querySelector('.img');if(ni){c.a=na;c.im=ni;ni.style.visibility='hidden'}}var r=c.im.getBoundingClientRect(),f=c.pm.getBoundingClientRect(),dx=(r.left+r.width/2)-(f.left+f.width/2),dy=(r.top+r.height/2)-(f.top+f.height/2),sx=r.width/f.width,sy=r.height/f.height;
  c.pm.style.transform='none';stagger(c.pm,-1);c.bg.animate([{opacity:1},{opacity:0}],{duration:360,fill:'forwards'});
- var an=c.pm.animate([{transform:(c.flipped?'rotateY(180deg)':'none')},{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'+(c.flipped?' rotateY(180deg)':'')}],{duration:420,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
+ var ok=c.im.isConnected&&r.width>0,rf=c.flipped?' rotateY(180deg)':'';var an=ok?c.pm.animate([{transform:(c.flipped?'rotateY(180deg)':'none')},{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'+rf}],{duration:420,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}):c.pm.animate([{transform:(c.flipped?'rotateY(180deg)':'none'),opacity:1},{transform:'scale(.9)'+rf,opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});
  an.onfinish=function(){c.im.style.visibility='';if(c.V)c.V.kill();c.bg.remove();c.w.remove()};
  if(!fromPop){try{if(history.state&&history.state.mkpop)history.back()}catch(e){}}
  try{c.a.focus({preventScroll:true})}catch(e){}}
