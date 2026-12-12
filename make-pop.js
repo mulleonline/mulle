@@ -37,7 +37,7 @@ var css=`
 .pm .cn{font-size:11px;color:#555;letter-spacing:.04em}
 .pm .flip{align-self:flex-start;border:1px solid #111;border-radius:22px;background:#fff;color:#111;padding:8px 14px;font-size:12px;cursor:pointer;letter-spacing:.04em;font-family:inherit}
 .pm .flip:hover{background:#111;color:#fff}
-.pm .go{margin-top:auto;display:block;text-align:center;background:#efefef;color:#111;border:1px solid #111;border-radius:999px;padding:14px;font-size:13px;letter-spacing:.08em;text-decoration:none;cursor:pointer;transition:background .2s,transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.pm .go{margin-top:auto;display:block;text-align:center;background:#efefef;color:#111;border:0;border-radius:999px;padding:14px;font-size:13px;letter-spacing:.08em;text-decoration:none;cursor:pointer;transition:background .2s,transform .35s cubic-bezier(.2,.9,.3,1.3)}
 .pm .go:hover,.pm .go:focus-visible{background:#b1f2d6;transform:scale(1.035)}
 .pm .bi{padding:28px 30px;display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
 .pm .bi h3{margin:4px 48px 0 0;font-size:16px;font-weight:500;letter-spacing:.04em}
@@ -54,7 +54,7 @@ var css=`
  .pm .sheen{display:none}
  .pm .v{margin:10px}
  .pm .i{padding:4px 18px 0}
- .pm .go{position:sticky;bottom:0;margin:auto -18px 0;border-radius:0;border-left:0;border-right:0;border-bottom:0;padding:18px}
+ .pm .go{position:sticky;bottom:0;margin:auto -18px 0;border-radius:0;padding:18px}
  .pm .go:hover{transform:none}
  .pm .x{right:14px;top:12px}
  .pm .bi{padding:22px 18px}
@@ -85,7 +85,7 @@ function geo(d){var v=d.v,tv=d.f,nt=tv.length/3,nv=v.length/3,fn=new Float32Arra
   var l2=Math.hypot(nx,ny,nz)||1;N[o]=nx/l2;N[o+1]=ny/l2;N[o+2]=nz/l2}
  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.computeBoundingSphere();return g}
 function mat(c){return new THREE.MeshPhysicalMaterial({color:c[1],roughness:c[3]?.3:.72,clearcoat:c[3]?.5:0,clearcoatRoughness:.25})}
-function Viewer(box){var V={yaw:-.5,pit:.55,dist:1,spin:true,need:true,alive:true};
+function Viewer(box){var V={yaw:-.5,pit:.42,dist:1,spin:true,need:true,alive:true};
  try{V.r=new THREE.WebGLRenderer({antialias:true,alpha:true});V.r.setPixelRatio(Math.min(devicePixelRatio||1,2))}catch(e){return null}
  box.appendChild(V.r.domElement);V.s=new THREE.Scene();V.s.add(new THREE.HemisphereLight(0xffffff,0x8a857c,.62));
  var k=new THREE.DirectionalLight(0xffffff,.62);k.position.set(-60,-90,120);V.s.add(k);var k2=new THREE.DirectionalLight(0xfff2e6,.25);k2.position.set(90,60,40);V.s.add(k2);
