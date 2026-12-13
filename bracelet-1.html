@@ -173,7 +173,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div class="stack" id="p1">
 <div>
 <h2 id="h1"></h2>
-<div class="inl"><label for="wr" id="lWr"></label><input id="wr" type="number" min="10" max="30" step="0.1" value="16" inputmode="decimal"><span class="unit">cm</span></div>
+<div class="inl"><label for="wr" id="lWr"></label><input id="wr" type="number" min="10" max="30" step="0.1" value="14" inputmode="decimal"><span class="unit">cm</span></div>
 <p class="note" id="nWr"></p>
 </div>
 <div>
@@ -186,7 +186,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div class="stack" id="p2" hidden>
 <div>
 <h2 id="h1b"></h2>
-<div class="inl"><label for="wr2" id="lWr2"></label><input id="wr2" type="number" min="10" max="30" step="0.1" value="16" inputmode="decimal"><span class="unit">cm</span></div>
+<div class="inl"><label for="wr2" id="lWr2"></label><input id="wr2" type="number" min="10" max="30" step="0.1" value="14" inputmode="decimal"><span class="unit">cm</span></div>
 <div class="row"><label for="ez2"><span id="lEz2"></span><output id="oEz2"></output></label><input id="ez2" type="range" min="0" max="3" step="0.1" value="1"></div>
 </div>
 <div>
@@ -261,7 +261,7 @@ var PARTS={sq:{t:'box',w:13,h:13,d:13,ko:'정육면체 13×13×13mm',en:'Cube 13
 var KEYS=['sq','sq8','flat','cy','b13','b10','tri'];
 function plen(k){var p=PARTS[k];return k==='fill'?FILL:p.t==='ball'?2*(p.r-SPEC.CUT):p.w}
 function pdep(k){var p=PARTS[k];return p.t==='ball'?2*p.r:p.t==='cyl'?2*p.r:p.t==='tri'?p.h:p.d}
-var S={wrist:16,ease:10};
+var S={wrist:14,ease:10};
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]],HIDE=[];
 var ST={color:'#f2efe6',gloss:1,stage:1,seq:[],sel:-1};
 /* 메인 페이지 상세 팝업에서 고른 색으로 시작 (?color=#…) */
