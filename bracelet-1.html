@@ -370,9 +370,10 @@ function gapBox(b){var st=state(),g=$('gapb'),t=T[L],W=(V.lineW||100)+8,k=b.widt
  if(!ST.seq.length||st.ok){g.hidden=true;return}g.hidden=false;var a=st.d>0?x0+st.u:x0+st.Ls,w=Math.abs(st.d);g.style.left=((a+W/2)*k)+'px';g.style.width=Math.max(2,w*k)+'px';g.firstChild.textContent=st.d>0?t.gShort(dd):t.gOver(dd)}
 /* 파츠 아이콘: 같은 축척으로 찍어서 크기 차이가 그대로 보이게 */
 var ICON={};
-function icon(k){var key=(k==='fill'?'fill:'+FILL:k)+'|'+ST.color+'|'+ST.gloss;if(ICON[key])return ICON[key];if(!vInit())return '';var r=V.rT,z=96;r.setPixelRatio(1);r.setSize(z,z,false);
- V.sT.children.filter(function(o){return o.isMesh}).forEach(function(o){V.sT.remove(o);o.material.dispose()});var m=new THREE.Mesh(geo(k),matFor(-2));m.rotation.y=-.5;V.sT.add(m);
- var c=V.camT;c.position.set(0,14,60);c.lookAt(0,0,0);c.updateProjectionMatrix();r.render(V.sT,c);return ICON[key]=r.domElement.toDataURL('image/png')}
+/* hole=true: 끼운 순서 창용 — 구멍 뚫린 면을 정면으로 봐요 */
+function icon(k,hole){var key=(k==='fill'?'fill:'+FILL:k)+'|'+ST.color+'|'+ST.gloss+(hole?'|h':'');if(ICON[key])return ICON[key];if(!vInit())return '';var r=V.rT,z=96;r.setPixelRatio(1);r.setSize(z,z,false);
+ V.sT.children.filter(function(o){return o.isMesh}).forEach(function(o){V.sT.remove(o);o.material.dispose()});var m=new THREE.Mesh(geo(k),matFor(-2));m.rotation.y=hole?-Math.PI/2:-.5;V.sT.add(m);
+ var c=V.camT;c.position.set(0,hole?0:14,60);c.lookAt(0,0,0);c.updateProjectionMatrix();r.render(V.sT,c);return ICON[key]=r.domElement.toDataURL('image/png')}
 
 /* ===== 화면 ===== */
 function render(){var t=T[L],st=state();document.documentElement.lang=L;
@@ -391,9 +392,9 @@ function render(){var t=T[L],st=state();document.documentElement.lang=L;
  var pal=$('pal');pal.innerHTML='';KEYS.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='btn';b.title=PARTS[k][L]||PARTS[k].ko;b.setAttribute('aria-label',b.title);var im=document.createElement('img');im.alt='';im.src=icon(k);b.appendChild(im);var fit=canAdd(k);b.disabled=!fit;if(!fit)b.title+=' — '+t.noFit;b.onclick=function(){if(!canAdd(k))return;ST.seq.push(k);ST.sel=-1;render()};pal.appendChild(b)});
  $('rnd').title=t.rndT;$('rnd').onclick=randomSeq;$('rndV').value=RNDV;$('oRndV').textContent=t.rndW[RNDV/50];
  /* 끼운 순서 */
- var ol=$('ordL');ol.innerHTML='';ol.setAttribute('data-e',t.ordE);ST.seq.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.className='oi';b.setAttribute('aria-pressed',String(i===ST.sel));b.setAttribute('aria-label',(i+1)+'. '+(PARTS[k][L]||PARTS[k].ko));b.dataset.i=i;var im=document.createElement('img');im.alt='';im.draggable=false;im.src=icon(k);b.appendChild(im);
+ var ol=$('ordL');ol.innerHTML='';ol.setAttribute('data-e',t.ordE);ST.seq.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.className='oi';b.setAttribute('aria-pressed',String(i===ST.sel));b.setAttribute('aria-label',(i+1)+'. '+(PARTS[k][L]||PARTS[k].ko));b.dataset.i=i;var im=document.createElement('img');im.alt='';im.draggable=false;im.src=icon(k,true);b.appendChild(im);
   b.onclick=function(e){if(OSKIP)return;if(e.target.classList.contains('rm')){rm(i);return}ST.sel=ST.sel===i?-1:i;render()};if(i===ST.sel){var x=document.createElement('span');x.className='rm';x.textContent=t.rmX;b.appendChild(x)}ol.appendChild(b)});
- if(FILL){var fb=document.createElement('span');fb.className='oi fill';fb.title=t.fillT(FILL);fb.setAttribute('aria-label',fb.title);var fi=document.createElement('img');fi.alt='';fi.src=icon('fill');fb.appendChild(fi);var fl=document.createElement('small');fl.textContent=t.fillS(FILL);fb.appendChild(fl);ol.appendChild(fb)}
+ if(FILL){var fb=document.createElement('span');fb.className='oi fill';fb.title=t.fillT(FILL);fb.setAttribute('aria-label',fb.title);var fi=document.createElement('img');fi.alt='';fi.src=icon('fill',true);fb.appendChild(fi);var fl=document.createElement('small');fl.textContent=t.fillS(FILL);fb.appendChild(fl);ol.appendChild(fb)}
  $('rmSel').disabled=ST.sel<0;$('clrAll').disabled=!ST.seq.length;
  /* 길이 안내 */
  var msg=ST.seq.length?t.used(st.u,st.Ls)+(st.ok?(FILL?t.fitF(FILL):t.fit):st.d>0?t.short(Math.round(st.d)):t.over(Math.round(-st.d))):t.used(0,st.Ls)+t.short(Math.round(st.Ls));$('lmsg').innerHTML=msg;
