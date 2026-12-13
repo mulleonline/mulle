@@ -232,7 +232,7 @@ ap();pk.hidden=false})();
 <div id="simpleBox" hidden><button class="btn primary" id="customBtn">Start shaping</button><p class="note">Freely change the shape and dimensions.</p></div>
 <div id="holeBox" hidden><h2>Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote"></p></div>
 </div>
-<div id="navBox"><button class="btn primary" id="goDeco">Next step</button><button class="btn primary" id="goResult" hidden>Next step</button><button class="btn primary" id="orderBtn" hidden>Request to make</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button></div>
+<div id="navBox"><button class="btn primary" id="goDeco">Next step</button><button class="btn" id="wRestart" data-ko="다시 만들기" data-en="Start over" hidden>Start over</button><button class="btn primary" id="goResult" hidden>Next step</button><button class="btn primary" id="orderBtn" hidden>Request to make</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button></div>
 </section>
 </main>
 <div class="dlg" id="ord" role="dialog" aria-modal="true" hidden><div class="box" id="ordBox"></div></div>
@@ -1150,7 +1150,7 @@ function setStage(s){
  [['shapeBox',s==='body'&&!WHEEL],['bodyA',false],['bodyB',s==='body'&&custom&&(!WHEEL||wph===1)],['rndS',s==='body'&&custom&&!WHEEL],['holeS',s==='body'&&custom&&!WHEEL],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
  $('goResult').hidden=s!=='decorate';$('backDeco').hidden=s!=='result';
  ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=s!=='body'||(WHEEL&&i!=='goDeco')});
- $('backBody').hidden=s!=='decorate';$('wStop').hidden=!(WHEEL&&s==='body');{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on;document.querySelector('header .acts').classList.toggle('ts',on)}
+ $('backBody').hidden=s!=='decorate';$('wStop').hidden=!(WHEEL&&s==='body');{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on||WHEEL;$('wRestart').hidden=!(WHEEL&&s==='body'); /* 물레: 위쪽 「새 점토」 대신 「다음 단계」 아래 「다시 만들기」 */document.querySelector('header .acts').classList.toggle('ts',on)}
  $('stageTag').textContent=Tr(s==='body'?'01 / 성형':s==='decorate'?'02 / 시문':'03 / 출요',s==='body'?'01 / Shaping':s==='decorate'?'02 / Decorating':'03 / Kiln Out');
  if(s!=='result'){clearPlants();extraH=0}
  $('capBtn').hidden=s!=='result';$('spinBtn').hidden=s!=='result';if(s!=='result'){spin=false;$('spinBtn').setAttribute('aria-pressed','false')}$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('roundBox').hidden=false;$('colH').textContent=colHText();$('smpH').textContent=$('shpH').textContent=smpHText();
@@ -1614,6 +1614,7 @@ $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(IN
 const brushSg=()=>.18+.42*(BRUSH-1)/9,brushSy=()=>.06+.12*(BRUSH-1)/9;
 function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hidden=!on;{const bb=document.getElementById('brushBox');if(bb){bb.hidden=!on;const sl=document.getElementById('s_brush');if(sl&&!sl.dataset.on){sl.dataset.on='1';sl.addEventListener('input',()=>{BRUSH=+sl.value;document.getElementById('o_brush').textContent=' '+BRUSH+' / 10';brushRingFlash()})}document.getElementById('o_brush').textContent=' '+BRUSH+' / 10'}}$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
 function newClay(){WF=null;WF0=null;wph=1;if(stage==='body')$('bodyB').hidden=false;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
+$('wRestart').addEventListener('click',()=>{push();newClay()}); /* 새 점토로 처음부터 (되돌리기로 취소 가능) */
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
