@@ -133,11 +133,13 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 /* 다음 단계 · 제작 요청 버튼: 회색, 마우스를 올리면 민트 */
 .btn.primary#next,.btn.primary#order{background:#efefef;color:#111;border-color:#efefef;transition:background .15s,border-color .15s}
 .btn.primary#next:hover:not(:disabled),.btn.primary#next:focus-visible,.btn.primary#order:hover:not(:disabled),.btn.primary#order:focus-visible{background:#b1f2d6;border-color:#b1f2d6;color:#111}
+/* 휴대폰·태블릿처럼 마우스를 올릴 수 없는 화면: 처음부터 민트 */
+@media (hover:none){.btn.primary#next:not(:disabled),.btn.primary#order:not(:disabled){background:#b1f2d6;border-color:#b1f2d6;color:#111}}
 </style>
 </head>
 <body>
 <header>
-<div class="hl"><a class="pill" href="index.html" id="back" style="text-decoration:none">&larr; Main</a><span id="stageTag"></span></div>
+<div class="hl"><span id="stageTag"></span></div>
 <h1><a href="index.html" title="Main"><img src="images/logo.png" alt="Mulle!"></a></h1>
 <div class="hr"><button class="btn" id="libBtn" type="button"></button><button class="btn" id="saveBtn" type="button"></button><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
 </header>
@@ -255,7 +257,7 @@ function paint(){if(!V.ok)return;var b=$('cv3').getBoundingClientRect();if(!b.wi
 function chips(box,keys,lab,cur,set,dis){box.innerHTML='';keys.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=lab[k];b.setAttribute('aria-pressed',String(k===cur));if(dis&&dis(k))b.disabled=true;b.onclick=function(){set(k);render()};box.appendChild(b)})}
 function render(){var t=T[L];document.documentElement.lang=L;
  ['hType','hTop','hBase','hDots','hC','hSum','tag3'].forEach(function(k){$(k).textContent=t[k]});
- $('back').innerHTML=t.back;$('next').textContent=t.next;$('prev').textContent=t.prev;$('order').textContent=t.order;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;
+ $('next').textContent=t.next;$('prev').textContent=t.prev;$('order').textContent=t.order;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;
  $('stageTag').textContent=ST.stage===1?t.st1:t.st2;$('hint').textContent=!(window.THREE&&vInit())?t.noGL:ST.stage===1?t.hint1:(ST.type==='click'?t.hint2c:t.hint2);
  $('p1').hidden=ST.stage!==1;$('p2').hidden=ST.stage!==2;
  var lb=document.querySelectorAll('.lang button');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-l')===L));

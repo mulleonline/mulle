@@ -5,7 +5,7 @@
    그리고 BR = {kind: 보관함 코드의 디자인 종류, wrongCode: [다른 종류 코드일 때 안내(한), (영)], summary(): 주문 요약 한 줄}
    (선택) orderKind: 서버에 보내는 주문 종류(기본 bracelet), mk: 가격 이름표, closedKey: 주문 닫힘 값 이름(기본 closedBr), nounEn: 영어 안내의 물건 이름, saveKo·saveEn: 저장 이름 기본값 */
 /* 제작 요청 창의 요청 버튼: 회색, 마우스를 올리면 민트 (페이지 버튼과 같게) */
-(function(){var st=document.createElement('style');st.textContent='.btn.primary.req{background:#efefef;color:#111;border-color:#efefef;transition:background .15s,border-color .15s}.btn.primary.req:hover:not(:disabled),.btn.primary.req:focus-visible{background:#b1f2d6;border-color:#b1f2d6;color:#111}';document.head.appendChild(st)})();
+(function(){var st=document.createElement('style');st.textContent='.btn.primary.req{background:#efefef;color:#111;border-color:#efefef;transition:background .15s,border-color .15s}.btn.primary.req:hover:not(:disabled),.btn.primary.req:focus-visible{background:#b1f2d6;border-color:#b1f2d6;color:#111}@media (hover:none){.btn.primary.req:not(:disabled){background:#b1f2d6;border-color:#b1f2d6;color:#111}}';document.head.appendChild(st)})();
 function modal(){var box=document.createElement('div');box.className='dlg';box.innerHTML='<div class="box"></div>';document.body.appendChild(box);
  var kd=function(e){if(e.key==='Escape')close()},close=function(){document.removeEventListener('keydown',kd);box.remove()};
  document.addEventListener('keydown',kd);box.addEventListener('mousedown',function(e){if(e.target===box)close()});return {B:box.firstChild,close:close}}

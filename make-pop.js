@@ -44,7 +44,7 @@ var css=`
 .pm .gd{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:12px;line-height:1.65;color:#333}
 .pm .gd li{display:flex;flex-direction:column;gap:1px}.pm .gd b{font-weight:500;color:#111;white-space:nowrap}.pm .gd.ttl{font-size:11px;letter-spacing:.08em;color:#8a8a8a;margin-top:2px}
 .pm .go{margin-top:auto;display:block;text-align:center;background:#efefef;color:#111;border:0;border-radius:999px;padding:14px;font-size:13px;letter-spacing:.08em;text-decoration:none;cursor:pointer;transition:background .2s,transform .35s cubic-bezier(.2,.9,.3,1.3)}
-.pm .go:hover,.pm .go:focus-visible{background:#b1f2d6;transform:scale(1.035)}
+.pm .go:hover,.pm .go:focus-visible{background:#b1f2d6;transform:scale(1.035)}@media (hover:none){.pm .go{background:#b1f2d6}} /* 휴대폰: 처음부터 민트 */
 .pm .bi{padding:28px 30px;display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
 .pm .bi h3{margin:4px 48px 0 0;font-size:16px;font-weight:500;letter-spacing:.04em}
 .pm .ph{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;overflow:auto;align-content:start;flex:1;min-height:0}

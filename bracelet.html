@@ -119,11 +119,13 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 /* 다음 단계 · 제작 요청 버튼: 회색, 마우스를 올리면 민트 */
 .btn.primary#next,.btn.primary#next2,.btn.primary#order{background:#efefef;color:#111;border-color:#efefef;transition:background .15s,border-color .15s}
 .btn.primary#next:hover:not(:disabled),.btn.primary#next:focus-visible,.btn.primary#next2:hover:not(:disabled),.btn.primary#next2:focus-visible,.btn.primary#order:hover:not(:disabled),.btn.primary#order:focus-visible{background:#b1f2d6;border-color:#b1f2d6;color:#111}
+/* 휴대폰·태블릿처럼 마우스를 올릴 수 없는 화면: 처음부터 민트 */
+@media (hover:none){.btn.primary#next:not(:disabled),.btn.primary#next2:not(:disabled),.btn.primary#order:not(:disabled){background:#b1f2d6;border-color:#b1f2d6;color:#111}}
 </style>
 </head>
 <body>
 <header>
-<div class="hl"><a class="pill" href="make.html" id="back" style="text-decoration:none">&larr; Make</a><span id="stageTag"></span></div>
+<div class="hl"><span id="stageTag"></span></div>
 <h1><a href="index.html" title="Main"><img src="images/logo.png" alt="Mulle!"></a></h1>
 <div class="hr"><button class="btn" id="libBtn" type="button"></button><button class="btn" id="saveBtn" type="button"></button><div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div></div>
 </header>
@@ -300,7 +302,7 @@ function loadSel(){var d=ST.parts[ST.sel];if(!d)return;ST.kind=d.kind;ST.ch=d.ch
 function clampDeco(){if(S.n<1)return;ST.parts.forEach(function(d){if(d&&!isFill(d.kind))d.size=Math.min(maxFor(d),Math.max(DSIZE,d.size||DSIZE))});var cd=curDeco();if(cd&&!isFill(cd.kind))ST.size=Math.min(maxFor(cd),Math.max(DSIZE,ST.size))}
 function render(){clampDeco();var t=T[L],o=options(),ok=S.wrist>=10&&S.wrist<=30;document.documentElement.lang=L;
  ['h1','h2','hE','hC','hBd','hR','lRd','h3','hD','lWr','lEz','lCnt','lSz','tag3','tagP','tagF'].forEach(function(k){var e=$(k);if(e)e.textContent=t[k]});
- $('back').innerHTML=t.home;$('next').textContent=t.next;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;$('order').textContent=t.order;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('cap').textContent=t.cap;$('hanQ').placeholder=t.hanPh;$('hanQ').setAttribute('aria-label',t.hanPh);var gOn=!document.querySelector('.stage').classList.contains('nogrid');$('gridBtn').textContent=gOn?t.gOff:t.gOn;$('gridBtn').setAttribute('aria-pressed',String(gOn));$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
+ $('next').textContent=t.next;$('libBtn').textContent=t.lib;$('saveBtn').textContent=t.save;$('order').textContent=t.order;$('prev').textContent=t.prev;$('clr').textContent=t.clr;$('cap').textContent=t.cap;$('hanQ').placeholder=t.hanPh;$('hanQ').setAttribute('aria-label',t.hanPh);var gOn=!document.querySelector('.stage').classList.contains('nogrid');$('gridBtn').textContent=gOn?t.gOff:t.gOn;$('gridBtn').setAttribute('aria-pressed',String(gOn));$('nDial').textContent=t.nDial;$('nDeco').textContent=t.nDeco;
  $('stageTag').textContent=ST.stage===1?t.st1:ST.stage===2?t.st2:t.st3;$('hint').textContent=ST.stage===1?t.hint1:t.hint2;$('p3').hidden=ST.stage!==3;$('next2').textContent=t.next2;$('prev3').textContent=t.prev3;['hPv','nPv','pvReset','lPvPart','v3tip'].forEach(function(k){$(k).textContent=t[k]});if(ST.stage===3)renderPv();else PV.hide();
  $('p1').hidden=ST.stage!==1;$('p2').hidden=ST.stage!==2;
  document.querySelector('.lang').setAttribute('aria-label',L==='ko'?'언어':'Language');
