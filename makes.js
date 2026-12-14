@@ -18,5 +18,7 @@ window.MULLE_MAKES=[
           en:[['Size','Set your wrist size and ease.'],['Stringing','String cubes, bars, cylinders, large and small beads and prisms in any order — or fill at random.'],['Preview','Check the exact print shape, pick a color and request it.']]}},
  {id:'cake',     href:'cake.html',                   cat:'acc', img:'images/sample-cake.png',        ko:'케이크 만들기',     en:'Make a cake',
    guide:{ko:[['종류','클리커, 초 꽂는 케이크, 키링 중에 골라요.'],['꾸미기','토핑, 윗면 바탕, 테두리 크림을 골라요.'],['색상','색을 고르고 3D로 확인한 뒤 제작을 요청해요.']],
-          en:[['Type','Choose a clicker, a candle cake or a keyring.'],['Decorate','Pick a topping, the top surface and a cream border.'],['Color','Pick a color, check it in 3D and request it.']]}}
+          en:[['Type','Choose a clicker, a candle cake or a keyring.'],['Decorate','Pick a topping, the top surface and a cream border.'],['Color','Pick a color, check it in 3D and request it.']]}},
+ /* 아스키아트: 무료 도구라 팝업 없이 바로 페이지로 가요 (pop:false). cat:'etc' 이라 「전체」에서만 보여요 */
+ {id:'ascii',    href:'ascii.html',                  cat:'etc', img:'images/sample-ascii.png',       ko:'아스키아트',        en:'ASCII art', pop:false}
 ];

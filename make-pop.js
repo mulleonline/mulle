@@ -186,6 +186,6 @@ function close(fromPop){if(!cur)return;var c=cur;cur=null;/* 새로고침 직후
  try{c.a.focus({preventScroll:true})}catch(e){}}
 addEventListener('popstate',function(){if(cur)close(true)});
 document.addEventListener('keydown',function(e){if(!cur)return;if(e.key==='Escape'){var lb=document.querySelector('.pm-lb');if(lb)lb.remove();else close()}});
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#grid a.card.mk');if(!a||cur)return;var id=a.getAttribute('data-id'),m=(window.MULLE_MAKES||[]).filter(function(x){return x.id===id})[0];if(!m)return;e.preventDefault();open(a,m)});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#grid a.card.mk');if(!a||cur)return;var id=a.getAttribute('data-id'),m=(window.MULLE_MAKES||[]).filter(function(x){return x.id===id})[0];if(!m||m.pop===false)return;e.preventDefault();open(a,m)}); /* pop:false 카드는 팝업 없이 바로 이동 */
 window.MKPOP=window.MKPOP||{};
 })();
