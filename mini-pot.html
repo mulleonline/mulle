@@ -1194,7 +1194,7 @@ $('goResult').addEventListener('click',()=>setStage('result'));
 $('backDeco').addEventListener('click',()=>{setStage('decorate');requestAnimationFrame(fit)});
 
 /* 장식 도구 UI */
-[['place','Shapes','모양'],['text','Letters','글자'],['pat','Patterns','문양'],['erase','Eraser','지우개']].forEach(([t,n,ko])=>{
+[['pat','Patterns','문양'],['place','Shapes','모양'],['text','Letters','글자'],['erase','Eraser','지우개']].forEach /* 문양 버튼을 맨 왼쪽에 */(([t,n,ko])=>{
  const b=document.createElement('button');b.className='btn';tx(b,ko,n);b.dataset.t=t;if(t==='erase')b.style.marginLeft='auto';b.setAttribute('aria-pressed',String(t===tool));
  b.addEventListener('click',()=>setTool(t));$('tools').appendChild(b);
 });

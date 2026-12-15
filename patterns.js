@@ -59,7 +59,7 @@ function field(id,fw,fh,gmin){var key=id+'|'+fw.toFixed(3)+'|'+fh.toFixed(3)+'|'
   var rr=Math.max(1,Math.round(1/g)),T1=new Float32Array(N),Mx=new Float32Array(N);
   for(y=0;y<ny;y++)for(x=0;x<nx;x++){m=0;for(k=Math.max(0,x-rr);k<=Math.min(nx-1,x+rr);k++)if(Bb[y*nx+k]>m)m=Bb[y*nx+k];T1[y*nx+x]=m}
   for(y=0;y<ny;y++)for(x=0;x<nx;x++){m=0;for(k=Math.max(0,y-rr);k<=Math.min(ny-1,y+rr);k++)if(T1[k*nx+x]>m)m=T1[k*nx+x];Mx[y*nx+x]=m}
-  for(i=0;i<N;i++){var e3=Mx[i]>1e-6?Bb[i]/Mx[i]:0;if(SD[i]<-RFL){D[i]=Math.max(-.4,(SD[i]+RFL)*3);continue}var t3=Math.min(1,Math.max(0,(e3-.06)/.94));D[i]=HP*t3*t3*(3-2*t3)}}
+  for(i=0;i<N;i++){var e3=Mx[i]>1e-6?Bb[i]/Mx[i]:0;if(SD[i]<-RFL){D[i]=Math.max(-.4,(SD[i]+RFL)*3);continue}var t3=Math.min(1,Math.max(0,(e3-.06)/.94));D[i]=HP*(1-Math.pow(1-t3,2))}}
  var o={nx:nx,ny:ny,g:g,D:D,SD:SD,H:p.H};FC[key]=o;return o}
 /* 원뿔 징: 지름 fw, 높이 fw×CONE_H. 꼭대기만 살짝 둥글게(CONE_TIP), 옆선은 아주 조금 볼록하게 */
 function coneField(fw,gmin){var R=fw/2,Hc=fw*CONE_H,g=Math.max(gmin||0,Math.min(.1,Math.max(.04,fw/70))),pad=.8,n=Math.ceil((fw+2*pad)/g),N=n*n,D=new Float32Array(N),SD=new Float32Array(N),a=CONE_TIP,qn=Math.sqrt(1+a*a)-a;
