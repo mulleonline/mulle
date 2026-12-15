@@ -192,7 +192,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 32px;font-size:11px;color
 
   <div>
     <h2 data-i="hAdj"></h2>
-    <div class="rng"><label for="cols" data-i="cols"></label><input type="range" id="cols" min="20" max="240" value="100"><output id="colsO">100</output></div>
+    <div class="rng"><label for="cols" data-i="cols"></label><input type="range" id="cols" min="20" max="100" value="100"><output id="colsO">100</output></div>
     <div class="rng"><label for="br" data-i="br"></label><input type="range" id="br" min="-100" max="100" value="0"><output id="brO">0</output></div>
     <div class="rng"><label for="ct" data-i="ct"></label><input type="range" id="ct" min="-100" max="100" value="15"><output id="ctO">15</output></div>
   </div>
@@ -273,7 +273,7 @@ const USES=[
  {id:'orig',ko:'원본 비율 그대로',en:'Keep original ratio',R:0,nko:'사진 비율 그대로 만들어요.',nen:'Keeps the photo’s ratio.'},
  {id:'kakao',ko:'카톡·인스타 글로 붙이기',en:'Paste as a KakaoTalk / Instagram post',R:0,set:{ramp:'braille',cols:30,wide:false,dith:true},nko:'점자 도트, 가로 30글자. 휴대폰 한 줄에 들어가고 줄도 맞아요.',nen:'Braille dots, 30 characters wide. Fits one phone line and stays aligned.'},
  {id:'discord',ko:'디스코드 코드 블록',en:'Discord code block',R:0,set:{cols:60,wide:false},nko:'``` 안에 붙이면 줄이 맞아요. PC 화면 기준 60글자.',nen:'Paste inside ``` and lines align. 60 characters for a PC screen.'},
- {id:'memo',ko:'메모장·문서',en:'Text editor / document',R:0,set:{cols:120,wide:false},nko:'고정폭 글꼴(D2Coding, Consolas 등)에서 보세요.',nen:'View in a fixed-width font (D2Coding, Consolas, etc.).'},
+ {id:'memo',ko:'메모장·문서',en:'Text editor / document',R:0,set:{cols:100,wide:false},nko:'고정폭 글꼴(D2Coding, Consolas 등)에서 보세요.',nen:'View in a fixed-width font (D2Coding, Consolas, etc.).'},
  {id:'custom',ko:'비율 직접 입력',en:'Custom ratio',R:0,nko:'원하는 가로:세로 비율을 넣으세요.',nen:'Enter the width:height ratio you want.'}
 ];
 let L=MULLE.lang();const t=k=>T[L][k];
