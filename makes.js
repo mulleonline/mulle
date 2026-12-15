@@ -14,7 +14,7 @@ window.MULLE_MAKES=[
    guide:{ko:[['사이즈','손목 둘레와 여유, 큰 파츠 개수를 정해요.'],['시문','파츠마다 입체 무늬나 글자·문양을 넣어요.'],['미리보기','출력될 모양 그대로 확인하고 색을 골라 제작을 요청해요.']],
           en:[['Size','Set your wrist size, ease and the number of large parts.'],['Decorating','Add raised shapes, letters or patterns to each part.'],['Preview','Check the exact print shape, pick a color and request it.']]}},
  {id:'br1',      href:'bracelet-1.html',             cat:'acc', img:'images/sample-br1.png?v=2',     ko:'한줄 팔찌 만들기',  en:'Make a single bracelet',
-   guide:{ko:[['사이즈','손목 둘레와 여유를 정해요.'],['파츠 끼우기','정육면체·직사각형·원통·큰 구슬·작은 구슬·삼각기둥을 원하는 순서로 끼우거나, 랜덤으로 채워요.'],['미리보기','출력될 모양 그대로 확인하고 색을 골라 제작을 요청해요.']],
+   guide:{ko:[['사이즈','손목 둘레와 여유를 정해요.'],['파츠 끼우기','파츠를 원하는 순서로 끼우거나, 랜덤으로 채워요.'],['미리보기','출력될 모양 그대로 확인하고 색을 골라 제작을 요청해요.']],
           en:[['Size','Set your wrist size and ease.'],['Stringing','String cubes, bars, cylinders, large and small beads and prisms in any order — or fill at random.'],['Preview','Check the exact print shape, pick a color and request it.']]}},
  {id:'cake',     href:'cake.html',                   cat:'acc', img:'images/sample-cake.png',        ko:'케이크 만들기',     en:'Make a cake',
    guide:{ko:[['종류','클리커, 초 꽂는 케이크, 키링 중에 골라요.'],['꾸미기','토핑, 윗면 바탕, 테두리 크림을 골라요.'],['색상','색을 고르고 3D로 확인한 뒤 제작을 요청해요.']],
