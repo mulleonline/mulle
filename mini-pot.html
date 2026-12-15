@@ -66,6 +66,12 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 input[type=range]:disabled{opacity:.4}
 .gl{font-size:11px;color:var(--mute);letter-spacing:.06em;margin:2px 0 6px}
 .sws{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+/* 색상: 유광 · 무광 묶음을 한 줄에 나란히 (재질 이름은 각 묶음 위에) */
+#sw{display:grid;grid-template-columns:auto auto 1fr;column-gap:20px;align-items:start}
+#sw>h2,#sw>.note{grid-column:1/-1}
+#glG{grid-column:1;grid-row:1}#swG{grid-column:1;grid-row:2}#glM{grid-column:2;grid-row:1}#swM{grid-column:2;grid-row:2}
+#swG,#swM{flex-wrap:nowrap}
+
 .sw{width:44px;height:44px;border:1px solid #999;cursor:pointer;padding:0}
 .sw[aria-pressed="true"]{outline:2px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
