@@ -253,7 +253,7 @@ const FAMS={serif:'"Noto Serif","Noto Serif KR",Georgia,"Times New Roman",serif'
 /* ===== 한글 장식: 자음·모음(ㄱ~ㅣ)과 완성된 글자(가~힣) ===== */
 function isHan(c){var k=c&&c.length===1?c.charCodeAt(0):0;return (k>=0x3131&&k<=0x318E)||(k>=0xAC00&&k<=0xD7A3)}
 function krFont(f,ch){return document.fonts&&document.fonts.load&&isHan(ch)?document.fonts.load('600 64px '+(f==='serif'?'"Noto Serif KR"':'"Noto Sans KR"'),ch).catch(function(){}):Promise.resolve()}
-function withFont(f,ch,cb){krFont(f,ch).then(function(){capR={};if(PV&&PV.geoC)PV.geoC={};cb()})} /* 한글 글꼴은 글자마다 나눠 받아지므로 받은 뒤에 그린다 */
+function withFont(f,ch,cb){krFont(f,ch).then(function(){capR={};DCVV++;if(PV&&PV.geoC)PV.geoC={};cb()})} /* 한글 글꼴은 글자마다 나눠 받아지므로 받은 뒤에 그린다 */
 var T={ko:{home:'← 만들기',tag3:'3D 미리보기',gOff:'격자',gOn:'격자',tagP:'평면도 (위에서 본 모습)',tagF:'전개도 (정면)',st1:'01 / 사이즈',st2:'02 / 시문',st3:'03 / 미리보기',hPv:'실제 모양 미리보기',nPv:'출력 파일과 똑같은 입체예요. 양각 높이와 문양의 볼록한 정도를 실제 비율로 확인할 수 있어요.',pvAll:'팔찌 전체',pvOne:'파츠 하나 크게',lPvPart:'파츠 번호',pvReset:'처음 각도로',v3tip:'드래그해서 돌리기 · 휠·두 손가락으로 확대',next2:'다음 단계 (실제 모양 보기)',prev3:'← 시문으로 돌아가기',noGL:'이 브라우저에서는 3D 미리보기를 열 수 없어요.',h1:'둘레',h2:'파츠 개수',hE:'여유',h3:'구성',lWr:'둘레',lEz:'여유',lCnt:'큰 파츠 개수',next:'다음 단계',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',
  hS:'적용 범위',mAll:'전체',mEach:'개별',hD:'장식',tShape:'모양',tText:'글자',tPat:'문양',fSerif:'세리프',fSans:'산세리프',cU:'ABC',cL:'abc',cS:'123 &',cK:'가나다',hanPh:'한글 입력 (예: ㄱ, ㅏ, 한)',hanHint:'자음·모음이나 글자를 입력하고, 아래에 나온 글자를 누르면 장식으로 써요.',hanBad:'한글을 입력해 주세요. (자음·모음 또는 완성된 글자)',lSz:'크기',nDial:'동그라미를 돌려서 장식을 돌려요.',cap:'3D 화면 캡처',capOk:'3D 화면을 이미지로 저장했어요.',capNo:'캡처에 실패했어요.',capHold:'이미지를 길게 눌러 저장하세요.',capCancel:'저장을 취소했어요.',clr:'장식 지우기',
  nScopeAll:'고른 장식이 모든 파츠 정면 가운데에 같이 달려요.',nScopeEach:'아래 전개도에서 파츠를 눌러 고르면, 그 파츠에만 달려요.',nDeco:'장식은 큰 파츠 정면 가운데에만 달 수 있어요. 모양·글자는 8mm부터 파츠 앞면보다 작은 크기까지 키울 수 있고, 양각 높이는 1mm로 고정이에요. 문양(피라미드 징, 그림 문양)은 파츠 앞면 전체에 자동으로 맞춰 들어가요(크기·각도 무관). 작은 징은 높이 약 1.5mm, 큰 징 하나는 약 3~4mm, 그림 문양은 볼록하게 솟아요.',
@@ -381,9 +381,13 @@ function paintPat(x,d,C,lo){var fd=patDims(d.kind),im=PATS.shadeImg(d.kind,fd[0]
  if(lo){x.globalAlpha=.35;x.save();x.translate(lo[0]*.25,lo[1]*.25);x.scale(1,-1);x.filter='brightness(0.4)';x.drawImage(im.cv,-im.w/2,-im.h/2,im.w,im.h);x.restore();x.globalAlpha=1;x.filter='none';x.translate(lo[0]*.5,lo[1]*.5)}
  x.scale(1,-1);x.drawImage(im.cv,-im.w/2,-im.h/2,im.w,im.h);x.restore()}
 /* 장식 하나를 그린다. 좌표계: 가운데가 (0,0), 단위 mm, 위쪽이 +y. 크기 size는 모양의 한 변, 글자는 대문자 높이 */
+function paintSoft(x,d,C,lo){if(!PATS.custom||!PATS.shadeImg)return false;var o=decoCv(d);if(!o)return false;var im=PATS.shadeImg(o.id,o.w,o.h,C.part.map(Math.round));if(!im)return false;x.save();x.translate(o.ox,o.oy);
+ if(lo){x.globalAlpha=.35;x.save();x.translate(lo[0]*.25,lo[1]*.25);x.scale(1,-1);x.filter='brightness(0.4)';x.drawImage(im.cv,-im.w/2,-im.h/2,im.w,im.h);x.restore();x.globalAlpha=1;x.filter='none';x.translate(lo[0]*.5,lo[1]*.5)}
+ x.scale(1,-1);x.drawImage(im.cv,-im.w/2,-im.h/2,im.w,im.h);x.restore();return true}
 function paintDeco(x,d,C,lo){
  if(isStud(d.kind)){paintStuds(x,d,C,lo);return}
  if(PATS.isPat(d.kind)){paintPat(x,d,C,lo);return}
+ if(paintSoft(x,d,C,lo))return; /* 글자·모양: 둥근 음영 그림 */
  var dk=(C.part[0]+C.part[1]+C.part[2])<330,fill=dk?'rgb('+C.part.map(function(v){return Math.min(255,Math.round(v+4))}).join(',')+')':rgb(C.part,.88),shd=dk?'rgba(255,255,255,.1)':'rgba(0,0,0,.28)',wall=rgb(C.part,dk?.55:.7);
  function one(top){x.save();
   if(d.kind==='text'){x.scale(1,-1);x.rotate(d.ang);var em=d.size/chRatio(d.font,d.ch);x.font='600 '+em+'px '+FAMS[d.font];x.textBaseline='alphabetic';var m=x.measureText(d.ch),ox=-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,oy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
@@ -592,6 +596,17 @@ function decoLoops(d){var PX=20,loops=[];
    var e=E[k0].pop();cx=e[0];cy=e[1];while(guard++<400000){if(cx===s[0]&&cy===s[1])break;loop.push([cx,cy]);var k=cx+','+cy,L=E[k];if(!L||!L.length)break;var nx=L.pop();cx=nx[0];cy=nx[1]}
    if(loop.length>3)loops.push(loop.map(function(q){return [(q[0]-W/2)/PX,(q[1]+H/2)/PX]}))}});
  return loops.map(function(l){return dpSimplify(l,.035)})}
+/* 글자·모양 장식을 부드러운(안티에일리어싱) 그림으로 그려서 문양과 같은 방식으로 입체를 만든다 → 계단(픽셀) 없이 매끈하고, 솟은 가장자리는 둥글다 */
+var DCV={},DCVV=0; /* DCVV: 한글 글꼴을 받은 뒤 다시 그리도록 */
+function decoCv(d){var key=[DCVV,d.kind,d.ch,d.font,d.size,(d.ang||0).toFixed(3)].join('|');if(DCV[key])return DCV[key];
+ var PX=30,W=Math.ceil((d.size*2+6)*PX),H=W,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';
+ if(d.kind==='text'){g.translate(W/2,H/2);g.rotate(d.ang||0);var em=d.size*PX/chRatio(d.font,d.ch);g.font='600 '+em+'px '+FAMS[d.font];g.textBaseline='alphabetic';var m=g.measureText(d.ch);g.fillText(d.ch,-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)}
+ else{var P=decoLoops(d)[0];g.beginPath();P.forEach(function(p,k){var X=W/2+p[0]*PX,Y=H/2-p[1]*PX;k?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.fill()}
+ var a=g.getImageData(0,0,W,H).data,x0=W,y0=H,x1=-1,y1=-1;for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(a[(y*W+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return DCV[key]=null;x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);x1=Math.min(W-1,x1+1);y1=Math.min(H-1,y1+1);
+ var cw=x1-x0+1,ch=y1-y0+1,c2=document.createElement('canvas');c2.width=cw;c2.height=ch;c2.getContext('2d').drawImage(cv,x0,y0,cw,ch,0,0,cw,ch);
+ var id='d_'+key,o={id:id,w:cw/PX,h:ch/PX,ox:((x0+x1+1)/2-W/2)/PX,oy:-((y0+y1+1)/2-H/2)/PX};PATS.custom&&PATS.custom(id,c2,o.w,o.h,{soft:40});return DCV[key]=o}
+function decoRelief(d,gm){if(!PATS.custom)return null;var o=decoCv(d);if(!o)return null;var R=PATS.relief(o.id,o.w,o.h,0,gm||.2);return R?{R:R,o:o}:null}
 function studShell(one){var w=widthFor(S.n),M=new Mesh(),zb=SPEC.TH/2-SPEC.SINK,zt=SPEC.TH/2;
  studCells(w,one).forEach(function(c){var hh=studH(c,one),x0=c.cx-c.px/2,x1=c.cx+c.px/2,y0=c.cy-c.py/2,y1=c.cy+c.py/2,ap=[c.cx,c.cy,zt+hh],q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
   M.quad([x0,y0,zb],[x1,y0,zb],[x1,y1,zb],[x0,y1,zb],[0,0,-1]);
@@ -602,7 +617,10 @@ function studShell(one){var w=widthFor(S.n),M=new Mesh(),zb=SPEC.TH/2-SPEC.SINK,
 function patShell(d,gm){var M=new Mesh(),fd=patDims(d.kind),R=PATS.relief(d.kind,fd[0],fd[1],0,gm||.2),zs=SPEC.TH/2;if(!R)return M;
  PATS.solid(R,-SPEC.SINK,function(a,b,c){var A=[a[0],a[1],zs+a[2]],B=[b[0],b[1],zs+b[2]],Cc=[c[0],c[1],zs+c[2]],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=Cc[0]-A[0],vy=Cc[1]-A[1],vz=Cc[2]-A[2];
   if(Math.abs(uy*vz-uz*vy)+Math.abs(uz*vx-ux*vz)+Math.abs(ux*vy-uy*vx)<1e-10)return;M.t.push([A,B,Cc])});return M}
-function decoShell(d){if(isStud(d.kind))return studShell(d.kind==='studs1');if(PATS.isPat(d.kind))return patShell(d);var M=new Mesh(),top=SPEC.TH/2+SPEC.RELIEF,bot=SPEC.TH/2-SPEC.SINK,loops=decoLoops(d).filter(function(l){return l.length>2&&Math.abs(polyArea(l))>1e-4}),outers=[],holes=[];
+function decoShell(d,gm){if(isStud(d.kind))return studShell(d.kind==='studs1');if(PATS.isPat(d.kind))return patShell(d,gm);
+ var DR=decoRelief(d,gm);if(DR){var M2=new Mesh(),zs=SPEC.TH/2,ox=DR.o.ox,oy=DR.o.oy;PATS.solid(DR.R,-SPEC.SINK,function(a,b,c){var A=[a[0]+ox,a[1]+oy,zs+a[2]],B=[b[0]+ox,b[1]+oy,zs+b[2]],Cc=[c[0]+ox,c[1]+oy,zs+c[2]],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=Cc[0]-A[0],vy=Cc[1]-A[1],vz=Cc[2]-A[2];
+  if(Math.abs(uy*vz-uz*vy)+Math.abs(uz*vx-ux*vz)+Math.abs(ux*vy-uy*vx)<1e-10)return;M2.t.push([A,B,Cc])});return M2}
+ var M=new Mesh(),top=SPEC.TH/2+SPEC.RELIEF,bot=SPEC.TH/2-SPEC.SINK,loops=decoLoops(d).filter(function(l){return l.length>2&&Math.abs(polyArea(l))>1e-4}),outers=[],holes=[];
  loops.forEach(function(l){(polyArea(l)>0?outers:holes).push(l)});
  /* 구멍은 자기를 품은 가장 작은 바깥 윤곽에 붙인다 */
  var own=outers.map(function(){return []});holes.forEach(function(h){var best=-1,ba=1e18;outers.forEach(function(o,i){if(inPoly(h[0],o)){var ar=Math.abs(polyArea(o));if(ar<ba){ba=ar;best=i}}});if(best>=0)own[best].push(h)});
@@ -679,7 +697,7 @@ function pvBuild(){var n=S.n,w=widthFor(n),Rr=pathLen()/(2*Math.PI),C=ST.color,g
   /* 파츠 좌표(x=가로, y=세로, z=앞면 방향) → 팔찌 둘레 위치 */
   M4.set(st,0,ct,Rr*ct, 0,1,0,0, -ct,0,st,Rr*st, 0,0,0,1);
   var m=new THREE.Mesh(PV.geoC[bodyKey],mat);m.matrixAutoUpdate=false;m.matrix.copy(M4);PV.grp.add(m);
-  var d=ST.parts[i];if(d){var dk='deco|'+w.toFixed(3)+'|'+[d.kind,d.ch,d.font,d.size,d.ang].join('|');if(!PV.geoC[dk])PV.geoC[dk]=pvGeom((PATS.isPat(d.kind)?patShell(d,.09):decoShell(d)).t); /* 화면용은 조금 더 촘촘하게 (모양·높이는 출력 파일과 같음) */var md=new THREE.Mesh(PV.geoC[dk],mat);md.matrixAutoUpdate=false;md.matrix.copy(M4);PV.grp.add(md)}
+  var d=ST.parts[i];if(d){var dk='deco|'+w.toFixed(3)+'|'+[d.kind,d.ch,d.font,d.size,d.ang].join('|');if(!PV.geoC[dk])PV.geoC[dk]=pvGeom((PATS.isPat(d.kind)?patShell(d,.09):decoShell(d,.09)).t); /* 화면용은 조금 더 촘촘하게 (모양·높이는 출력 파일과 같음) */var md=new THREE.Mesh(PV.geoC[dk],mat);md.matrixAutoUpdate=false;md.matrix.copy(M4);PV.grp.add(md)}
   var th2=th-(w/2+BL()/2)/Rr,c2=Math.cos(th2),s2=Math.sin(th2),Rb=beadR(Rr,w,n);
   [-1,1].forEach(function(sg){var mb=new THREE.Mesh(PV.geoC[ballKey],bmat);mb.matrixAutoUpdate=false;mb.matrix.set(-c2,0,s2,Rb*c2, 0,1,0,sg*SPEC.GAP/2, -s2,0,-c2,Rb*s2, 0,0,0,1);PV.grp.add(mb)})}
  PV.dirty=false;PV.need=true}
