@@ -796,7 +796,7 @@ function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()
 const REL=1,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
 const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
 let dpat=null;const patMax=()=>dpat==='p_cone'?20:40; /* 원뿔 징은 최대 20mm (높이 = 지름×0.6이라 너무 높아지지 않게) */const PATS=window.MULLE_PATS||{LIST:[],isPat:()=>false,load:c=>c&&c(),ready:()=>false};const isTL=k=>k==='text'||PATS.isPat(k);if(!dpat&&PATS.LIST[0])dpat=PATS.LIST[0].id;
-let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12,pat:PATS.LIST[0]?Math.max(6,Math.round(Math.max(PATS.LIST[0].w,PATS.LIST[0].h))):13},dang=0,did=0,tool='place',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
+let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12,pat:PATS.LIST[0]?Math.max(6,Math.round(Math.max(PATS.LIST[0].w,PATS.LIST[0].h))):13},dang=0,did=0,tool='pat',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
 const WH=()=>wph===1?Tr('점토를 좌우로 끌면 둘레 전체가 같이 변해요. 화분 높이는 아래 슬라이더로 정해 두세요. 벽 3mm · 바닥 4mm 고정.','Drag the clay sideways to shape the whole ring. Set the pot height with the slider below. Wall 3mm, floor 4mm fixed.'):Tr('누른 자리만 밀리거나 늘어나요. 좌우로 끌어 눌러 주세요. 높이는 그대로예요. 벽 3mm · 바닥 4mm 고정.','Only the spot you press moves. Drag sideways to shape, up/down for height. Wall 3mm, floor 4mm fixed.');
 const setSum=()=>{$('sum').textContent=stage==='body'?(WHEEL?(wNote||WH())+'\n':'')+dimsMsg:dmsg};
@@ -1160,7 +1160,7 @@ function setStage(s){
  $('stageTag').textContent=Tr(s==='body'?'01 / 성형':s==='decorate'?'02 / 시문':'03 / 출요',s==='body'?'01 / Shaping':s==='decorate'?'02 / Decorating':'03 / Kiln Out');
  if(s!=='result'){clearPlants();extraH=0}
  $('capBtn').hidden=s!=='result';$('spinBtn').hidden=s!=='result';if(s!=='result'){spin=false;$('spinBtn').setAttribute('aria-pressed','false')}$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('roundBox').hidden=false;$('colH').textContent=colHText();$('smpH').textContent=$('shpH').textContent=smpHText();
- if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();setTool('place');drawShp()}
+ if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();if(!dpat&&PATS.LIST[0])dpat=PATS.LIST[0].id;setTool('pat');drawShp() /* 시문 단계는 「문양」(첫 문양 꽃)이 처음부터 골라져 있게 */}
  if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 내부 채움과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different fillings and plants.');buildResult();syncResUI()}
  renderPreview();refreshDeco();setSum();syncColorUI();setRough(rough);placeRetouch();
 }
