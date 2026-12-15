@@ -49,6 +49,16 @@ button,input,select{font:inherit;color:inherit}
 /* 화면 구성: 왼쪽 설정, 오른쪽 결과 (휴대폰은 결과가 위) */
 .app{display:grid;gap:12px;padding-block:18px 28px;grid-template-columns:minmax(0,1fr);grid-template-areas:"out" "ctl"}
 @media(min-width:900px){.app{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"ctl out";align-items:start}.ctl{position:sticky;top:12px}}
+/* 휴대폰: 결과 미리보기를 화면 위에 고정해서, 아래 설정을 만지면서 바로 볼 수 있게 */
+@media(max-width:899px){
+ .out{position:sticky;top:0;z-index:5;background:var(--bg);margin-inline:-16px;padding:8px 16px 10px;border-bottom:1px solid var(--line);gap:8px}
+ .stage{min-height:0;height:38vh;padding:10px;border-radius:20px}
+ #stageImg{max-height:calc(38vh - 22px)}
+ .out .note{margin:0}
+ .bar .btn{min-height:34px;padding:0 14px}
+ #pngBox{padding:10px;border-radius:20px}
+ #pngBox img{max-height:24vh;width:auto;margin-inline:auto}
+}
 .panel{border:1px solid var(--line);padding:16px;background:var(--bg)}
 .ctl{grid-area:ctl;display:flex;flex-direction:column;gap:20px}
 h2{font-size:11px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
