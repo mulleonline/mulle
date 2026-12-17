@@ -195,11 +195,11 @@ main:not(.deco) .panel>#navBox{display:flex}
 <body>
 <script src="common.js"></script>
 <script src="patterns.js"></script>
-<div id="pick" hidden><a class="home" href="index.html">Mulle!</a><div class="pl" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div><button class="go" id="pkW" type="button">Spin the wheel</button><button class="go alt" id="pkD" type="button">Designer mode</button></div>
+<div id="pick" hidden><a class="home" href="index.html">Mulle!</a><div class="pl" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div><button class="go" id="pkW" type="button">Asymmetric pot</button><button class="go alt" id="pkD" type="button">Symmetric pot</button></div>
 <script>
 /* 첫 화면(Make) 다음 단계: 물레 돌리기 / 디자이너 모드 고르기. 주소에 mode가 없으면 보여 준다 */
 (function(){var q=new URLSearchParams(location.search);if(q.get('mode')||q.has('admin'))return;
-var pk=document.getElementById('pick'),T={ko:{pkW:'물레 돌리기',pkD:'디자이너 모드'},en:{pkW:'Spin the wheel',pkD:'Designer mode'}},L='en';try{if(localStorage.getItem('lang')==='ko')L='ko'}catch(e){}
+var pk=document.getElementById('pick'),T={ko:{pkW:'비대칭 화분',pkD:'대칭 화분'},en:{pkW:'Asymmetric pot',pkD:'Symmetric pot'}},L='en';try{if(localStorage.getItem('lang')==='ko')L='ko'}catch(e){}
 function ap(){document.documentElement.lang=L;for(var k in T[L])document.getElementById(k).textContent=T[L][k];var b=pk.querySelectorAll('.pl button');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',String(b[i].getAttribute('data-l')===L))}
 var b=pk.querySelectorAll('.pl button');for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){L=this.getAttribute('data-l');try{localStorage.setItem('lang',L)}catch(e){}ap()});
 function go(m){location.href=location.pathname+'?mode='+m+location.hash}
@@ -1412,7 +1412,7 @@ $('s_soil').addEventListener('input',e=>{soilPct=+e.target.value;buildResult();s
 drawShp();
 setColor('#f2efe6');preset('pot1');
 {const q=new URLSearchParams(location.search),pid=q.get('pot');if(!WHEEL&&PRE.some(p=>p.id===pid)){if(q.get('shape')==='sq'){const b=document.querySelector('button[data-v="sq"]');if(b)b.click()}preset(pid)}} /* 메인 페이지 상세 팝업에서 고른 샘플로 시작 (?pot=pot3&shape=sq) */
-if(WHEEL){custom=true;hist.length=0;newClay();tx($('toSample'),'새 점토','New clay');document.title='Mulle! — '+Tr('물레 돌리기','Spin the wheel')}
+if(WHEEL){custom=true;hist.length=0;newClay();tx($('toSample'),'새 점토','New clay');document.title='Mulle! — '+Tr('비대칭 화분','Asymmetric pot')}
 fit();size();setStage('body');
 
 
@@ -1766,7 +1766,7 @@ async function loadDesign(data,reopen){
 function openLib(){
  const{B,close}=libModal();
  const draw=()=>{
-  B.innerHTML='';B.appendChild(mk('h3',WHEEL?Tr('내 보관함 · 물레 모드','My library · Wheel mode'):Tr('내 보관함 · 디자이너 모드','My library · Designer mode')));
+  B.innerHTML='';B.appendChild(mk('h3',WHEEL?Tr('내 보관함 · 비대칭 화분','My library · Asymmetric pot'):Tr('내 보관함 · 대칭 화분','My library · Symmetric pot')));
   const arr=libRead();
   B.appendChild(mk('p',arr.length?Tr('이 기기에 저장된 디자인이에요. 브라우저 데이터를 지우면 사라지니, 코드를 따로 적어 두면 안전해요.','Designs saved on this device. Clearing browser data removes them, so note down the code to be safe.'):Tr('아직 저장한 디자인이 없어요. 상단 「저장하기」로 지금 작업을 저장해 보세요.','Nothing saved yet. Use "Save" at the top to keep your current work.'),'st'));
   arr.forEach(it=>{

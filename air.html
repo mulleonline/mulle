@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Air wheel — Mulle!</title>
+<title>Wheel pot — Mulle!</title>
 <meta name="description" content="손을 허공에서 움직여 화분을 빚는 물레. 카메라로 손을 읽거나 손가락으로 빚어요. Shape a pot with your hands in the air.">
 <link rel="canonical" href="https://mulleonline.github.io/mulle/air.html">
-<meta property="og:title" content="허공 물레 — Mulle!">
+<meta property="og:title" content="물레 화분 — Mulle!">
 <meta property="og:description" content="카메라 앞에서 손을 움직이면 물레 위 흙이 빚어져요">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mulleonline.github.io/mulle/air.html">
@@ -107,7 +107,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
  <!-- 빚는 중 -->
  <section class="ctl" id="cEdit" hidden>
   <p class="guide" id="how"></p>
-  <div class="row" id="fTools" hidden><button class="btn" id="tPress" type="button" aria-pressed="true" data-i="tPress"></button><button class="btn" id="tPull" type="button" aria-pressed="false" data-i="tPull"></button></div>
+  <div class="row" id="fTools" hidden><button class="btn" id="tPress" type="button" aria-pressed="true" data-i="tPress"></button><button class="btn" id="tPull" type="button" aria-pressed="false" data-i="tPull"></button><button class="btn" id="tDown" type="button" aria-pressed="false" data-i="tDown"></button></div>
   <div class="row">
    <button class="btn" id="undo" type="button" data-i="undo"></button>
    <button class="btn" id="reset" type="button" data-i="reset"></button>
@@ -136,24 +136,24 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 {
 const $=s=>document.querySelector(s),C=MULLE_CLAY,N=C.N;
 const T={
-ko:{title:'허공 물레 — Mulle!',h1:'허공 물레',lead:'물레 위 흙을 손으로 빚어요. 카메라 앞에서 손을 움직이거나, 화면을 손가락으로 끌어서 빚을 수 있어요.',
+ko:{title:'물레 화분 — Mulle!',h1:'물레 화분',lead:'물레 위 흙을 손으로 빚어요. 카메라 앞에서 손을 움직이거나, 화면을 손가락으로 끌어서 빚을 수 있어요.',
  bCam:'카메라로 빚기',bFin:'손가락으로 빚기',camNote:'카메라 영상은 저장되거나 전송되지 않고, 내 브라우저 안에서만 손 위치를 읽는 데 쓰여요.',
  loading:'손 인식 준비 중…',
- howCam:'검지를 흙 안쪽에 대면 좁아지고, 바깥에 대면 넓어져요. 엄지와 검지를 집은 채 위로 올리면 흙이 높아져요.',
- howPress:'흙 안쪽으로 끌면 좁아지고, 바깥으로 끌면 넓어져요.',howPull:'위로 끌어 올리면 흙이 높아져요.',
- tPress:'누르기·넓히기',tPull:'끌어올리기',undo:'되돌리기',reset:'처음부터',done:'완료',
+ howCam:'검지를 흙 안쪽에 대면 좁아지고, 바깥에 대면 넓어져요. 엄지와 검지를 집은 채 위로 올리면 흙이 높아지고, 아래로 내리면 낮아져요.',
+ howPress:'흙 안쪽으로 끌면 좁아지고, 바깥으로 끌면 넓어져요.',howPull:'위로 끌어 올리면 흙이 높아져요.',howDown:'아래로 끌어 내리면 흙이 낮아져요.',
+ tPress:'누르기·넓히기',tPull:'끌어올리기',tDown:'끌어내리기',undo:'되돌리기',reset:'처음부터',done:'완료',
  toFinger:'손가락으로 빚기로 바꾸기',slow:'손 인식이 느려요. 손가락으로 빚기로 바꿔 보세요.',
  noCam:'카메라를 쓸 수 없어서 손가락으로 빚기로 바꿨어요.',noModel:'손 인식을 불러오지 못해서 손가락으로 빚기로 바꿨어요.',
  band:'앱 안 브라우저에서는 카메라가 안 될 수 있어요. 메뉴에서 <b>브라우저로 열기</b>를 눌러 열어 주세요.',
  doneMsg:'이 화분은 당신의 손으로 빚었어요',go:'이 모양으로 꾸미러 가기',back:'다시 빚기',
  goNote:'꾸미러 가면 화분 만들기의 시문 단계에서 글자와 문양을 넣고, 색을 골라 제작을 요청할 수 있어요.',
  tag:(h,w)=>'높이 '+h+'mm · 지름 '+w+'mm',size:'화분 범위(높이 30~50mm, 지름 40~60mm)에 맞췄어요.'},
-en:{title:'Air wheel — Mulle!',h1:'Air wheel',lead:'Shape the clay on the wheel with your hands. Move your hand in front of the camera, or drag on the screen with your finger.',
+en:{title:'Wheel pot — Mulle!',h1:'Wheel pot',lead:'Shape the clay on the wheel with your hands. Move your hand in front of the camera, or drag on the screen with your finger.',
  bCam:'Shape with camera',bFin:'Shape with finger',camNote:'The camera video is never saved or sent. It is only used inside your browser to find your hand.',
  loading:'Getting hand tracking ready…',
- howCam:'Touch inside the clay with your index finger to narrow it, outside to widen it. Pinch your thumb and index finger and lift to pull the clay up.',
- howPress:'Drag inside the clay to narrow it, outside to widen it.',howPull:'Drag upward to pull the clay up.',
- tPress:'Press · widen',tPull:'Pull up',undo:'Undo',reset:'Start over',done:'Done',
+ howCam:'Touch inside the clay with your index finger to narrow it, outside to widen it. Pinch your thumb and index finger and lift to pull the clay up, or lower it to push the clay down.',
+ howPress:'Drag inside the clay to narrow it, outside to widen it.',howPull:'Drag upward to pull the clay up.',howDown:'Drag downward to push the clay down.',
+ tPress:'Press · widen',tPull:'Pull up',tDown:'Push down',undo:'Undo',reset:'Start over',done:'Done',
  toFinger:'Switch to finger',slow:'Hand tracking is slow. Try shaping with your finger.',
  noCam:'The camera is not available, so we switched to finger shaping.',noModel:'Hand tracking could not load, so we switched to finger shaping.',
  band:'The camera may not work in an in-app browser. Use <b>Open in browser</b> from the menu.',
@@ -182,8 +182,11 @@ let F=null,pinchY=null,lastEdit=0,editing=false;
 function apply(dt){
  if(!F||st!=='edit')return false;
  if(F.pull){ /* 끌어올리기: 손끝이 올라간 만큼 높아져요 */
-  if(pinchY!=null&&F.y>pinchY){const nh=C.clamp(S.H+(F.y-pinchY)*.8,HMIN,HMAX);if(nh!==S.H){S.H=nh;pinchY=F.y;return true}}
-  if(pinchY==null||F.y<pinchY)pinchY=F.y;return false}
+  /* 끌어올리기·끌어내리기: 손끝이 움직인 만큼 높아지거나 낮아져요 (카메라: 집은 채 위·아래 / 손가락: 고른 버튼 방향만) */
+  if(pinchY==null){pinchY=F.y;return false}
+  let dy=F.y-pinchY;if(F.dir==='up'&&dy<0)dy=0;if(F.dir==='down'&&dy>0)dy=0;
+  pinchY=F.y;if(!dy)return false;
+  const nh=C.clamp(S.H+dy*.8,HMIN,HMAX);if(nh!==S.H){S.H=nh;return true}return false}
  pinchY=null;
  const d=Math.abs(F.x),y=F.y;if(y<-4||y>S.H+4)return false;
  if(mode==='cam'&&Math.abs(d-rAt(y))>BAND)return false; /* 카메라: 흙 가장자리 가까이에 손끝이 있을 때만 */
@@ -210,7 +213,7 @@ function mark(){
 
 /* ===== 손가락으로 빚기 (마우스·터치 드래그) ===== */
 let down=false,pid=null;
-function ptr(e){const p=V.toPot(e.clientX,e.clientY);if(!p)return null;const b=stage.getBoundingClientRect();return {x:p.x,y:p.y,sx:e.clientX-b.left,sy:e.clientY-b.top,pull:tool==='pull'}}
+function ptr(e){const p=V.toPot(e.clientX,e.clientY);if(!p)return null;const b=stage.getBoundingClientRect();return {x:p.x,y:p.y,sx:e.clientX-b.left,sy:e.clientY-b.top,pull:tool!=='press',dir:tool==='pull'?'up':tool==='down'?'down':null}}
 stage.addEventListener('pointerdown',e=>{if(mode!=='fin'||st!=='edit')return;down=true;pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(x){}push();pinchY=null;F=ptr(e);e.preventDefault()});
 stage.addEventListener('pointermove',e=>{if(mode!=='fin'||st!=='edit')return;if(down&&e.pointerId===pid)F=ptr(e);else if(e.pointerType==='mouse'){const q=ptr(e);F=q?Object.assign(q,{hover:true}):null}});
 const up=e=>{if(!down||e.pointerId!==pid)return;down=false;F=null;pinchY=null};
@@ -254,7 +257,7 @@ function camStep(){
  F=p?{x:p.x,y:p.y,sx,sy,pull:pinch}:null}
 
 /* ===== 화면 흐름 ===== */
-function how(){if(!I)return;$('#how').textContent=mode==='cam'?t('howCam'):tool==='pull'?t('howPull'):t('howPress')}
+function how(){if(!I)return;$('#how').textContent=mode==='cam'?t('howCam'):tool==='pull'?t('howPull'):tool==='down'?t('howDown'):t('howPress')}
 function tags(){const d=T[I?I.L():'en'];if(st==='done'&&fin){$('#tag').textContent=d.tag(fin.H,Math.round(fin.W*10)/10);$('#size').textContent=d.size}else if(st==='edit'){$('#tag').textContent=d.tag(Math.round(S.H*10)/10,Math.round(2*Math.max(...S.r)*10)/10)}else $('#tag').textContent=''}
 function toFinger(msgKey){stopCam();mode='fin';F=null;$('#slow').hidden=true;$('#fTools').hidden=false;$('#swFin').hidden=true;stage.classList.add('touch');if(msgKey)$('#err').textContent=t(msgKey);how()}
 async function begin(m){
@@ -265,8 +268,8 @@ $('#bCam').addEventListener('click',()=>begin('cam'));
 $('#bFin').addEventListener('click',()=>begin('fin'));
 $('#swFin').addEventListener('click',()=>{$('#err').textContent='';toFinger()});
 $('#slowGo').addEventListener('click',()=>{$('#err').textContent='';toFinger()});
-const setTool=k=>{tool=k;$('#tPress').setAttribute('aria-pressed',String(k==='press'));$('#tPull').setAttribute('aria-pressed',String(k==='pull'));how()};
-$('#tPress').addEventListener('click',()=>setTool('press'));$('#tPull').addEventListener('click',()=>setTool('pull'));
+const setTool=k=>{tool=k;$('#tPress').setAttribute('aria-pressed',String(k==='press'));$('#tPull').setAttribute('aria-pressed',String(k==='pull'));$('#tDown').setAttribute('aria-pressed',String(k==='down'));how()};
+$('#tPress').addEventListener('click',()=>setTool('press'));$('#tPull').addEventListener('click',()=>setTool('pull'));$('#tDown').addEventListener('click',()=>setTool('down'));
 $('#undo').addEventListener('click',()=>{const h=hist.pop();if(h){S={r:h.r,H:h.H};draw();tags()}$('#undo').disabled=!hist.length});
 function resetAll(){push();col();tags()}
 $('#reset').addEventListener('click',resetAll);

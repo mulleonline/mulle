@@ -56,7 +56,7 @@ body.pk{overflow:hidden}body.pk>*:not(.pick){filter:blur(14px)}
 <div class="opts"><a class="opt" href="mini-pot.html?mode=wheel" data-k="pW"><img src="images/sample-pot-wheel.png" alt=""></a><a class="opt" href="mini-pot.html?mode=designer" data-k="pD"><img src="images/sample-pot-designer.png" alt=""></a></div></div></div>
 <script src="common.js"></script>
 <script>
-var T={ko:{t1:'미니 화분',t2:'팔찌',aLang:'언어',pkB:'팔찌 고르기',b2:'두줄 팔찌',b1:'한줄 팔찌',pkP:'화분 만드는 방식 고르기',pW:'물레 모드 (비대칭 화분)',pD:'디자이너 모드 (대칭 화분)',close:'닫기'},en:{t1:'Mini pot',t2:'Bracelet',aLang:'Language',pkB:'Choose a bracelet',b2:'Double-strand bracelet',b1:'Single-strand bracelet',pkP:'Choose how to make your pot',pW:'Wheel mode (asymmetric pot)',pD:'Designer mode (symmetric pot)',close:'Close'}};
+var T={ko:{t1:'미니 화분',t2:'팔찌',aLang:'언어',pkB:'팔찌 고르기',b2:'두줄 팔찌',b1:'한줄 팔찌',pkP:'화분 만드는 방식 고르기',pW:'비대칭 화분',pD:'대칭 화분',close:'닫기'},en:{t1:'Mini pot',t2:'Bracelet',aLang:'Language',pkB:'Choose a bracelet',b2:'Double-strand bracelet',b1:'Single-strand bracelet',pkP:'Choose how to make your pot',pW:'Asymmetric pot',pD:'Symmetric pot',close:'Close'}};
 var L=MULLE.lang();
 function render(){var t=T[L];document.documentElement.lang=L;
 for(var k in t){var el=document.getElementById(k);if(el)el.textContent=t[k]}
