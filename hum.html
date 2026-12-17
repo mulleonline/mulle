@@ -124,6 +124,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
   </div>
   <p class="note" data-i="goNote"></p>
  </section>
+
+ <!-- 색상 · 사용법 -->
+ <section class="ctl" id="cCol"><div id="col"></div><button class="chelp" id="help" type="button" data-i="help"></button></section>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -134,26 +137,39 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 const $=s=>document.querySelector(s),C=MULLE_CLAY;
 const T={
 ko:{title:'소리 화분 — Mulle!',h1:'소리 화분',lead:'목소리로 화분을 빚어요. 흥얼거리는 동안 흙이 아래에서 위로 쌓여요. 높은 음은 넓게, 낮은 음은 좁게.',
- guide:'10초 동안 흥얼거려 보세요',recA:'녹음 시작',recL:'녹음',recL2:'멈추기',howNote:'소리는 저장되거나 전송되지 않고, 내 브라우저 안에서만 쓰여요.',
+ guide:'최대 10초 동안 흥얼거려 보세요. 길게 부를수록 키가 큰 모양이 돼요',recA:'녹음 시작',recL:'녹음',recL2:'멈추기',howNote:'소리는 저장되거나 전송되지 않고, 내 브라우저 안에서만 쓰여요.',
  sample:'샘플 소리로 체험하기',noMic:'마이크를 허용하면 목소리로 빚을 수 있어요',noSupport:'이 브라우저는 마이크를 쓸 수 없어요. 샘플 소리로 체험해 보세요.',short:'조금 더 크게, 3초 이상 불러 주세요',
  band:'앱 안 브라우저에서는 마이크가 안 될 수 있어요. 메뉴에서 <b>브라우저로 열기</b>를 눌러 열어 주세요.',
  doneMsg:'이 화분은 당신의 목소리로 빚었어요',soft:'부드럽게',vivid:'생생하게',smA:'다듬는 정도',go:'이 모양으로 꾸미러 가기',again:'다시 부르기',
- goNote:'꾸미러 가면 화분 만들기의 시문 단계에서 글자와 문양을 넣고, 색을 골라 제작을 요청할 수 있어요.',
- tagRec:s=>s.toFixed(1)+' / 10초',tagDone:(h,w)=>'높이 '+h+'mm · 지름 '+w+'mm',size:'화분 범위(높이 30~50mm, 지름 40~60mm)에 맞췄어요.'},
+ help:'사용법 보기',goNote:'꾸미러 가면 화분 만들기의 시문 단계에서 글자와 문양을 넣고, 색을 골라 제작을 요청할 수 있어요.',
+ tagRec:s=>s.toFixed(1)+' / 10초',tagDone:(h,w)=>'높이 '+h+'mm · 지름 '+w+'mm',size:'모양은 그대로, 최대 크기(높이 50mm · 지름 60mm 안)로 맞췄어요.'},
 en:{title:'Sound pot — Mulle!',h1:'Sound pot',lead:'Shape a pot with your voice. Clay builds up from the bottom while you hum. Higher notes make it wider, lower notes narrower.',
- guide:'Hum for 10 seconds',recA:'Start recording',recL:'Record',recL2:'Stop',howNote:'Your sound is never saved or sent. It is used only inside your browser.',
+ guide:'Hum for up to 10 seconds. The longer you hum, the taller the shape',recA:'Start recording',recL:'Record',recL2:'Stop',howNote:'Your sound is never saved or sent. It is used only inside your browser.',
  sample:'Try with a sample sound',noMic:'Allow the microphone to shape with your voice',noSupport:'This browser cannot use a microphone. Try the sample sound.',short:'A little louder, and hum for at least 3 seconds',
  band:'The microphone may not work in an in-app browser. Use <b>Open in browser</b> from the menu.',
  doneMsg:'This pot was shaped by your voice',soft:'Smooth',vivid:'Vivid',smA:'Smoothing',go:'Decorate this shape',again:'Hum again',
- goNote:'Next, add letters and patterns in the pot maker, pick a color and request it.',
- tagRec:s=>s.toFixed(1)+' / 10s',tagDone:(h,w)=>'Height '+h+'mm · width '+w+'mm',size:'Fitted to the pot range (height 30–50mm, width 40–60mm).'}};
+ help:'How it works',goNote:'Next, add letters and patterns in the pot maker, pick a color and request it.',
+ tagRec:s=>s.toFixed(1)+' / 10s',tagDone:(h,w)=>'Height '+h+'mm · width '+w+'mm',size:'Same shape, sized up to the maximum (within 50mm tall and 60mm wide).'}};
 let st='idle',fin=null,raw=null,rawH=0;
-let I=null;I=C.i18n(T,L=>{$('#recL').textContent=T[L][st==='rec'?'recL2':'recL'];if(I)tags()});
+let CR=null,I=null;I=C.i18n(T,L=>{$('#recL').textContent=T[L][st==='rec'?'recL2':'recL'];if(CR)CR.render(L);if(I)tags()});
 const t=k=>I.t(k);
 if(C.inApp())$('#band').hidden=false;
 
 const V=C.Wheel($('#v3'));
+/* 색상: 메인 팝업에서 고른 색(?color=)으로 시작, 바꾸면 흙 색이 바로 바뀌고 꾸미러 갈 때 그 색으로 이어져요 */
+CR=C.colorRow($('#col'),new URLSearchParams(location.search).get('color'),c=>V.setColor(c));CR.render(I.L());V.setColor(CR.get());
+/* 처음 안내 팝업: 소리가 어떻게 화분이 되는지 */
+const INTRO={title:{ko:'소리로 빚는 방법',en:'How your voice shapes the pot'},sub:{ko:'마이크를 허용하고 흥얼거려 보세요.',en:'Allow the microphone and start humming.'},btn:{ko:'녹음 시작',en:'Start recording'},
+ items:[{ic:C.ICON.pitch,t:{ko:'음 높이 → 넓이',en:'Pitch → width'},d:{ko:'높은 음은 넓게, 낮은 음은 좁게 빚어져요.',en:'High notes make it wider, low notes narrower.'}},
+  {ic:C.ICON.loud,t:{ko:'소리 크기 → 부풂',en:'Volume → puff'},d:{ko:'크게 부르면 살짝 부풀어요.',en:'Louder humming puffs it out a little.'}},
+  {ic:C.ICON.time,t:{ko:'부른 시간 → 높이',en:'Time → height'},d:{ko:'최대 10초. 길게 부를수록 키가 큰 모양, 일찍 멈추면 낮고 넓적한 모양이 돼요. 완성되면 최대 크기로 맞춰져요.',en:'Up to 10 seconds. Hum longer for a taller shape, stop early for a low, wide one. It is then sized up to the maximum.'}},
+  {ic:C.ICON.rest,t:{ko:'쉬는 구간',en:'Pauses'},d:{ko:'소리가 없는 동안은 바로 앞 모양 그대로 쌓여요.',en:'While silent, the last shape keeps building.'}}]};
+let introSeen=false;
+function showIntro(then){C.intro(INTRO,I.L(),then)}
+$('#help').addEventListener('click',()=>showIntro(null));
 const N=C.N,MAXT=10,GATE=.012;
+/* 시간 = 높이: 3초 → 30mm, 10초 → 50mm (그 사이는 비례). 3초 전에는 0에서 30mm까지 쌓여요. 일찍 멈추면 멈춘 시간만큼의 높이가 돼요 */
+const hOf=s=>s<3?s/3*30:30+20*Math.min(1,(s-3)/7);
 /* 첫 화면: 물레 위 납작한 흙 덩어리 */
 function lump(){const r=[];for(let i=0;i<N;i++){const f=i/(N-1);r.push(24*Math.sqrt(Math.max(0,1-Math.pow(f,2.2)*.75)))}V.build(r,9,{solid:true});V.setSpin(1)}
 lump();
@@ -209,7 +225,7 @@ V.onFrame(()=>{
   lastR=C.clamp(20+1.5*semi+puff,C.RMIN,C.RMAX)}
  smp.push({t:s,r:lastR,v:voiced,rms});
  /* 지금까지 쌓인 흙 */
- const h=Math.max(1.2,s/MAXT*50),k=Math.max(2,Math.ceil(N*s/MAXT));V.build(resample(smp,k,s),h,{solid:h<14});
+ const h=Math.max(1.2,hOf(s)),k=Math.max(2,Math.ceil(N*s/MAXT));V.build(resample(smp,k,s),h,{solid:h<14});
  $('#barIn').style.width=(s/MAXT*100)+'%';tags(s)});
 
 /* 시간 순서 기록을 높이 k칸으로 (칸마다 평균) */
@@ -223,10 +239,10 @@ function stop(){
  if(vt<3||pk<GATE*2){$('#err').textContent=t('short');if(sampleMode)$('#sample').hidden=false;lump();tags();return}
  /* 소리가 나기 전 앞부분은 첫 소리 반지름으로 (빈 구간은 바로 앞 반지름 유지) */
  const fv=smp.find(p=>p.v);for(const p of smp){if(p===fv)break;p.r=fv.r}
- raw=resample(smp,N,dur);rawH=50*Math.min(1,dur/MAXT);finish(true)}
+ raw=resample(smp,N,dur);rawH=hOf(dur);finish(true)}
 
 /* 다듬기 + 화분 범위로 맞추기. 0 = 부드럽게(많이 다듬음) ~ 100 = 생생하게 */
-function shape(){const s=+$('#sm').value/100,n=Math.round(1+(1-s)*9);return C.fit(C.smooth(raw,n),Math.max(30,rawH))}
+function shape(){const s=+$('#sm').value/100,n=Math.round(1+(1-s)*9);return C.fit(C.smooth(raw,n),rawH)}
 function finish(anim){
  const f=shape(),from=V.P.r.length===N?V.P.r.slice():null,h0=V.P.H;fin=f;
  st='done';$('#cRec').hidden=true;$('#cDone').hidden=false;$('#doneMsg').classList.add('on');V.setSpin(.7);tags();
@@ -240,10 +256,10 @@ function tags(s){const d=T[I?I.L():'en'];
  else if(st==='done'&&fin){$('#tag').textContent=d.tagDone(fin.H,Math.round(fin.W*10)/10);$('#size').textContent=d.size}
  else $('#tag').textContent=''}
 
-$('#rec').addEventListener('click',()=>{st==='rec'?stop():start(false)});
+$('#rec').addEventListener('click',()=>{if(st==='rec'){stop();return}if(!introSeen){introSeen=true;showIntro(()=>start(false));return}start(false)});
 $('#sample').addEventListener('click',()=>start(true));
 $('#again').addEventListener('click',()=>{st='idle';raw=null;fin=null;$('#cDone').hidden=true;$('#cRec').hidden=false;$('#doneMsg').classList.remove('on');$('#err').textContent='';lump();tags()});
-$('#go').addEventListener('click',()=>{if(fin)C.handoff(fin)});
+$('#go').addEventListener('click',()=>{if(fin)C.handoff(fin,CR.get())});
 /* 테스트용: 다른 코드에서 상태를 볼 수 있게 */
 window.HUM={V,get st(){return st},get fin(){return fin},pitch};
 }

@@ -117,6 +117,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
   </div>
   <p class="warn" id="err" role="status"></p>
   <button class="btn" id="swFin" type="button" hidden data-i="toFinger"></button>
+  <button class="chelp" id="help" type="button" hidden data-i="help"></button>
  </section>
 
  <!-- 완성 -->
@@ -129,6 +130,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
   </div>
   <p class="note" data-i="goNote"></p>
  </section>
+
+ <!-- 색상 -->
+ <section class="ctl" id="cCol"><div id="col"></div></section>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -148,9 +152,9 @@ ko:{title:'물레 화분 — Mulle!',h1:'물레 화분',lead:'물레 위 흙을 
  noCam:'카메라를 쓸 수 없어서 손가락으로 빚기로 바꿨어요.',noModel:'손 인식을 불러오지 못해서 손가락으로 빚기로 바꿨어요.',
  band:'앱 안 브라우저에서는 카메라가 안 될 수 있어요. 메뉴에서 <b>브라우저로 열기</b>를 눌러 열어 주세요.',
  doneMsg:'이 화분은 당신의 손으로 빚었어요',go:'이 모양으로 꾸미러 가기',back:'다시 빚기',
- goNote:'꾸미러 가면 화분 만들기의 시문 단계에서 글자와 문양을 넣고, 색을 골라 제작을 요청할 수 있어요.',
+ help:'손 동작 다시 보기',goNote:'꾸미러 가면 화분 만들기의 시문 단계에서 글자와 문양을 넣고, 색을 골라 제작을 요청할 수 있어요.',
  armOn:'빚기 켜짐 · 주먹을 쥐었다 펴면 꺼져요',armOff:'빚기 꺼짐 · 주먹을 쥐었다 펴면 켜져요',
- tag:(h,w)=>'높이 '+h+'mm · 지름 '+w+'mm',size:'화분 범위(높이 30~50mm, 지름 40~60mm)에 맞췄어요.'},
+ tag:(h,w)=>'높이 '+h+'mm · 지름 '+w+'mm',size:'모양은 그대로, 최대 크기(높이 50mm · 지름 60mm 안)로 맞췄어요.'},
 en:{title:'Wheel pot — Mulle!',h1:'Wheel pot',lead:'Shape the clay on the wheel with your hands. Move your hand in front of the camera, or drag on the screen with your finger.',
  bCam:'Shape with camera',bFin:'Shape with finger',camNote:'The camera video is never saved or sent. It is only used inside your browser to find your hand.',
  loading:'Getting hand tracking ready…',
@@ -161,15 +165,25 @@ en:{title:'Wheel pot — Mulle!',h1:'Wheel pot',lead:'Shape the clay on the whee
  noCam:'The camera is not available, so we switched to finger shaping.',noModel:'Hand tracking could not load, so we switched to finger shaping.',
  band:'The camera may not work in an in-app browser. Use <b>Open in browser</b> from the menu.',
  doneMsg:'This pot was shaped by your hands',go:'Decorate this shape',back:'Keep shaping',
- goNote:'Next, add letters and patterns in the pot maker, pick a color and request it.',
+ help:'See gestures again',goNote:'Next, add letters and patterns in the pot maker, pick a color and request it.',
  armOn:'Shaping on · make a fist and open to stop',armOff:'Shaping off · make a fist and open to start',
- tag:(h,w)=>'Height '+h+'mm · width '+w+'mm',size:'Fitted to the pot range (height 30–50mm, width 40–60mm).'}};
+ tag:(h,w)=>'Height '+h+'mm · width '+w+'mm',size:'Same shape, sized up to the maximum (within 50mm tall and 60mm wide).'}};
 let st='pick',mode=null,tool='press',fin=null;
-let I=null;I=C.i18n(T,()=>{how();tags();if(I)armUI()});
+let CR=null,I=null;I=C.i18n(T,L=>{how();tags();if(I)armUI();if(CR)CR.render(L)});
 const t=k=>I.t(k);
 if(C.inApp())$('#band').hidden=false;
 
 const V=C.Wheel($('#v3')),stage=$('#stage'),ov=$('#ov'),og=ov.getContext('2d');
+/* 색상: 메인 팝업에서 고른 색(?color=)으로 시작, 바꾸면 흙 색이 바로 바뀌고 꾸미러 갈 때 그 색으로 이어져요 */
+CR=C.colorRow($('#col'),new URLSearchParams(location.search).get('color'),c=>V.setColor(c));CR.render(I.L());V.setColor(CR.get());
+/* 카메라로 처음 시작할 때 안내 팝업: 손 모양에 따른 기능 */
+const INTRO={title:{ko:'손 모양으로 빚는 방법',en:'Shaping with hand gestures'},sub:{ko:'카메라에 손이 보이게 해 주세요.',en:'Keep your hand in view of the camera.'},btn:{ko:'시작하기',en:'Start'},
+ items:[{ic:C.ICON.fist,t:{ko:'주먹 쥐었다 펴기',en:'Fist, then open'},d:{ko:'빚기가 켜져요. 한 번 더 하면 꺼져요.',en:'Turns shaping on. Do it again to turn it off.'}},
+  {ic:C.ICON.point,t:{ko:'검지로 흙 대기',en:'Touch with your index finger'},d:{ko:'흙 안쪽에 대면 좁아지고, 바깥에 대면 넓어져요.',en:'Inside the clay narrows it, outside widens it.'}},
+  {ic:C.ICON.pinch,t:{ko:'엄지·검지 집고 위·아래',en:'Pinch and move up or down'},d:{ko:'흙 높이가 높아지거나 낮아져요.',en:'Raises or lowers the clay.'}},
+  {ic:C.ICON.away,t:{ko:'손 빼기',en:'Move your hand away'},d:{ko:'흙은 그대로 돌아요. 잠시 뒤 빚기가 꺼져요.',en:'The clay just keeps spinning, and shaping turns off.'}}]};
+let introSeen=false;
+$('#help').addEventListener('click',()=>C.intro(INTRO,I.L(),null));
 /* 흙 상태: 33개 반지름(mm, 아래→위) + 높이 */
 const H0=40,R0=20,HMIN=C.LIM.H[0],HMAX=C.LIM.H[1];
 let S={r:Array(N).fill(R0),H:H0};const hist=[];
@@ -270,10 +284,12 @@ function camStep(){
 /* ===== 화면 흐름 ===== */
 function how(){if(!I)return;$('#how').textContent=mode==='cam'?t('howCam'):tool==='pull'?t('howPull'):t('howPress')}
 function tags(){const d=T[I?I.L():'en'];if(st==='done'&&fin){$('#tag').textContent=d.tag(fin.H,Math.round(fin.W*10)/10);$('#size').textContent=d.size}else if(st==='edit'){$('#tag').textContent=d.tag(Math.round(S.H*10)/10,Math.round(2*Math.max(...S.r)*10)/10)}else $('#tag').textContent=''}
-function toFinger(msgKey){stopCam();mode='fin';F=null;$('#slow').hidden=true;$('#fTools').hidden=false;$('#swFin').hidden=true;stage.classList.add('touch');if(msgKey)$('#err').textContent=t(msgKey);how()}
+function toFinger(msgKey){stopCam();mode='fin';$('#help').hidden=true;F=null;$('#slow').hidden=true;$('#fTools').hidden=false;$('#swFin').hidden=true;stage.classList.add('touch');if(msgKey)$('#err').textContent=t(msgKey);how()}
 async function begin(m){
  st='edit';$('#cPick').hidden=true;$('#cEdit').hidden=false;$('#undo').disabled=!hist.length;V.setSpin(2.4);tags();
- if(m==='cam'){mode='cam';$('#fTools').hidden=true;$('#swFin').hidden=false;stage.classList.remove('touch');how();await startCam()}
+ if(m==='cam'){mode='cam';$('#fTools').hidden=true;$('#swFin').hidden=false;$('#help').hidden=false;stage.classList.remove('touch');how();
+  if(!introSeen){introSeen=true;await new Promise(r=>C.intro(INTRO,I.L(),r))}
+  await startCam()}
  else toFinger()}
 $('#bCam').addEventListener('click',()=>begin('cam'));
 $('#bFin').addEventListener('click',()=>begin('fin'));
@@ -292,7 +308,7 @@ $('#done').addEventListener('click',()=>{
 async function back(){$('#cDone').hidden=true;$('#doneMsg').classList.remove('on');draw();await begin(mode==='cam'?'cam':'fin')}
 $('#back').addEventListener('click',back);
 $('#reset2').addEventListener('click',()=>{resetAll();back()});
-$('#go').addEventListener('click',()=>{if(fin)C.handoff(fin)});
+$('#go').addEventListener('click',()=>{if(fin)C.handoff(fin,CR.get())});
 window.AIR={V,get S(){return S},set F(v){F=v},get st(){return st},get fin(){return fin},apply:dt=>apply(dt),setLM:v=>{lm=v}}; /* 테스트용 */
 }
 </script>
