@@ -4,10 +4,10 @@
    href: 누르면 가는 주소 / cat: 분류 (pots 화분 · acc 소품) / img: 샘플 이미지 / ko·en: 이름 (화면 읽기용 · 관리자 화면 표시용)
    guide: 메인 페이지 상세 팝업의 「만드는 과정」 — [단계 이름, 설명]을 한국어(ko)·영어(en)로 (3D 샘플은 models/sample-<id>.bin) */
 window.MULLE_MAKES=[
- {id:'wheel',    href:'mini-pot.html?mode=wheel',    cat:'pots',img:'images/sample-pot-wheel.png',   ko:'물레 화분 만들기',  en:'Make a wheel pot',
+ {id:'wheel',    href:'mini-pot.html?mode=wheel',    cat:'pots',img:'images/sample-pot-wheel.png',   ko:'비대칭 화분',  en:'Asymmetric pot',
    guide:{ko:[['성형','물레 위 흙을 손으로 누르고 당기듯 모양을 빚어요. 누르는 범위와 입구·굽 모서리 둥글기도 정할 수 있어요.'],['시문','글자와 문양을 새겨요.'],['출요','출력될 모양 그대로 확인하고 색을 골라 제작을 요청해요.']],
           en:[['Shaping','Shape the clay on the wheel by pressing and pulling, like by hand. Set the press size and round the rim and foot.'],['Decorating','Carve letters and patterns.'],['Kiln out','Check the exact print shape, pick a color and request it.']]}},
- {id:'designer', href:'mini-pot.html?mode=designer', cat:'pots',img:'images/sample-pot-designer.png',ko:'디자이너 화분 만들기',en:'Make a designer pot',
+ {id:'designer', href:'mini-pot.html?mode=designer', cat:'pots',img:'images/sample-pot-designer.png',ko:'대칭 화분',en:'Symmetric pot',
    guide:{ko:[['성형','샘플에서 시작해 높이·지름과 옆선을 다듬어요.'],['시문','글자와 문양을 새겨요.'],['출요','출력될 모양 그대로 확인하고 색을 골라 제작을 요청해요.']],
           en:[['Shaping','Start from a sample and adjust height, width and profile.'],['Decorating','Carve letters and patterns.'],['Kiln out','Check the exact print shape, pick a color and request it.']]}},
  {id:'br2',      href:'bracelet.html',               cat:'acc', img:'images/sample-br2.png',         ko:'두줄 팔찌 만들기',  en:'Make a double bracelet',
@@ -19,12 +19,12 @@ window.MULLE_MAKES=[
  {id:'cake',     href:'cake.html',                   cat:'acc', img:'images/sample-cake.png',        ko:'케이크 만들기',     en:'Make a cake',
    guide:{ko:[['종류','클리커, 초 꽂는 케이크, 키링 중에 골라요.'],['꾸미기','토핑, 윗면 바탕, 테두리 크림을 골라요.'],['색상','색을 고르고 3D로 확인한 뒤 제작을 요청해요.']],
           en:[['Type','Choose a clicker, a candle cake or a keyring.'],['Decorate','Pick a topping, the top surface and a cream border.'],['Color','Pick a color, check it in 3D and request it.']]}},
- {id:'hum',      href:'hum.html',                    cat:'pots',img:'images/sample-hum.png',         ko:'흥얼거리는 물레',   en:'Humming wheel',
+ {id:'hum',      href:'hum.html',                    cat:'pots',img:'images/sample-hum.png',         ko:'소리 화분',   en:'Sound pot',
    guide:{ko:[['흥얼거리기','10초 동안 흥얼거리면 흙이 아래에서 위로 쌓여요. 높은 음은 넓게, 낮은 음은 좁게 빚어져요.'],['다듬기','부드럽게·생생하게 중에서 다듬는 정도를 골라요.'],['시문 · 출요','화분 만들기로 이어서 글자와 문양을 새기고, 색을 골라 제작을 요청해요.']],
           en:[['Hum','Hum for 10 seconds and clay builds up from the bottom. High notes make it wider, low notes narrower.'],['Refine','Choose how smooth or vivid the shape should be.'],['Decorate · kiln out','Continue in the pot maker to add letters and patterns, pick a color and request it.']]}},
- {id:'air',      href:'air.html',                    cat:'pots',img:'images/sample-air.png',         ko:'허공 물레',         en:'Air wheel',
-   guide:{ko:[['빚기','카메라 앞에서 손을 움직이거나, 화면을 손가락으로 끌어 물레 위 흙을 빚어요.'],['끌어올리기','엄지와 검지를 집은 채 위로 올리면 흙이 높아져요.'],['시문 · 출요','화분 만들기로 이어서 글자와 문양을 새기고, 색을 골라 제작을 요청해요.']],
-          en:[['Shape','Move your hand in front of the camera, or drag on the screen, to shape the clay on the wheel.'],['Pull up','Pinch your thumb and index finger and lift to raise the clay.'],['Decorate · kiln out','Continue in the pot maker to add letters and patterns, pick a color and request it.']]}},
+ {id:'air',      href:'air.html',                    cat:'pots',img:'images/sample-air.png',         ko:'물레 화분',         en:'Wheel pot',
+   guide:{ko:[['빚기','카메라 앞에서 손을 움직이거나, 화면을 손가락으로 끌어 물레 위 흙을 빚어요.'],['끌어올리기 · 끌어내리기','엄지와 검지를 집은 채 위로 올리면 흙이 높아지고, 아래로 내리면 낮아져요.'],['시문 · 출요','화분 만들기로 이어서 글자와 문양을 새기고, 색을 골라 제작을 요청해요.']],
+          en:[['Shape','Move your hand in front of the camera, or drag on the screen, to shape the clay on the wheel.'],['Pull up · push down','Pinch your thumb and index finger and lift to raise the clay, or lower to push it down.'],['Decorate · kiln out','Continue in the pot maker to add letters and patterns, pick a color and request it.']]}},
  /* 아스키아트: 무료 도구라 팝업 없이 바로 페이지로 가요 (pop:false). cat:'etc' 이라 「전체」에서만 보여요 */
  {id:'ascii',    href:'ascii.html',                  cat:'etc', img:'images/sample-ascii.png',       ko:'아스키아트',        en:'ASCII art', pop:false}
 ];
