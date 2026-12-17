@@ -178,10 +178,9 @@ const V=C.Wheel($('#v3')),stage=$('#stage'),ov=$('#ov'),og=ov.getContext('2d');
 CR=C.colorRow($('#col'),new URLSearchParams(location.search).get('color'),c=>V.setColor(c));CR.render(I.L());V.setColor(CR.get());
 /* 카메라로 처음 시작할 때 안내 팝업: 손 모양에 따른 기능 */
 const INTRO={title:{ko:'손 모양으로 빚는 방법',en:'Shaping with hand gestures'},sub:{ko:'카메라에 손이 보이게 해 주세요.',en:'Keep your hand in view of the camera.'},btn:{ko:'시작하기',en:'Start'},
- items:[{ic:C.ICON.fist,t:{ko:'주먹 쥐었다 펴기',en:'Fist, then open'},d:{ko:'빚기가 켜져요. 한 번 더 하면 꺼져요.',en:'Turns shaping on. Do it again to turn it off.'}},
-  {ic:C.ICON.point,t:{ko:'검지로 흙 대기',en:'Touch with your index finger'},d:{ko:'흙 안쪽에 대면 좁아지고, 바깥에 대면 넓어져요.',en:'Inside the clay narrows it, outside widens it.'}},
-  {ic:C.ICON.pinch,t:{ko:'엄지·검지 집고 위·아래',en:'Pinch and move up or down'},d:{ko:'흙 높이가 높아지거나 낮아져요.',en:'Raises or lowers the clay.'}},
-  {ic:C.ICON.away,t:{ko:'손 빼기',en:'Move your hand away'},d:{ko:'흙은 그대로 돌아요. 잠시 뒤 빚기가 꺼져요.',en:'The clay just keeps spinning, and shaping turns off.'}}]};
+ items:[{t:{ko:'주먹 쥐었다 펴기',en:'Fist, then open'},d:{ko:'빚기가 켜져요. 한 번 더 하면 꺼져요.',en:'Turns shaping on. Do it again to turn it off.'}},
+  {t:{ko:'검지로 흙 대기',en:'Touch with your index finger'},d:{ko:'흙 안쪽에 대면 좁아지고, 바깥에 대면 넓어져요.',en:'Inside the clay narrows it, outside widens it.'}},
+  {t:{ko:'엄지·검지 집고 위·아래',en:'Pinch and move up or down'},d:{ko:'흙 높이가 높아지거나 낮아져요.',en:'Raises or lowers the clay.'}}]};
 let introSeen=false;
 $('#help').addEventListener('click',()=>C.intro(INTRO,I.L(),null));
 /* 흙 상태: 33개 반지름(mm, 아래→위) + 높이 */

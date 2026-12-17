@@ -122,6 +122,7 @@ var CSS='.ccol{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:
  '.cintro h2{margin:0 0 4px;font-size:14px;font-weight:600;letter-spacing:.04em}.cintro .sub{margin:0 0 14px;font-size:11.5px;color:var(--mute,#8a8a8a)}'+
  '.cintro ul{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:10px}'+
  '.cintro li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-align:left}'+
+ '.cintro li.noic{grid-template-columns:minmax(0,1fr);padding:10px 14px;border-radius:16px;background:#f6f6f4}'+
  '.cintro .ic{width:52px;height:52px;border-radius:16px;background:#f2f2f0;display:grid;place-items:center}.cintro .ic svg{width:34px;height:34px}'+
  '.cintro b{display:block;font-size:12.5px;font-weight:600}.cintro span{display:block;font-size:11.5px;color:#555;line-height:1.5}'+
  '.cintro .go{width:100%;min-height:44px;border:0;border-radius:999px;background:var(--mint,#b1f2d6);font:inherit;font-size:13px;font-weight:500;letter-spacing:.06em;cursor:pointer}'+
@@ -147,7 +148,7 @@ function colorRow(host,init,onPick){
 function intro(o,L,done){
  var k=function(x){return x?(x[L]||x.en||''):''},w=document.createElement('div');w.className='cintro';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
  var h='<div class="card"><h2>'+k(o.title)+'</h2>'+(o.sub?'<p class="sub">'+k(o.sub)+'</p>':'')+'<ul>';
- o.items.forEach(function(it){h+='<li><div class="ic">'+it.ic+'</div><div><b>'+k(it.t)+'</b><span>'+k(it.d)+'</span></div></li>'});
+ o.items.forEach(function(it){h+=it.ic?'<li><div class="ic">'+it.ic+'</div><div><b>'+k(it.t)+'</b><span>'+k(it.d)+'</span></div></li>':'<li class="noic"><div><b>'+k(it.t)+'</b><span>'+k(it.d)+'</span></div></li>'}); /* 그림(ic)이 없으면 글만 */
  w.innerHTML=h+'</ul><button class="go" type="button">'+k(o.btn)+'</button></div>';
  function close(){document.removeEventListener('keydown',esc);w.remove();if(done)done()}
  function esc(e){if(e.key==='Escape')close()}
