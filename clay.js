@@ -41,22 +41,21 @@ function Wheel(host){
  var R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(W,Hh);R.outputEncoding=THREE.sRGBEncoding;host.appendChild(R.domElement);
  var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,W/Hh,1,2000);
- sc.add(new THREE.HemisphereLight(0xffffff,0xb8b0a6,.75));
- var dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(-60,120,90);sc.add(dl);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x8f877c,.55));
+ var dl=new THREE.DirectionalLight(0xffffff,.85);dl.position.set(-90,100,70);sc.add(dl);
  var dl2=new THREE.DirectionalLight(0xffffff,.25);dl2.position.set(80,40,-60);sc.add(dl2);
- /* 물레판 */
  var wheel=new THREE.Group();sc.add(wheel);
- var plate=new THREE.Mesh(new THREE.CylinderGeometry(46,44,5,72),new THREE.MeshStandardMaterial({color:0xdedcd8,roughness:.6}));plate.position.y=-2.5;wheel.add(plate);
- var ring=new THREE.Mesh(new THREE.RingGeometry(30,30.8,72),new THREE.MeshBasicMaterial({color:0xc9c6c0}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;wheel.add(ring);
- var tick=new THREE.Mesh(new THREE.BoxGeometry(6,.4,1.2),new THREE.MeshBasicMaterial({color:0xe5321f}));tick.position.set(40,.2,0);wheel.add(tick);
- var base=new THREE.Mesh(new THREE.CylinderGeometry(40,46,26,72),new THREE.MeshStandardMaterial({color:0xefefef,roughness:.9}));base.position.y=-18;sc.add(base);
- /* 흙: 돌아가는 게 보이도록 물레 자국(가로 결 + 얇은 세로 얼룩) 무늬 */
+ /* 바닥판 없이, 화분 아래 옅은 그림자만 */
+ var sh=document.createElement('canvas');sh.width=sh.height=128;var sg=sh.getContext('2d'),gr=sg.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'rgba(0,0,0,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');sg.fillStyle=gr;sg.fillRect(0,0,128,128);
+ var shadow=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.2;sc.add(shadow);
+ /* 흙 색: 기본은 흰색(백자). 메인 페이지 팝업에서 고른 색(?color=)이 있으면 그 색. 돌아가는 게 보이도록 옅은 물레 자국(가로 결 + 세로 얼룩) */
+ var qc=String(new URLSearchParams(location.search).get('color')||''),base=/^#[0-9a-fA-F]{6}$/.test(qc)?qc:'#f2efe6';
  var cv=document.createElement('canvas');cv.width=512;cv.height=128;var g=cv.getContext('2d');
- g.fillStyle='#c9a98a';g.fillRect(0,0,512,128);
- for(var y=0;y<128;y+=3){g.fillStyle='rgba(90,60,40,'+(.03+.05*Math.random())+')';g.fillRect(0,y,512,1)}
- for(var i=0;i<14;i++){var x=Math.random()*512;g.fillStyle='rgba(255,240,225,'+(.06+.08*Math.random())+')';g.fillRect(x,0,3+Math.random()*10,128);g.fillStyle='rgba(80,50,30,.06)';g.fillRect(x+12,0,2+Math.random()*4,128)}
+ g.fillStyle=base;g.fillRect(0,0,512,128);
+ for(var y=0;y<128;y+=3){g.fillStyle='rgba(60,50,40,'+(.015+.025*Math.random())+')';g.fillRect(0,y,512,1)}
+ for(var i=0;i<14;i++){var x=Math.random()*512;g.fillStyle='rgba(255,255,255,'+(.05+.07*Math.random())+')';g.fillRect(x,0,3+Math.random()*10,128);g.fillStyle='rgba(60,50,40,.04)';g.fillRect(x+12,0,2+Math.random()*4,128)}
  var tex=new THREE.CanvasTexture(cv);tex.wrapS=THREE.RepeatWrapping;tex.encoding=THREE.sRGBEncoding;
- var mat=new THREE.MeshStandardMaterial({color:0xffffff,map:tex,roughness:.85,side:THREE.DoubleSide});
+ var mat=new THREE.MeshStandardMaterial({color:0xffffff,map:tex,roughness:.55,side:THREE.DoubleSide});
  var pot=new THREE.Mesh(new THREE.BufferGeometry(),mat);wheel.add(pot);
  var P={r:[],H:0,lump:false};
  function build(r,H,opt){
@@ -73,7 +72,7 @@ function Wheel(host){
   var uv=geo.attributes.uv,pos=geo.attributes.position;for(i=0;i<uv.count;i++)uv.setY(i,pos.getY(i)/40);
   pot.geometry.dispose();pot.geometry=geo}
  /* 카메라: 살짝 위에서 내려다봄. 흙이 화면 가운데에 오도록 */
- var view={el:13,dist:240,cy:17};
+ var view={el:13,dist:240,cy:23};
  function place(){var e=view.el*Math.PI/180;cam.position.set(0,view.cy+Math.sin(e)*view.dist,Math.cos(e)*view.dist);cam.lookAt(0,view.cy,0);cam.updateMatrixWorld()}
  place();
  function resize(){W=host.clientWidth||W;Hh=host.clientHeight||Hh;R.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix();fitView()}
@@ -89,7 +88,7 @@ function Wheel(host){
   rc.setFromCamera(v,cam);if(!rc.ray.intersectPlane(pl,hit))return null;return {x:hit.x,y:hit.y}}
  function toScreen(x,y){var v=new THREE.Vector3(x,y,0).project(cam),b=R.domElement.getBoundingClientRect();return {x:(v.x+1)/2*b.width,y:(1-v.y)/2*b.height}}
  return {build:build,P:P,setSpin:function(s){spin=s},onFrame:function(f){hooks.push(f)},toPot:toPot,toScreen:toScreen,canvas:R.domElement,resize:resize,
-  snap:function(){R.render(sc,cam);return R.domElement.toDataURL('image/png')},parts:{wheel:wheel,base:base,pot:pot,mat:mat,scene:sc,cam:cam,R:R,view:view,place:place}}}
+  snap:function(){R.render(sc,cam);return R.domElement.toDataURL('image/png')},parts:{wheel:wheel,pot:pot,mat:mat,scene:sc,cam:cam,R:R,view:view,place:place}}}
 
 /* ===== 한영 전환 (다른 페이지와 같은 KO|EN 단추) ===== */
 function i18n(T,after){
