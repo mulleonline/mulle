@@ -710,7 +710,7 @@ const tvSt=document.createElement('style');tvSt.textContent='@media (max-width:8
 function tvGeo(){const L=LIM[cat],sc=(TVW-44)/L.W[1],cx=TVW/2,cy=TVW/2-6,hm=Math.max(...G.out.map(q=>q[0]));return{L,sc,cx,cy,hx:hm+(S.ex||0),hz:hm+(S.ez||0)}}
 function drawTop(){
  const c=$('topv');if(!c||!c.offsetParent||!G.out||!G.out.length||cat!=='pot')return;
- const dpr=Math.min(devicePixelRatio||1,2);if(c.width!==TVW*dpr){c.width=TVW*dpr;c.height=TVW*dpr}
+ const dpr=Math.min(devicePixelRatio||1,2);if(c.width!==TVW*dpr||c.height!==TVW*dpr){c.width=TVW*dpr;c.height=TVW*dpr}
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,TVW,TVW);
  const{L,sc,cx,cy,hx,hz}=tvGeo(),INK=css('--ink'),ACC=css('--red'),MUT=css('--mute'),LN=css('--line'),mn=+$('s_X').min||L.W[0],mxv=L.W[1];
  const sq=(w,dash,col,al)=>{g.save();g.setLineDash(dash);g.strokeStyle=col;g.globalAlpha=al;g.lineWidth=1;g.strokeRect(cx-w/2*sc,cy-w/2*sc,w*sc,w*sc);g.restore()};
@@ -741,7 +741,7 @@ SV.style.cssText='position:absolute;inset:auto;top:48px;right:8px;left:auto;bott
 (function(){const host=document.getElementById('v3');if(host)host.appendChild(SV)})();
 function drawSec(){
  const c=$('secv');if(!c)return;const on=WHEEL&&stage==='body'&&!WF&&S.prof&&S.prof.length;c.style.display=on?'block':'none';if(!on)return;
- const dpr=Math.min(devicePixelRatio||1,2);if(c.width!==TVW*dpr){c.width=TVW*dpr;c.height=SCH*dpr}
+ const dpr=Math.min(devicePixelRatio||1,2);if(c.width!==TVW*dpr||c.height!==SCH*dpr){c.width=TVW*dpr;c.height=SCH*dpr}
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,TVW,SCH);
  const L=LIM.pot,mxW=L.W[1],mxH=L.H[1],sc=Math.min((TVW-24)/mxW,(SCH-50)/mxH),cx=TVW/2,yb=SCH-34,INK=css('--ink'),ACC=css('--red'),MUT=css('--mute');
  g.save();g.setLineDash([4,3]);g.strokeStyle=MUT;g.globalAlpha=.7;g.lineWidth=1;g.strokeRect(cx-mxW/2*sc,yb-mxH*sc,mxW*sc,mxH*sc);g.restore();
@@ -1203,7 +1203,7 @@ $('backDeco').addEventListener('click',()=>{setStage('decorate');requestAnimatio
 function renderPats(){const g=$('pats');g.innerHTML='';PATS.LIST.forEach(p=>{const b=document.createElement('button');b.className='btn pat';b.title=Tr(p.ko,p.en);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(p.id===dpat));const im=document.createElement('img');im.src=p.src;im.alt='';b.appendChild(im);
  b.addEventListener('click',()=>{if(!PATS.ready(p.id))return;dpat=p.id;{const el=$('s_dsize');el.max=patMax();dsize=clamp(Math.round(Math.max(p.w,p.h)),+el.min,+el.max);tsz.pat=dsize;el.value=dsize;$('o_dsize').textContent=dsize+'mm'}[...g.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawShp();renderPreview()});g.appendChild(b)})}
 function drawShp(){
- const cv=$('shp'),d=devicePixelRatio||1,W=150;if(cv.width!==W*d){cv.width=W*d;cv.height=W*d}
+ const cv=$('shp'),d=devicePixelRatio||1,W=150;if(cv.width!==W*d||cv.height!==W*d){cv.width=W*d;cv.height=W*d} /* 가로·세로 둘 다 확인 (화면 배율 2배 기기에서 기본 캔버스 300×150과 가로가 같아 세로가 안 맞던 문제) */
  const g=cv.getContext('2d'),cs=getComputedStyle(document.documentElement),k=2.5,C=W/2,RR=64;
  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,W);
  /* 각도 다이얼: 바깥 고리 + 손잡이 (위쪽이 0°) */

@@ -220,7 +220,7 @@ V.onFrame(dt=>{
 
 /* 손끝 표시: 회색 = 닿지 않음, 민트 = 빚는 중, 빨강 = 집어서 끌어올리는 중 */
 function mark(){
- const b=stage.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(ov.width!==Math.round(b.width*dpr)){ov.width=Math.round(b.width*dpr);ov.height=Math.round(b.height*dpr)}
+ const b=stage.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(ov.width!==Math.round(b.width*dpr)||ov.height!==Math.round(b.height*dpr)){ov.width=Math.round(b.width*dpr);ov.height=Math.round(b.height*dpr)}
  og.setTransform(dpr,0,0,dpr,0,0);og.clearRect(0,0,b.width,b.height);
  if(!F||!F.sx||st!=='edit')return;
  const on=editing||(F.pull&&pinchY!=null);

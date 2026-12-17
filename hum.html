@@ -184,12 +184,12 @@ function pitch(b,sr){
  /* 처음으로 0 아래로 내려간 뒤의 봉우리들 중 가장 높은 것의 90%를 넘는 첫 봉우리 */
  let L=minL;while(L<maxL&&nsdf[L]>0)L++;
  let best=0,peaks=[];for(;L<=maxL;L++){if(nsdf[L]>nsdf[L-1]&&nsdf[L]>=nsdf[L+1]&&nsdf[L]>0){peaks.push(L);if(nsdf[L]>best)best=nsdf[L]}}
- if(best<.6)return null;
+ if(best<.5)return null;
  const p=peaks.find(q=>nsdf[q]>=best*.9);if(!p)return null;
  const a=nsdf[p-1],c=nsdf[p],d=nsdf[p+1],den=a-2*c+d,sh=den?.5*(a-d)/den:0;
  return sr/(p+sh)}
 
-let bbuf=null,dec=null,lastRes=0,ac=null,an=null,buf=null,stream=null,srcNodes=[],t0=0,smp=[],fHist=[],ref=null,lastR=20,sampleMode=false;
+let rebuilt=false,bbuf=null,dec=null,lastRes=0,ac=null,an=null,buf=null,stream=null,srcNodes=[],t0=0,smp=[],fHist=[],ref=null,lastR=20,sampleMode=false;
 function med(a){const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]}
 
 async function start(useSample){
@@ -205,7 +205,7 @@ async function start(useSample){
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
   catch(e){cleanup();$('#err').textContent=t('noMic');$('#sample').hidden=false;return}}
  try{await ac.resume()}catch(e){}
- GATE=.006;calib=[];rmax=0;
+ GATE=.004;calib=[];rmax=0;rebuilt=false;
  an=ac.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);bbuf=an.getFloatTimeDomainData?null:new Uint8Array(an.fftSize);dec=new Float32Array(an.fftSize>>1);
  if(useSample)playSample();else{const s=ac.createMediaStreamSource(stream);s.connect(an);srcNodes.push(s)}
  smp=[];fHist=[];ref=null;lastR=20;fin=null;t0=performance.now();st='rec';
@@ -226,9 +226,12 @@ V.onFrame(()=>{
  const s=(performance.now()-t0)/1000;if(s>=MAXT){stop();return}
  /* 소리 장치가 멈춰 있으면(아이폰 등) 다시 켜기 */
  if(ac.state!=='running'&&performance.now()-lastRes>500){lastRes=performance.now();try{ac.resume()}catch(e){}}
+ /* 패드 등에서 마이크 소리가 0으로만 들어오면(소리 장치와 마이크가 안 이어진 상태) 소리 장치를 한 번 새로 만들어 다시 이어요 */
+ if(!sampleMode&&!rebuilt&&s>.8&&s<1.2&&smp.length>10&&smp.every(p=>p.rms<1e-6)){rebuilt=true;try{const AC=window.AudioContext||window.webkitAudioContext,old=ac;ac=new AC();ac.resume&&ac.resume().catch(()=>{});
+   an=ac.createAnalyser();an.fftSize=2048;const sN=ac.createMediaStreamSource(stream);sN.connect(an);srcNodes.push(sN);try{old.close()}catch(e){}}catch(e){}return}
  if(bbuf){an.getByteTimeDomainData(bbuf);for(let i=0;i<bbuf.length;i++)buf[i]=(bbuf[i]-128)/128}else an.getFloatTimeDomainData(buf);
  let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];const rms=Math.sqrt(e/buf.length);
- if(s<.35)calib.push(rms);else if(calib.length){GATE=C.clamp(Math.min(...calib)*3,.0025,.015);calib=[]}
+ if(s<.35)calib.push(rms);else if(calib.length){GATE=C.clamp(Math.min(...calib)*2.5,.001,.01);calib=[]}
  /* 휴대폰에서도 가볍게: 두 칸씩 평균 내서 반으로 줄여 계산 (흥얼거림 음높이에는 충분) */
  const sr=ac.sampleRate,half=sr>=32000;if(half)for(let i=0;i<dec.length;i++)dec[i]=(buf[2*i]+buf[2*i+1])/2;
  let f=rms>GATE?pitch(half?dec:buf,half?sr/2:sr):null,voiced=false;if(f)rmax=Math.max(rmax,rms);
