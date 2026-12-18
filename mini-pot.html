@@ -1841,7 +1841,8 @@ if(ORDER_URL)fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{if(j&&
   if(vd&&restore(vd)){$('v3').classList.remove('grid');
    {let sx=0,sz=0;decos.forEach(q=>{sx+=Math.sin(q.th);sz+=Math.cos(q.th)});if(sx||sz)yaw=-Math.atan2(sx,sz)} /* 장식이 정면에 오게 */
    MULLE_QR.viewMode('#v3','#v3 .vtools,#v3 .ovl,#v3 button,#v3 .hint,#v3 input,#v3 .tip');
-   window.MULLE_VIEW={shot:Z=>{const a=orderImages({Z:Z||1080,pit:.26,bg:'#efefef'}),x=a&&a[0];return x?(String(x).indexOf('data:')===0?x:'data:image/jpeg;base64,'+x):null}}}
+   stage='view'; /* 보기 전용: 시문 단계가 아니라서 눌러도 장식이 놓이거나 미리보기가 뜨지 않아요 (돌리기·확대만) */pv=null;renderPreview();
+   window.MULLE_VIEW={shot:()=>{R.render(scene,cam);return R.domElement.toDataURL('image/png')}} /* 지금 보고 있는 각도 그대로 */}
  }
 })();
 </script>
