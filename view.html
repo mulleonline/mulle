@@ -14,6 +14,8 @@
    - r0~r32: 바닥(0)부터 입구(32)까지 같은 간격 33개 지점의 바깥 반지름, 0.1mm 단위 정수
    - 예: view.html#d=1,80,EEEAE2,240,254,...
   주소에 디자인이 없거나 잘못되면 샘플 화분을 보여 준다.
+  새 형식(모든 만들기의 「QR로 3D 보기」): view.html#q=… (qr.js가 줄인 디자인)
+   → 그 만들기 페이지를 3D 창으로만 열어(iframe, ?mv=1) 장식까지 그대로 보여 준다.
 -->
 <style>
 :root{--bg:#fff;--ink:#111;--mute:#8a8a8a;--line:#e3e3e3;--card:#efefef;--mint:#b1f2d6;--mono:"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -28,8 +30,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.6 var(--mono);ov
 .hero{text-align:center;padding-block:10px 6px}
 .hero h1{margin:0;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
 .hero p{margin:8px auto 0;max-width:46ch;color:var(--mute);font-size:12px}
-.stage{position:relative;margin-top:14px;aspect-ratio:1/1;border-radius:22px;background:var(--card);overflow:hidden;touch-action:pan-y}
-.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage{position:relative;margin-top:14px;aspect-ratio:1/1;border-radius:22px;background:var(--card);overflow:hidden;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 .hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:var(--mute);pointer-events:none;transition:opacity .4s}
 .spec{display:flex;justify-content:center;gap:18px;margin:12px 0 0;font-size:12px;color:var(--mute)}
 .spec b{color:var(--ink);font-weight:500}
@@ -37,6 +39,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.6 var(--mono);ov
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:500;letter-spacing:.06em;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .btn:hover,.btn:focus-visible{background:var(--mint)}
 .btn.primary{background:var(--mint)}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--card)}
 .note{text-align:center;font-size:11px;color:var(--mute);margin:6px 0 0;min-height:18px}
 footer{text-align:center;font-size:11px;color:var(--mute);letter-spacing:.1em;padding:28px 0 32px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -64,12 +67,13 @@ footer{text-align:center;font-size:11px;color:var(--mute);letter-spacing:.1em;pa
 <footer>© MULLE!</footer>
 
 <script src="common.js"></script>
+<script src="qr.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const T={
- en:{title:'Your pot — Mulle!',h1:'Your pot',lead:"Turned on Mulle!'s digital wheel. Drag to spin it.",hint:'Drag to turn',height:'Height',width:'Widest',make:'Make one on Mulle!',save:'Save image',share:'Copy link',copied:'Link copied',copyFail:"Couldn't copy. Copy the address bar instead.",sample:'This is a sample pot. Scan a pot QR to see your own.',saved:'Image saved',noGl:'3D preview is not supported on this browser.'},
- ko:{title:'당신이 빚은 화분 — Mulle!',h1:'당신이 빚은 화분',lead:'Mulle!의 디지털 물레로 빚은 화분이에요. 손가락으로 돌려 보세요.',hint:'드래그해서 돌려 보세요',height:'높이',width:'최대 지름',make:'Mulle!에서 만들기',save:'이미지 저장',share:'링크 복사',copied:'링크를 복사했어요',copyFail:'복사하지 못했어요. 주소창의 링크를 복사해 주세요.',sample:'샘플 화분이에요. 화분 QR을 찍으면 내 화분이 보여요.',saved:'이미지를 저장했어요',noGl:'이 브라우저에서는 3D 미리보기를 볼 수 없어요.'}
+ en:{title:'Your pot — Mulle!',h1:'Your pot',lead:"Turned on Mulle!'s digital wheel. Drag to spin it.",hint:'Drag to turn',height:'Height',width:'Widest',make:'Make one on Mulle!',save:'Save image',share:'Copy link',copied:'Link copied',copyFail:"Couldn't copy. Copy the address bar instead.",sample:'This is a sample pot. Scan a pot QR to see your own.',saved:'Image saved',noGl:'3D preview is not supported on this browser.',wrist:'Wrist',kBr:'Your bracelet',kCake:'Your cake',leadQ:'Made on Mulle! Drag to turn it.',loading:'Loading 3D…'},
+ ko:{title:'당신이 빚은 화분 — Mulle!',h1:'당신이 빚은 화분',lead:'Mulle!의 디지털 물레로 빚은 화분이에요. 손가락으로 돌려 보세요.',hint:'드래그해서 돌려 보세요',height:'높이',width:'최대 지름',make:'Mulle!에서 만들기',save:'이미지 저장',share:'링크 복사',copied:'링크를 복사했어요',copyFail:'복사하지 못했어요. 주소창의 링크를 복사해 주세요.',sample:'샘플 화분이에요. 화분 QR을 찍으면 내 화분이 보여요.',saved:'이미지를 저장했어요',noGl:'이 브라우저에서는 3D 미리보기를 볼 수 없어요.',wrist:'손목 둘레',kBr:'당신이 만든 팔찌',kCake:'당신이 만든 케이크',leadQ:'Mulle!에서 만든 디자인이에요. 손가락으로 돌려 보세요.',loading:'3D를 불러오는 중…'}
 };
 const SAMPLE='1,80,EEEAE2,240,254,271,288,304,321,336,351,365,377,387,396,402,407,409,410,408,405,399,391,381,370,357,342,322,299,275,251,234,231,245,262,270';
 let L=(window.MULLE&&MULLE.lang)?MULLE.lang():'en';
@@ -85,6 +89,10 @@ function parse(s){
  if(rs.some(r=>!(r>=3&&r<=55)))return null;
  return {H,col:'#'+col,rs};
 }
+/* 새 형식 #q=… : 디자인을 풀어서 그 만들기 페이지를 3D 창으로 연다 */
+const QC=(/[#&]q=([A-Za-z0-9_-]+)/.exec(location.hash)||[])[1];
+const QD=QC&&window.MULLE_QR?MULLE_QR.unpack(QC):null;
+if(QD)qView(QD);else{
 const hash=new URLSearchParams(location.hash.slice(1)).get('d');
 let D=parse(hash),isSample=false;
 if(!D){D=parse(SAMPLE);isSample=true;}
@@ -158,6 +166,41 @@ else{
  });
 }
 $('#share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);say('copied');}catch(e){say('copyFail');}});
+} /* 예전 형식 끝 */
+
+function qView(d){
+ const kind=d.kind==='bracelet'||d.kind==='bracelet1'?'br':d.kind==='cake'?'cake':'pot';
+ const H1={br:'kBr',cake:'kCake',pot:'h1'}[kind];
+ /* 글자: 제목과 크기 줄만 제품에 맞게 */
+ function qTexts(){document.documentElement.lang=L;document.title=T[L][H1]+' — Mulle!';
+  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i;el.textContent=T[L][k==='h1'?H1:k==='lead'?'leadQ':k]});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===L)));
+  const sp=document.querySelector('.spec');
+  if(kind==='pot'){$('#sh').textContent=Math.round(d.S.H)+' mm';$('#sw').textContent=Math.round(d.S.W)+' mm'}
+  else if(kind==='br'){sp.innerHTML='<span>'+T[L].wrist+' <b>'+d.wr+' cm</b></span>'}
+  else sp.style.display='none'}
+ document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{L=b.dataset.l;if(window.MULLE&&MULLE.setLang)MULLE.setLang(L);qTexts();try{fr.contentWindow.location.reload()}catch(e){}}));
+ qTexts();
+ let nt=0;const say=k=>{$('#note').textContent=T[L][k]||'';clearTimeout(nt);nt=setTimeout(()=>{$('#note').textContent=''},2400)};
+ /* 3D 창: 만들기 페이지를 3D만 보이게 (?mv=1) */
+ const stage=$('#stage'),fr=document.createElement('iframe');fr.title='3D';fr.setAttribute('allow','fullscreen');
+ fr.src=MULLE_QR.pageOf(d)+'#q='+QC;stage.insertBefore(fr,stage.firstChild);
+ $('#note').textContent=T[L].loading;fr.addEventListener('load',()=>{$('#note').textContent=''});
+ stage.addEventListener('pointerdown',()=>{$('#hint').style.opacity=0},true);setTimeout(()=>{$('#hint').style.opacity=0},6000);
+ /* 만들기 버튼: 그 제품의 만들기 페이지로 */
+ const mk=document.querySelector('[data-i="make"]');if(mk)mk.href=MULLE_QR.pageOf(d).replace(/[?&]mv=1/,'').replace('?&','?').replace(/\?$/,'');
+ $('#save').addEventListener('click',()=>{
+  let src=null;try{const v=fr.contentWindow.MULLE_VIEW;src=v&&v.shot?v.shot(1080):null}catch(e){}
+  if(!src){say('noGl');return}
+  const im=new Image();im.onload=()=>{
+   const out=document.createElement('canvas'),S=1080;out.width=S;out.height=1350;const c=out.getContext('2d');c.fillStyle='#efefef';c.fillRect(0,0,S,1350);
+   c.drawImage(im,0,110,S,S);c.fillStyle='#111';c.textAlign='center';c.font='600 30px "IBM Plex Mono","Noto Sans KR",monospace';c.fillText(T[L][H1],S/2,1262);
+   c.fillStyle='#8a8a8a';c.font='400 24px "IBM Plex Mono","Noto Sans KR",monospace';c.fillText('Mulle!',S/2,1306);
+   const finish=()=>{const a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='mulle-'+kind+'.png';document.body.appendChild(a);a.click();a.remove();say('saved')};
+   const logo=new Image();logo.onload=()=>{const h=64,w=logo.width*h/logo.height;c.drawImage(logo,(S-w)/2,26,w,h);finish()};logo.onerror=finish;logo.src='images/logo.png'};
+  im.src=src});
+ $('#share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);say('copied');}catch(e){say('copyFail');}});
+}
 }
 </script>
 </body>

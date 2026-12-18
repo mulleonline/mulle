@@ -245,6 +245,7 @@ ap();pk.hidden=false})();
 <div class="dlg" id="ord" role="dialog" aria-modal="true" hidden><div class="box" id="ordBox"></div></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgText" hidden><div class="box"><p id="dlgText"></p><div class="acts"><button class="btn" id="dlgNo"></button><button class="btn primary" id="dlgYes"></button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="qr.js"></script>
 <script>
 const UIF='"IBM Plex Mono","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
 (()=>{
@@ -1823,6 +1824,16 @@ PATS.load(()=>{LRC.clear();if(tool==='pat'){renderPats();drawShp()}if(decos.some
 /* 다른 모드에서 불러오기를 눌러 이 페이지로 넘어왔으면 그 디자인을 이어서 불러온다 */
 try{const pd=sessionStorage.getItem('mulle_pend');if(pd){sessionStorage.removeItem('mulle_pend');restore(JSON.parse(pd))}}catch(e){}
 if(ORDER_URL)fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{if(j&&j.ok)CLOSED=!!j.closed;if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}}}).catch(()=>{});
+ /* ===== QR로 3D 보기 (qr.js): 제작 요청하기 밑 버튼 + view.html 안 3D 창(?mv=1#q=…) ===== */
+ if(window.MULLE_QR){
+  const ob=$('orderBtn'),qb=MULLE_QR.button(ob,()=>snap(),{cls:'btn'});
+  if(qb){const sy=()=>{qb.hidden=ob.hidden};sy();new MutationObserver(sy).observe(ob,{attributes:true,attributeFilter:['hidden']})}
+  const vd=MULLE_QR.viewData();
+  if(vd&&restore(vd)){$('v3').classList.remove('grid');
+   {let sx=0,sz=0;decos.forEach(q=>{sx+=Math.sin(q.th);sz+=Math.cos(q.th)});if(sx||sz)yaw=-Math.atan2(sx,sz)} /* 장식이 정면에 오게 */
+   MULLE_QR.viewMode('#v3','#v3 .vtools,#v3 .ovl,#v3 button,#v3 .hint,#v3 input,#v3 .tip');
+   window.MULLE_VIEW={shot:Z=>{const a=orderImages({Z:Z||1080,pit:.26,bg:'#efefef'}),x=a&&a[0];return x?(String(x).indexOf('data:')===0?x:'data:image/jpeg;base64,'+x):null}}}
+ }
 })();
 </script>
 </body>

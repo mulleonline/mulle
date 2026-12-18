@@ -226,6 +226,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="common.js"></script>
 <script src="bracelet-common.js"></script>
+<script src="qr.js"></script>
 <script>
 var T={ko:{home:'← 만들기',st1:'01 / 사이즈',st2:'02 / 파츠 끼우기',st3:'03 / 미리보기',tag3:'3D 보기',tagP:'위에서 본 모습',tagO:'끼운 순서 · 눌러서 고르기 · 끌어서 옮기기',ordE:'아직 끼운 파츠가 없어요. 왼쪽에서 파츠를 골라 주세요.',
  h1:'손목 둘레',lWr:'둘레',hE:'여유',lEz:'여유',next:'다음 단계 (파츠 끼우기)',lib:'내 보관함',save:'저장하기',order:'제작 요청하기',prev:'← 이전 단계 (사이즈)',prev3:'← 파츠 끼우기로 돌아가기',next2:'다음 단계 (미리보기)',
@@ -548,6 +549,11 @@ addEventListener('resize',function(){V.need=true});
 try{var cf=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(cf)applyHide(cf)}catch(e){}
 if(MULLE.API)fetch(MULLE.API+'?action=config').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}render()}}).catch(function(){});
 render();
+/* ===== QR로 3D 보기 (qr.js): 제작 요청하기 밑 버튼 + view.html 안 3D 창(?mv=1#q=…) ===== */
+if(window.MULLE_QR){MULLE_QR.button($('order'),function(){return snap()});
+ var qvd=MULLE_QR.viewData();
+ if(qvd&&restore(qvd)){MULLE_QR.viewMode('#v3b','#tag3');
+  window.MULLE_VIEW={shot:function(){if(!V.ok)return null;paint();return V.r3.domElement.toDataURL('image/png')}}}}
 </script>
 </body>
 </html>

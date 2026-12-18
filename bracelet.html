@@ -211,6 +211,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <script src="patterns.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="bracelet-common.js"></script>
+<script src="qr.js"></script>
 <script>
 
 /* ===== 규격 (여기 숫자만 바꾸면 전체가 따라 바뀜) ===== */
@@ -802,6 +803,11 @@ try{var cf=JSON.parse(localStorage.getItem('mulle_cfg')||'null');if(cf)applyHide
 if(MULLE.API)fetch(MULLE.API+'?action=config').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.hidden){applyHide(j.hidden);try{localStorage.setItem('mulle_cfg',JSON.stringify(j.hidden))}catch(e){}render()}}).catch(function(){});
 S.n=pickDefault();render();
 PATS.load(function(){render()});
+/* ===== QR로 3D 보기 (qr.js): 제작 요청하기 밑 버튼 + view.html 안 3D 창(?mv=1#q=…) ===== */
+if(window.MULLE_QR){MULLE_QR.button($('order'),function(){return snap()});
+ var qvd=MULLE_QR.viewData();
+ if(qvd&&restore(qvd)){ST.stage=3;PV.dirty=true;PV.mode='all';render();MULLE_QR.viewMode('#v3','#v3tip,#v3 .tag,#v3 button');
+  window.MULLE_VIEW={shot:function(){if(!(PV.R&&PV.scene))return null;PV.R.render(PV.scene,PV.cam);return PV.R.domElement.toDataURL('image/png')}}}}
 </script>
 </body>
 </html>
