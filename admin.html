@@ -303,6 +303,7 @@ function openAdmin(){
   const ins={};let order=MK.map(m=>m.id),hid=new Set(),ready=false,DET={},openId=null;
   const bs='padding:4px 9px;font:inherit;font-size:12px;min-height:0;flex:none';
   MK.forEach(m=>{ins[m.id]=E('input');const i=ins[m.id];i.type='text';i.inputMode='numeric';i.maxLength=40;i.placeholder=AK('예: 35000');i.disabled=true;i.style.cssText='width:100%;box-sizing:border-box;padding:5px 6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0'});
+  Object.keys(ins).forEach(k=>ins[k].addEventListener('input',()=>drawPrevOnly()));
   function draw(){list.innerHTML='';order.forEach((id,n)=>{const m=MK.find(x=>x.id===id);if(!m)return;const off=hid.has(id);
    const row=E('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);font-size:13px'+(off?';opacity:.5':'');
    const im=E('img');im.src=m.img;im.alt='';im.style.cssText='width:48px;height:48px;object-fit:contain;background:#efefef;border-radius:12px;flex:none';
@@ -312,7 +313,78 @@ function openAdmin(){
    up.onclick=()=>{[order[n-1],order[n]]=[order[n],order[n-1]];draw()};dn.onclick=()=>{[order[n+1],order[n]]=[order[n],order[n+1]];draw()};
    hb.onclick=()=>{off?hid.delete(id):hid.add(id);draw()};
    const db=E('button',openId===id?AK('상세 닫기'):AK('상세'));db.type='button';db.className='btn';db.style.cssText=bs;db.disabled=!ready;db.onclick=()=>{openId=openId===id?null:id;draw()};
-   row.append(im,col,up,dn,hb,db);list.appendChild(row);if(openId===id)list.appendChild(detEditor(m))})}
+   row.append(im,col,up,dn,hb,db);list.appendChild(row);if(openId===id)list.appendChild(detEditor(m))});drawPrev()}
+  /* ===== 메인 페이지 미리보기: 끌어서 순서 바꾸기 · 눌러서 크기·비율·사진·가격·숨기기 ===== */
+  const RAT=[['1/1','1:1'],['4/5','4:5'],['3:4','3:4'],['2/3','2:3'],['4/3','4:3'],['16/9','16:9']];
+  let SZ={},sizeOk=false,sel=null,dev='pc';
+  const zOf=id=>{const z=SZ[id]||{};return {c:[1,2,3].includes(+z.c)?+z.c:1,r:RAT.some(x=>x[0]===z.r)?z.r:'1/1',f:z.f==='cover'?'cover':'contain'}};
+  const setZ=(id,k,v)=>{const z=Object.assign(zOf(id),{[k]:v});if(z.c===1&&z.r==='1/1'&&z.f==='contain')delete SZ[id];else SZ[id]=z;draw()};
+  const PV=E('div');PV.style.cssText='margin:12px 0 16px';X.insertBefore(PV,list);
+  const pbar=E('div');pbar.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px';PV.appendChild(pbar);
+  pbar.appendChild(E('b',AK('메인 페이지 미리보기'))).style.marginRight='auto';
+  const devB={};[['pc','PC'],['mo',AK('휴대폰')]].forEach(([k,n])=>{const b=E('button',n);b.type='button';b.className='btn';b.style.cssText=bs;b.onclick=()=>{dev=k;draw()};devB[k]=b;pbar.appendChild(b)});
+  PV.appendChild(E('p',AK('카드를 끌어서 자리를 옮기고(휴대폰·패드는 길게 누른 뒤 끌기), 카드를 누르면 아래에서 크기·비율·사진·가격·숨기기를 바꿀 수 있어요. 「저장」을 눌러야 메인 페이지에 반영돼요.'))).className='st';
+  const outer=E('div');outer.style.cssText='position:relative;border:1px solid var(--line);background:#fff;padding:14px;overflow:hidden';PV.appendChild(outer);
+  const holder=E('div');holder.style.cssText='position:relative;margin:0 auto';outer.appendChild(holder);
+  const pg=E('div');pg.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;display:grid;grid-auto-flow:row dense;align-content:start;font-family:var(--mono)';holder.appendChild(pg);
+  const tray=E('div');tray.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:12px';PV.appendChild(tray);
+  const ed=E('div');ed.style.cssText='margin:10px 0 0;padding:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:13px';PV.appendChild(ed);
+  const pmsg=E('p');pmsg.className='st';PV.appendChild(pmsg);
+  function drawPrev(){
+   Object.keys(devB).forEach(k=>devB[k].setAttribute('aria-pressed',String(dev===k)));
+   const mo=dev==='mo',GW=mo?362:968,cols=mo?2:3;
+   pg.style.width=GW+'px';pg.style.gridTemplateColumns='repeat('+cols+',1fr)';pg.style.gap=mo?'40px 14px':'48px 28px';pg.innerHTML='';
+   order.filter(id=>!hid.has(id)).forEach(id=>{const m=MK.find(x=>x.id===id);if(!m)return;const z=zOf(id);
+    const a=E('div');a.dataset.id=id;a.style.cssText='grid-column:span '+Math.min(z.c,cols)+';cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none'+(drag&&drag.id===id?';opacity:.35':'');
+    const b=E('div');b.style.cssText='position:relative;aspect-ratio:'+z.r+';border-radius:50px;background:'+(sel===id?'#b1f2d6':'#efefef')+';overflow:hidden;display:flex;align-items:center;justify-content:center'+(sel===id?';box-shadow:0 0 0 4px var(--acc)':'');
+    const im=E('img');im.src=m.img;im.alt='';im.draggable=false;im.style.cssText='width:100%;height:100%;display:block;pointer-events:none;object-fit:'+z.f;b.appendChild(im);
+    const pv=(ins[id].value||'').trim();if(pv){const p=E('span',/^\d+$/.test(pv)?Number(pv).toLocaleString('en-US'):pv);p.style.cssText='position:absolute;left:0;right:0;bottom:'+(mo?10:22)+'px;text-align:center;font-size:'+(mo?13:15)+'px;color:#111;text-transform:uppercase;pointer-events:none';b.appendChild(p)}
+    const nm=E('span',m.ko);nm.style.cssText='position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:'+(mo?12:13)+'px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.85);color:#111;white-space:nowrap;pointer-events:none';b.appendChild(nm);
+    a.appendChild(b);pg.appendChild(a)});
+   requestAnimationFrame(fit);
+   /* 숨긴 카드 */
+   tray.innerHTML='';const hs=order.filter(id=>hid.has(id));
+   if(hs.length){tray.appendChild(E('span',AK('숨긴 카드:'))).style.color='var(--mute)';hs.forEach(id=>{const m=MK.find(x=>x.id===id);if(!m)return;const b=E('button');b.type='button';b.className='btn';b.style.cssText=bs+';display:flex;align-items:center;gap:6px;text-transform:none'+(sel===id?';outline:2px solid var(--acc)':'');
+    const im=E('img');im.src=m.img;im.alt='';im.style.cssText='width:26px;height:26px;object-fit:contain;background:#efefef;border-radius:8px;opacity:.6';b.append(im,E('span',m.ko));b.onclick=()=>{sel=id;draw()};tray.appendChild(b)})}
+   drawEd()}
+  function fit(){const W=Math.min(outer.clientWidth-28,dev==='mo'?320:680),GW=dev==='mo'?362:968,k=Math.min(1,W/GW); /* 미리보기는 작게(PC 680px · 휴대폰 320px 폭) */pg.style.transform='scale('+k+')';holder.style.width=(GW*k)+'px';holder.style.height=(pg.offsetHeight*k)+'px'}
+  try{new ResizeObserver(fit).observe(outer)}catch(e){addEventListener('resize',fit)}
+  /* 고른 카드 설정 */
+  function drawEd(){ed.innerHTML='';if(!sel||!MK.find(x=>x.id===sel)){ed.appendChild(E('span',AK('미리보기에서 카드를 눌러 고르세요.'))).style.color='var(--mute)';return}
+   const m=MK.find(x=>x.id===sel),z=zOf(sel),off=hid.has(sel);
+   const hd=E('div');hd.style.cssText='display:flex;align-items:center;gap:8px';hd.appendChild(E('b',m.ko+(off?AK(' · 숨김'):''))).style.marginRight='auto';
+   const hb=E('button',off?AK('다시 보이기'):AK('숨기기'));hb.type='button';hb.className='btn';hb.style.cssText=bs;hb.disabled=!ready;hb.onclick=()=>{off?hid.delete(sel):hid.add(sel);draw()};
+   const xb=E('button','✕');xb.type='button';xb.className='btn';xb.style.cssText=bs;xb.setAttribute('aria-label',AK('닫기'));xb.onclick=()=>{sel=null;draw()};hd.append(hb,xb);ed.appendChild(hd);
+   const row=(lb,opts,cur,k)=>{const r=E('div');r.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap';const l=E('span',lb);l.style.cssText='width:76px;flex:none;color:var(--mute)';r.appendChild(l);
+    opts.forEach(([v,n])=>{const b=E('button',n);b.type='button';b.className='btn';b.style.cssText=bs+';text-transform:none';b.setAttribute('aria-pressed',String(cur===v));b.disabled=!sizeOk||off;b.onclick=()=>setZ(sel,k,v);r.appendChild(b)});ed.appendChild(r)};
+   row(AK('가로 크기'),[[1,AK('1칸')],[2,AK('2칸')],[3,AK('3칸')]],z.c,'c');
+   row(AK('비율'),RAT,z.r,'r');
+   row(AK('사진'),[['contain',AK('전체 보이기')],['cover',AK('꽉 채우기')]],z.f,'f');
+   if(z.c===3)ed.appendChild(E('span',AK('휴대폰은 한 줄이 2칸이라, 3칸 카드는 휴대폰에서 한 줄을 꽉 채워요.'))).style.cssText='font-size:12px;color:var(--mute)';
+   const pr=E('div');pr.style.cssText='display:flex;align-items:center;gap:6px';const pl=E('span',AK('가격'));pl.style.cssText='width:76px;flex:none;color:var(--mute)';
+   const pi=E('input');pi.type='text';pi.inputMode='numeric';pi.maxLength=40;pi.placeholder=AK('예: 35000');pi.value=ins[sel].value;pi.disabled=!ready;pi.style.cssText='flex:1;max-width:200px;padding:5px 6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line)';
+   pi.oninput=()=>{ins[sel].value=pi.value;drawPrevOnly()};pr.append(pl,pi);ed.appendChild(pr);
+   if(!sizeOk&&ready)ed.appendChild(E('span',AK('크기·비율·사진은 새 Code.gs를 배포해야 바꿀 수 있어요.'))).style.cssText='font-size:12px;color:var(--acc)'}
+  /* 가격을 적는 동안엔 미리보기만 (입력칸이 다시 그려지면 글자 입력이 끊겨요) */
+  function drawPrevOnly(){const s=ed;const keep=drawEd;drawEd=()=>{};try{drawPrev()}finally{drawEd=keep}}
+  /* 끌어서 옮기기: 마우스는 바로, 터치는 길게(0.35초) 누른 뒤 */
+  let drag=null,pd=null,lp=0;
+  const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest&&el.closest('[data-id]');return c&&pg.contains(c)?c:null};
+  pg.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-id]');if(!c||!ready)return;if(e.pointerType==='mouse')e.preventDefault(); /* 끄는 동안 글자가 선택되지 않게 */pd={id:c.dataset.id,x:e.clientX,y:e.clientY,t:e.pointerType,pid:e.pointerId};
+   if(e.pointerType!=='mouse'){clearTimeout(lp);lp=setTimeout(()=>{if(pd)startDrag(e.clientX,e.clientY)},350)}});
+  function startDrag(x,y){drag={id:pd.id};try{pg.setPointerCapture(pd.pid)}catch(e){}
+   const src=pg.querySelector('[data-id="'+CSS.escape(pd.id)+'"] > div'),r=src.getBoundingClientRect(),g=src.cloneNode(true);
+   g.style.cssText+=';position:fixed;z-index:50;pointer-events:none;width:'+r.width+'px;height:'+r.height+'px;left:'+(x-r.width/2)+'px;top:'+(y-r.height/2)+'px;border-radius:'+(50*r.width/src.offsetWidth)+'px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:.92';
+   g.querySelectorAll('span').forEach(s=>s.remove());drag.g=g;document.body.appendChild(g);if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}draw()}
+  pg.addEventListener('pointermove',e=>{if(!pd)return;
+   if(!drag){if(Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>6){if(pd.t==='mouse')startDrag(e.clientX,e.clientY);else{clearTimeout(lp);pd=null}}return}
+   e.preventDefault();const g=drag.g;g.style.left=(e.clientX-g.offsetWidth/2)+'px';g.style.top=(e.clientY-g.offsetHeight/2)+'px';
+   const c=cardAt(e.clientX,e.clientY);if(!c||c.dataset.id===drag.id)return;const r=c.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;
+   const a=order.filter(k=>k!==drag.id);let i=a.indexOf(c.dataset.id)+(after?1:0);a.splice(i,0,drag.id);if(a.join()!==order.join()){order=a;draw()}});
+  const endDrag=e=>{clearTimeout(lp);if(drag){drag.g.remove();drag=null;pd=null;draw();return}if(pd&&e.type==='pointerup'){sel=pd.id;pd=null;draw()}pd=null};
+  pg.addEventListener('pointerup',endDrag);pg.addEventListener('pointercancel',endDrag);
+  document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+  pg.addEventListener('contextmenu',e=>e.preventDefault());
   /* 만들기 상세 팝업 편집: 설명 · 종류 표시 · 제품 이미지 (메인 페이지에서 카드를 누르면 뜨는 창) */
   const shrink=(file,mx,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
   const thumb=fid=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(fid)+'&sz=w200';
@@ -344,13 +416,13 @@ function openAdmin(){
   const sv=E('button',AK('저장'));sv.className='btn primary';sv.disabled=true;X.appendChild(sv);
   note(msg,AK('불러오는 중이에요…'));
   fetch(ORDER_URL+'?action=config').then(r=>r.json()).then(j=>{const p=(j&&j.mkPrices)||{},l=(j&&j.mkLayout)||{order:[],hidden:[]};Object.keys(ins).forEach(k=>{ins[k].value=p[k]||'';ins[k].disabled=false});
-   const ix=id=>{const i=(l.order||[]).indexOf(id);return i<0?1e4+MK.findIndex(m=>m.id===id):i};order=MK.map(m=>m.id).sort((a,b)=>ix(a)-ix(b));hid=new Set((l.hidden||[]).filter(k=>ins[k]));DET=(j&&j.mkDetail)||{};
+   const ix=id=>{const i=(l.order||[]).indexOf(id);return i<0?1e4+MK.findIndex(m=>m.id===id):i};order=MK.map(m=>m.id).sort((a,b)=>ix(a)-ix(b));hid=new Set((l.hidden||[]).filter(k=>ins[k]));DET=(j&&j.mkDetail)||{};SZ=(l.size&&typeof l.size==='object')?l.size:{};sizeOk=!!(j&&j.mkLayout&&('size' in j.mkLayout));
    ready=!!(j&&j.mkLayout&&j.mkDetail);sv.disabled=false;draw();
    note(msg,ready?'':AK('서버(Apps Script)가 아직 예전 버전이에요. 새 Code.gs를 배포해야 순서·숨기기·상세를 저장할 수 있어요.'))}).catch(()=>note(msg,ERR.fail));
   sv.onclick=async()=>{const prices={};Object.keys(ins).forEach(k=>{const v=ins[k].value.trim();if(v)prices[k]=v});
    sv.disabled=true;note(msg,AK('저장하는 중이에요…'));
    try{const j=await call({action:'setPrices',token,prices});if(!j.ok){if(j.err==='auth'){clearSess();step1();return}note(msg,j.err?(ERR[j.err]||ERR.fail):AK('서버(Apps Script)가 아직 예전 버전이에요. 새 Code.gs를 배포해 주세요.'));sv.disabled=false;return}
-    if(ready){const k=await call({action:'setMkLayout',token,order,hidden:[...hid]});if(!k.ok){if(k.err==='auth'){clearSess();step1();return}note(msg,AK('가격은 저장했지만 순서·숨기기는 저장하지 못했어요. 새 Code.gs를 배포해 주세요.'));sv.disabled=false;return}}
+    if(ready){const k=await call(Object.assign({action:'setMkLayout',token,order,hidden:[...hid]},sizeOk?{size:SZ}:{}));if(k.ok&&k.mkLayout&&k.mkLayout.size)SZ=k.mkLayout.size;if(!k.ok){if(k.err==='auth'){clearSess();step1();return}note(msg,AK('가격은 저장했지만 순서·숨기기는 저장하지 못했어요. 새 Code.gs를 배포해 주세요.'));sv.disabled=false;return}}
     note(msg,AK('저장했어요. 메인 페이지에 바로 반영돼요.'),1)}catch(e){note(msg,ERR.fail)}sv.disabled=false}}
  function panel(initial){
   B.innerHTML='';setTop(true);

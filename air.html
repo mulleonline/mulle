@@ -304,7 +304,7 @@ function mark(){
  const on=editing&&!G.off,pts=G.pts||[];
  if(emode==='shape'&&pts.length===2&&!G.off){og.beginPath();og.moveTo(pts[0].sx,pts[0].sy);og.lineTo(pts[1].sx,pts[1].sy);og.strokeStyle=on?'rgba(17,17,17,.5)':'rgba(17,17,17,.18)';og.setLineDash([4,5]);og.lineWidth=1.5;og.stroke();og.setLineDash([])}
  pts.forEach(p=>{og.beginPath();og.arc(p.sx,p.sy,on?11:9,0,7);og.fillStyle=G.off?'rgba(0,0,0,.12)':on?'rgba(177,242,214,.95)':'rgba(0,0,0,.18)';og.fill();og.lineWidth=1.5;og.strokeStyle='#111';og.stroke()});
- if(G.gauge){const g=G.gauge;og.beginPath();og.arc(g.sx,g.sy,20,-Math.PI/2,-Math.PI/2+Math.PI*2*g.p);og.strokeStyle='#e5321f';og.lineWidth=4;og.stroke()}}
+ if(G.gauge){const g=G.gauge;og.beginPath();og.arc(g.sx,g.sy,14,-Math.PI/2,-Math.PI/2+Math.PI*2*g.p);og.strokeStyle='#e5321f';og.lineWidth=1.5;og.stroke()}}
 
 /* ===== 손가락으로 빚기 (마우스·터치 드래그) ===== */
 let down=false,pid=null;
