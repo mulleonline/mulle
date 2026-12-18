@@ -295,9 +295,9 @@ const pot=new THREE.Group(),placedGrp=new THREE.Group(),plantGrp=new THREE.Group
 const hemiL=new THREE.HemisphereLight(0xffffff,0x888888,.7);scene.add(hemiL);
 const k1=new THREE.DirectionalLight(0xffffff,.9);k1.position.set(150,300,250);scene.add(k1);
 const k2=new THREE.DirectionalLight(0xffeedd,.4);k2.position.set(-250,120,-150);scene.add(k2);
-const mat=new THREE.MeshPhysicalMaterial({color:0xf2efe6,roughness:.82,clearcoat:0,side:THREE.DoubleSide});
+const mat=new THREE.MeshPhysicalMaterial({color:0xf2efe6,roughness:.82,clearcoat:0,side:THREE.DoubleSide});if(window.MULLE&&MULLE.layer)MULLE.layer(mat); /* 3D 프린팅 결 (common.js) */
 const wmat=new THREE.MeshStandardMaterial({color:0xbdbdbd,roughness:.9});
-const dmat=new THREE.MeshPhysicalMaterial({color:0xf2efe6,roughness:.82,clearcoat:0,side:THREE.DoubleSide});
+const dmat=new THREE.MeshPhysicalMaterial({color:0xf2efe6,roughness:.82,clearcoat:0,side:THREE.DoubleSide});if(window.MULLE&&MULLE.layer)MULLE.layer(dmat);
 const pvOk=new THREE.MeshStandardMaterial({color:0x3fae6a,transparent:true,opacity:.8,roughness:.6,depthWrite:false,side:THREE.DoubleSide});
 const pvBad=new THREE.MeshStandardMaterial({color:0xd9453f,transparent:true,opacity:.8,roughness:.6,depthWrite:false,side:THREE.DoubleSide});
 const pvDel=new THREE.MeshStandardMaterial({color:0xff8a1f,emissive:0x6a2a00,transparent:true,opacity:.88,roughness:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:THREE.DoubleSide});

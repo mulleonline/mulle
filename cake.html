@@ -231,7 +231,7 @@ function bodyGeo(){return meshGeo(GEO.BODY)}
 
 /* ===== 3D 보기 ===== */
 var V={ok:false,yaw:-.25,pit:.62,dist:1,need:true,press:0};
-function mat(col,gl){return new THREE.MeshPhysicalMaterial({color:col,roughness:gl?.3:.72,clearcoat:gl?.5:0,clearcoatRoughness:.25})}
+function mat(col,gl){var m=new THREE.MeshPhysicalMaterial({color:col,roughness:gl?.3:.72,clearcoat:gl?.5:0,clearcoatRoughness:.25});return window.MULLE&&MULLE.layer?MULLE.layer(m,{axis:'z'}):m} /* 3D 프린팅 결 (common.js, 케이크는 z가 위) */
 function vInit(){if(V.ok)return true;if(!window.THREE)return false;try{V.r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});V.r.setPixelRatio(Math.min(devicePixelRatio||1,2));$('cv3').appendChild(V.r.domElement)}catch(e){return false}
  V.s=new THREE.Scene();V.s.add(new THREE.HemisphereLight(0xffffff,0x8a857c,.6));var k=new THREE.DirectionalLight(0xffffff,.62);k.position.set(-60,-90,120);V.s.add(k);var k2=new THREE.DirectionalLight(0xfff2e6,.25);k2.position.set(90,60,40);V.s.add(k2);
  V.cam=new THREE.PerspectiveCamera(30,1,1,2000);V.cam.up.set(0,0,1);V.grp=new THREE.Group();V.s.add(V.grp);

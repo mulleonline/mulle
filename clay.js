@@ -62,7 +62,7 @@ function Wheel(host){
   streaks.forEach(function(q){g.fillStyle='rgba(255,255,255,'+q[2]+')';g.fillRect(q[0],0,q[1],128);g.fillStyle='rgba(60,50,40,.04)';g.fillRect(q[0]+12,0,q[3],128)})}
  paint(base);
  var tex=new THREE.CanvasTexture(cv);tex.wrapS=THREE.RepeatWrapping;tex.encoding=THREE.sRGBEncoding;
- var mat=new THREE.MeshStandardMaterial({color:0xffffff,map:tex,roughness:.55,side:THREE.DoubleSide});
+ var mat=new THREE.MeshStandardMaterial({color:0xffffff,map:tex,roughness:.55,side:THREE.DoubleSide});if(window.MULLE&&MULLE.layer)MULLE.layer(mat); /* 3D 프린팅 결 (common.js) */
  var pot=new THREE.Mesh(new THREE.BufferGeometry(),mat);wheel.add(pot);
  var P={r:[],H:0,lump:false};
  function build(r,H,opt){

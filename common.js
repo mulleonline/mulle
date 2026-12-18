@@ -1,5 +1,13 @@
 /* Mulle! 모든 페이지가 같이 쓰는 설정 — 서버(Apps Script) 주소, 한영 전환, 메뉴 */
 window.MULLE={
+ /* 3D 프린팅 적층 결(은은하게): 모양은 그대로 두고, 화면에 그릴 때만 높이 방향으로 0.5mm 간격 줄무늬가 빛에 비치게 해요.
+    줄이 화면에서 너무 촘촘해지면(멀리서 볼 때) 흐리게 해서 물결 모양 간섭무늬가 생기지 않게 해요.
+    mat: three.js 재질, o.axis: 'y'(화분·물레) 또는 'z'(케이크처럼 z가 위인 장면), o.period(mm), o.amp(세기) */
+ layer:function(mat,o){if(!mat||mat.__layer)return mat;o=o||{};var P=o.period||.5,A=o.amp||.012,ax=o.axis==='z'?'z':'y',prev=mat.onBeforeCompile;mat.__layer=1;mat.extensions=mat.extensions||{};mat.extensions.derivatives=true;
+  mat.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);sh.uniforms.lP={value:P};sh.uniforms.lA={value:A};
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vLH;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvLH=(modelMatrix*vec4(transformed,1.0)).'+ax+';');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLH;uniform float lP;uniform float lA;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float t=vLH/lP;float aa=clamp(3.0-fwidth(t)*12.0,0.0,1.0);float f=fract(t)-0.5;float hg=aa*lA*(1.0-4.0*f*f);vec2 dH=vec2(dFdx(hg),dFdy(hg));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);normal=normalize(abs(det)*normal-sign(det)*(dH.x*r1+dH.y*r2));}')};
+  mat.customProgramCacheKey=function(){return 'mulleLayer'+ax+P+A};mat.needsUpdate=true;return mat},
  API:'https://script.google.com/macros/s/AKfycbwfltLJ7Vcv3K2Xh8nvuAn3xpuoobvNlw22lkKKfF4Qcww8hu2nA5-93LWfqttvatLQug/exec',
  lang:function(){try{return localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){return 'en'}},
  /* 가격 표시: 숫자만 적으면 자릿수 쉼표와 단위(원)를 붙인다. 35000 → 35,000원 (영어 화면은 ₩35,000). 글자가 섞인 값(예: 가격 미정)은 그대로 */
