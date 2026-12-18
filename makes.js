@@ -23,8 +23,8 @@ window.MULLE_MAKES=[
    guide:{ko:[['흥얼거리기','최대 10초 동안 흥얼거리면 흙이 아래에서 위로 쌓여요. 길게 부를수록 키가 커지고, 높은 음은 넓게, 낮은 음은 좁게 빚어져요.'],['다듬기','부드럽게·생생하게 중에서 다듬는 정도를 고르면, 모양 그대로 최대 크기로 맞춰져요.'],['시문 · 출요','화분 만들기로 이어서 글자와 문양을 새기고, 색을 골라 제작을 요청해요.']],
           en:[['Hum','Hum for up to 10 seconds and clay builds up from the bottom. Longer humming makes it taller, high notes wider and low notes narrower.'],['Refine','Choose how smooth or vivid it should be. The shape is then sized up to the maximum.'],['Decorate · kiln out','Continue in the pot maker to add letters and patterns, pick a color and request it.']]}},
  {id:'air',      href:'air.html',                    cat:'pots',img:'images/sample-air.png?v=2',         ko:'물레 화분',         en:'Wheel pot',
-   guide:{ko:[['빚기','카메라 앞에서 손을 움직이거나, 화면을 손가락으로 끌어 물레 위 흙을 빚어요.'],['끌어올리기 · 끌어내리기','엄지와 검지를 집은 채 위로 올리면 흙이 높아지고, 아래로 내리면 낮아져요.'],['시문 · 출요','화분 만들기로 이어서 글자와 문양을 새기고, 색을 골라 제작을 요청해요.']],
-          en:[['Shape','Move your hand in front of the camera, or drag on the screen, to shape the clay on the wheel.'],['Pull up · push down','Pinch your thumb and index finger and lift to raise the clay, or lower to push it down.'],['Decorate · kiln out','Continue in the pot maker to add letters and patterns, pick a color and request it.']]}},
+   guide:{ko:[['흙 올리기','납작한 흙에서 시작해요. 손바닥을 위아래로 움직이면 흙이 올라가고 내려가요.'],['모양 잡기','두 손을 흙 양옆에 대고 모으면 좁아지고, 벌리면 넓어져요. 한 손 주먹 1초로 두 단계를 오가요.'],['시문 · 출요','화분 만들기로 이어서 글자와 문양을 새기고, 색을 골라 제작을 요청해요.']],
+          en:[['Raise clay','Start from a flat lump. Move your palm up or down to raise or lower the clay.'],['Shape','Put both hands at the sides of the clay: together narrows it, apart widens it. Hold one fist for 1 second to switch.'],['Decorate · kiln out','Continue in the pot maker to add letters and patterns, pick a color and request it.']]}},
  /* 아스키아트: 무료 도구라 팝업 없이 바로 페이지로 가요 (pop:false). cat:'etc' 이라 「전체」에서만 보여요 */
  {id:'ascii',    href:'ascii.html',                  cat:'etc', img:'images/sample-ascii.png',       ko:'아스키아트',        en:'ASCII art', pop:false}
 ];

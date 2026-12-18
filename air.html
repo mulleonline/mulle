@@ -80,11 +80,16 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 </head>
 <body>
 <style>
-.cam{position:absolute;right:12px;top:12px;width:28%;max-width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;transform:scaleX(-1);background:#ddd;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.camBox{position:absolute;right:12px;top:12px;width:28%;max-width:150px}
+.cam{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;transform:scaleX(-1);background:#ddd;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.handc{position:absolute;left:0;top:0;width:100%;aspect-ratio:4/3;border-radius:14px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.12);display:none}
+.camBox.dots .cam{opacity:0}.camBox.dots .handc{display:block}
+.camSw{display:block;margin:6px 0 0 auto;font:inherit;font-size:11px;letter-spacing:.02em;padding:4px 10px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#111;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .stage.touch{touch-action:none;cursor:crosshair}
 .load{position:absolute;inset:auto 0 50% 0;text-align:center;font-size:12px;color:var(--mute)}
 .arm{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;letter-spacing:.04em;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.9);color:var(--mute)}
 .arm.on{background:var(--mint);color:#111}
+.arm.warn{background:#fff;color:var(--red)}
 .pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .pick .btn{min-height:48px;padding:0 24px;font-size:13px}
 </style>
@@ -98,7 +103,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <div class="wrap hero"><h1 data-i="h1"></h1><p data-i="lead"></p></div>
 
 <main class="wrap app">
- <div class="stage" id="stage"><div class="v3" id="v3"></div><canvas class="ov" id="ov"></canvas><video class="cam" id="cam" playsinline muted hidden></video><div class="load" id="load" hidden data-i="loading"></div><div class="arm" id="arm" hidden></div><div class="tag" id="tag"></div><div class="msg" id="doneMsg" data-i="doneMsg"></div></div>
+ <div class="stage" id="stage"><div class="v3" id="v3"></div><canvas class="ov" id="ov"></canvas><div class="camBox" id="camBox" hidden><video class="cam" id="cam" playsinline muted></video><canvas class="handc" id="handc"></canvas><button class="camSw" id="camSw" type="button"></button></div><div class="load" id="load" hidden data-i="loading"></div><div class="arm" id="arm" hidden></div><div class="tag" id="tag"></div><div class="msg" id="doneMsg" data-i="doneMsg"></div></div>
 
  <!-- 처음: 빚는 방법 고르기 -->
  <section class="ctl" id="cPick">
@@ -109,7 +114,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
  <!-- 빚는 중 -->
  <section class="ctl" id="cEdit" hidden>
   <p class="guide" id="how"></p>
-  <div class="row" id="fTools" hidden><button class="btn" id="tPress" type="button" aria-pressed="true" data-i="tPress"></button><button class="btn" id="tPull" type="button" aria-pressed="false" data-i="tPull"></button></div>
+  <div class="row" id="modes" role="group"><button class="btn" id="mRaise" type="button" aria-pressed="true" data-i="mRaise"></button><button class="btn" id="mShape" type="button" aria-pressed="false" data-i="mShape"></button></div>
   <div class="row">
    <button class="btn" id="undo" type="button" data-i="undo"></button>
    <button class="btn" id="reset" type="button" data-i="reset"></button>
@@ -122,7 +127,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 
  <!-- 완성 -->
  <section class="ctl" id="cDone" hidden>
-  <span class="size" id="size"></span>
   <div class="row">
    <button class="btn primary" id="go" type="button" data-i="go"></button>
    <button class="btn" id="back" type="button" data-i="back"></button>
@@ -139,37 +143,112 @@ input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--red)
 <script src="common.js"></script>
 <script src="clay.js"></script>
 <script>
+/* 손 점선 외곽선
+   MediaPipe 손 점 21개(픽셀 좌표 [{x,y}])에 실제 손 비율(끝으로 갈수록 가늘어지는 손가락, 손바닥, 손목)을 입혀
+   가상의 손 모양을 만들고, 그 바깥 테두리를 사람이 펜으로 찍은 것 같은 점선으로 그려요.
+   주먹·옆모습·두 손이 겹칠 때도 테두리만 남도록, 모양을 작은 그림으로 칠한 뒤 경계를 따라가요. */
+var HANDDOTS=(function(){
+ const FING=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+ /* 손가락 반폭(손 크기 s 대비): 뿌리 → 끝 */
+ const WID=[[.16,.135,.115,.095],[.105,.092,.082,.07],[.112,.097,.086,.074],[.104,.09,.08,.069],[.09,.078,.07,.06]];
+ const cv=document.createElement('canvas'),cg=cv.getContext('2d',{willReadFrequently:true});
+ const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+ /* 1) 손 모양 칠하기 (낮은 해상도) */
+ function paint(hands,W,H,cell){
+  const gw=Math.ceil(W/cell)+4,gh=Math.ceil(H/cell)+4;if(cv.width!==gw||cv.height!==gh){cv.width=gw;cv.height=gh}
+  cg.setTransform(1,0,0,1,0,0);cg.clearRect(0,0,gw,gh);cg.setTransform(1/cell,0,0,1/cell,2,2);cg.fillStyle='#000';cg.strokeStyle='#000';cg.save();cg.beginPath();cg.rect(0,0,W,H);cg.clip();
+  const dot=(x,y,r)=>{cg.beginPath();cg.arc(x,y,r,0,7);cg.fill()};
+  hands.forEach(P=>{
+   const s=Math.hypot(P[9].x-P[0].x,P[9].y-P[0].y)||1,ux=(P[0].x-P[9].x)/s,uy=(P[0].y-P[9].y)/s;
+   /* 손바닥 */
+   const palm=[0,1,2,5,9,13,17];cg.beginPath();palm.forEach((k,i)=>i?cg.lineTo(P[k].x,P[k].y):cg.moveTo(P[k].x,P[k].y));cg.closePath();cg.fill();
+   cg.lineJoin='round';cg.lineWidth=s*.16;cg.stroke();
+   /* 손목 → 팔 (아래로 길게, 테두리는 나중에 흐려져요) */
+   const ax=-uy,ay=ux,w0=s*.30,w1=s*.34,L=s*1.1;
+   /* 손목을 손바닥과 부드럽게 잇는 살 */
+   const lp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});dot(P[0].x+ux*s*.05,P[0].y+uy*s*.05,s*.31);[[1,.45,.27],[17,.45,.25],[1,.8,.2],[17,.75,.2]].forEach(([k,t,r])=>{const q=lp(P[0],P[k],t);dot(q.x,q.y,s*r)});
+   cg.beginPath();cg.moveTo(P[0].x+ax*w0,P[0].y+ay*w0);cg.lineTo(P[0].x-ax*w0,P[0].y-ay*w0);cg.lineTo(P[0].x-ax*w1+ux*L,P[0].y-ay*w1+uy*L);cg.lineTo(P[0].x+ax*w1+ux*L,P[0].y+ay*w1+uy*L);cg.closePath();cg.fill();
+   /* 손가락: 마디마다 굵기가 줄어드는 원을 촘촘히 */
+   FING.forEach((f,fi)=>{const ws=WID[fi];
+    for(let j=0;j<3;j++){const a=P[f[j]],b=P[f[j+1]];for(let t=0;t<=1;t+=1/8)dot(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,s*(ws[j]+(ws[j+1]-ws[j])*t))}
+    /* 손끝은 점보다 조금 더 나와 있어요 */
+    const a=P[f[2]],b=P[f[3]],l=Math.hypot(b.x-a.x,b.y-a.y)||1;dot(b.x+(b.x-a.x)/l*s*ws[3]*.45,b.y+(b.y-a.y)/l*s*ws[3]*.45,s*ws[3]*.92)});
+  });
+  cg.restore();return {gw,gh,data:cg.getImageData(0,0,gw,gh).data}}
+ /* 2) 경계 따기 (marching squares) → 선들. 이음은 방향 없이 끝점끼리 이어요 */
+ function contours(m,cell,minA){
+  const {gw,gh,data}=m,v=(x,y)=>x<0||y<0||x>=gw||y>=gh?0:data[(y*gw+x)*4+3]/255,T=.5;
+  const key=p=>Math.round(p[0]*256)+','+Math.round(p[1]*256),adj=new Map(),segs=[];
+  const ip=(x0,y0,v0,x1,y1,v1)=>{const t=(T-v0)/((v1-v0)||1e-6);return [x0+(x1-x0)*t,y0+(y1-y0)*t]};
+  const add=(a,b)=>{const i=segs.length,ka=key(a),kb=key(b);segs.push({a,b,ka,kb,used:false});[ka,kb].forEach(k=>{let l=adj.get(k);if(!l)adj.set(k,l=[]);l.push(i)})};
+  for(let y=-1;y<gh;y++)for(let x=-1;x<gw;x++){
+   const a=v(x,y),b=v(x+1,y),c=v(x+1,y+1),d=v(x,y+1),k=(a>T?8:0)|(b>T?4:0)|(c>T?2:0)|(d>T?1:0);if(!k||k===15)continue;
+   const top=ip(x,y,a,x+1,y,b),rgt=ip(x+1,y,b,x+1,y+1,c),bot=ip(x,y+1,d,x+1,y+1,c),lft=ip(x,y,a,x,y+1,d);
+   switch(k){case 1:case 14:add(bot,lft);break;case 2:case 13:add(rgt,bot);break;case 3:case 12:add(rgt,lft);break;case 4:case 11:add(top,rgt);break;
+    case 6:case 9:add(top,bot);break;case 7:case 8:add(top,lft);break;
+    case 5:add(top,lft);add(bot,rgt);break;case 10:add(top,rgt);add(bot,lft);break}}
+  const out=[];
+  segs.forEach((s0,i0)=>{if(s0.used)return;s0.used=true;const line=[s0.a,s0.b];let end=s0.kb;
+   for(;;){const n=(adj.get(end)||[]).find(j=>!segs[j].used);if(n==null)break;const s=segs[n];s.used=true;if(s.ka===end){line.push(s.b);end=s.kb}else{line.push(s.a);end=s.ka}}
+   let ar=0;for(let i=0;i<line.length;i++){const p=line[i],q=line[(i+1)%line.length];ar+=p[0]*q[1]-q[0]*p[1]}
+   if(line.length>6&&Math.abs(ar/2)>minA)out.push(line.map(p=>({x:(p[0]-2)*cell,y:(p[1]-2)*cell})))});
+  return out}
+ /* 3) 부드럽게 (Chaikin 2번) */
+ function smooth(p){for(let r=0;r<2;r++){const o=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];o.push({x:a.x*.75+b.x*.25,y:a.y*.75+b.y*.25},{x:a.x*.25+b.x*.75,y:a.y*.25+b.y*.75})}p=o}return p}
+ /* 4) 점 찍기: 간격·크기·옆 흔들림이 조금씩 달라요. 팔 쪽으로 내려가면 점이 드물어지다 사라져요 */
+ function draw(g,hands,o){o=o||{};const W=o.w||g.canvas.width,H=o.h||g.canvas.height;let gap=o.gap||5,r=o.r||1.3;
+  hands=hands.filter(P=>P&&P.length===21);if(!hands.length)return;
+  const s0=Math.max(...hands.map(P=>Math.hypot(P[9].x-P[0].x,P[9].y-P[0].y)));
+  /* 손이 작게 잡히면 점도 작고 촘촘하게, 크게 잡히면 크고 넓게 (손 크기에 맞춰요) */
+  if(o.auto){gap=Math.min(gap*1.5,Math.max(2.4,s0*.15));r=Math.min(r*1.4,Math.max(.55,s0*.034))}
+  const cell=Math.max(1,s0/22),lines=contours(paint(hands,W,H,cell),cell,(s0*.28/cell)**2);/* 아주 작은 구멍(손가락 사이 틈)은 버려요 */
+  const fade=(x,y)=>{let best=1e9,dn=0;hands.forEach(P=>{const s=Math.hypot(P[9].x-P[0].x,P[9].y-P[0].y)||1,ux=(P[0].x-P[9].x)/s,uy=(P[0].y-P[9].y)/s,dd=Math.hypot(x-P[0].x,y-P[0].y);if(dd<best){best=dd;dn=((x-P[0].x)*ux+(y-P[0].y)*uy)/s}});return dn};
+  g.fillStyle=o.color||'#111';let k=0;
+  lines.forEach(L=>{const p=smooth(L);let acc=0,next=gap*rnd(k+.5);
+   for(let i=1;i<=p.length;i++){const a=p[i-1],b=p[i%p.length],l=Math.hypot(b.x-a.x,b.y-a.y);if(!l)continue;const nx=-(b.y-a.y)/l,ny=(b.x-a.x)/l;
+    while(acc+l>=next){const t=(next-acc)/l,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,j=(rnd(k*3+1)-.5)*gap*.3,rr=r*(.7+rnd(k*3+2)*.6),dn=fade(x,y);
+     /* 손목 아래 .08 손 크기부터 점점 드물게, .4 넘으면 안 찍어요 */
+     const edge=Math.min(x,y,W-x,H-y)<cell*1.5,keep=edge?0:dn<.08?1:dn>.4?0:1-(dn-.08)/.32;
+     if(rnd(k*7+5)<keep){g.beginPath();g.arc(x+nx*j,y+ny*j,rr*(keep<1?.6+.4*keep:1),0,7);g.fill()}
+     k++;next+=gap*(.7+rnd(k*3)*.65)}
+    acc+=l}});
+ }
+ return {draw}})();
+</script>
+<script>
 {
 const $=s=>document.querySelector(s),C=MULLE_CLAY,N=C.N;
 const T={
-ko:{title:'물레 화분 — Mulle!',h1:'물레 화분',lead:'물레 위 흙을 손으로 빚어요. 카메라 앞에서 손을 움직이거나, 화면을 손가락으로 끌어서 빚을 수 있어요.',
+ko:{title:'물레 화분 — Mulle!',h1:'물레 화분',lead:'물레 위 흙을 손으로 빚어요. 먼저 흙을 올리고, 두 손으로 모양을 잡아요. 카메라 앞에서 손을 움직이거나, 화면을 손가락으로 끌어서 빚을 수 있어요.',
  bCam:'카메라로 빚기',bFin:'손가락으로 빚기',camNote:'카메라 영상은 저장되거나 전송되지 않고, 내 브라우저 안에서만 손 위치를 읽는 데 쓰여요.',
- loading:'손 인식 준비 중…',
- howCam:'주먹을 쥐었다 펴면 빚기가 켜지고, 한 번 더 하면 꺼져요. 켜졌을 때 검지를 흙 안쪽에 대면 좁아지고, 바깥에 대면 넓어져요. 엄지와 검지를 집은 채 위로 올리면 흙이 높아지고, 아래로 내리면 낮아져요.',
- howPress:'흙 안쪽으로 끌면 좁아지고, 바깥으로 끌면 넓어져요.',howPull:'위로 끌면 흙이 높아지고, 아래로 끌면 낮아져요.',
- tPress:'누르기·넓히기',tPull:'높이 조절하기',undo:'되돌리기',reset:'처음부터',done:'완료',
+ loading:'손 인식 준비 중…',mRaise:'흙 올리기',mShape:'모양 잡기',
+ howCamR:'손바닥을 펴고 위아래로 움직이면 흙이 따라 올라가고 내려가요. 한 손 주먹을 1초 쥐면 모양 잡기로 바뀌어요.',
+ howCamS:'두 손을 흙 양옆에 대고 모으면 좁아지고, 벌리면 넓어져요. 손 높이가 빚는 높이예요. 한 손 주먹 1초: 흙 올리기 · 양손 주먹 1초: 완료',
+ howFinR:'위아래로 끌면 흙이 올라가고 내려가요. 잡아 둔 모양은 비율 그대로예요.',howFinS:'흙 가장자리를 안쪽으로 끌면 좁아지고, 바깥으로 끌면 넓어져요.',
+ undo:'되돌리기',reset:'처음부터',done:'완료',
  toFinger:'손가락으로 빚기로 바꾸기',slow:'손 인식이 느려요. 손가락으로 빚기로 바꿔 보세요.',
  noCam:'카메라를 쓸 수 없어서 손가락으로 빚기로 바꿨어요.',noModel:'손 인식을 불러오지 못해서 손가락으로 빚기로 바꿨어요.',
  band:'앱 안 브라우저에서는 카메라가 안 될 수 있어요. 메뉴에서 <b>브라우저로 열기</b>를 눌러 열어 주세요.',
  doneMsg:'이 화분은 당신의 손으로 빚었어요',go:'이 모양으로 꾸미러 가기',back:'다시 빚기',
  help:'손 동작 다시 보기',goNote:'꾸미러 가면 화분 만들기의 시문 단계에서 글자와 문양을 넣고, 색을 골라 제작을 요청할 수 있어요.',
- armOn:'빚기 켜짐 · 주먹을 쥐었다 펴면 꺼져요',armOff:'빚기 꺼짐 · 주먹을 쥐었다 펴면 켜져요',
- tag:(h,w)=>'높이 '+h+'mm · 지름 '+w+'mm',size:'모양은 그대로, 최대 크기(높이 50mm · 지름 60mm 안)로 맞췄어요.'},
-en:{title:'Wheel pot — Mulle!',h1:'Wheel pot',lead:'Shape the clay on the wheel with your hands. Move your hand in front of the camera, or drag on the screen with your finger.',
- bCam:'Shape with camera',bFin:'Shape with finger',camNote:'The camera video is never saved or sent. It is only used inside your browser to find your hand.',
- loading:'Getting hand tracking ready…',
- howCam:'Make a fist and open it to turn shaping on, and again to turn it off. While on, touch inside the clay with your index finger to narrow it, outside to widen it. Pinch your thumb and index finger and lift to pull the clay up, or lower it to push the clay down.',
- howPress:'Drag inside the clay to narrow it, outside to widen it.',howPull:'Drag up to raise the clay, or down to lower it.',
- tPress:'Press · widen',tPull:'Adjust height',undo:'Undo',reset:'Start over',done:'Done',
+ vDots:'손 테두리로 보기',vVid:'영상으로 보기',
+ bR:'흙 올리기 · 주먹 1초로 모양 잡기',bS:'모양 잡기 · 주먹 1초로 흙 올리기',two:'두 손을 화면에 보여 주세요',fistM:'주먹을 유지하세요',fistD:'양손 주먹 유지 → 완료'},
+en:{title:'Wheel pot — Mulle!',h1:'Wheel pot',lead:'Shape the clay on the wheel with your hands. Raise the clay first, then shape it with both hands. Move your hands in front of the camera, or drag on the screen.',
+ bCam:'Shape with camera',bFin:'Shape with finger',camNote:'The camera video is never saved or sent. It is only used inside your browser to find your hands.',
+ loading:'Getting hand tracking ready…',mRaise:'Raise clay',mShape:'Shape',
+ howCamR:'Open your palm and move it up or down to raise or lower the clay. Hold a fist for 1 second to switch to shaping.',
+ howCamS:'Put both hands at the sides of the clay. Bring them together to narrow it, apart to widen it. Your hand height is where you shape. One fist for 1 s: raise clay · Both fists for 1 s: done',
+ howFinR:'Drag up or down to raise or lower the clay. The shape keeps its proportions.',howFinS:'Drag the edge of the clay inward to narrow it, outward to widen it.',
+ undo:'Undo',reset:'Start over',done:'Done',
  toFinger:'Switch to finger',slow:'Hand tracking is slow. Try shaping with your finger.',
  noCam:'The camera is not available, so we switched to finger shaping.',noModel:'Hand tracking could not load, so we switched to finger shaping.',
  band:'The camera may not work in an in-app browser. Use <b>Open in browser</b> from the menu.',
  doneMsg:'This pot was shaped by your hands',go:'Decorate this shape',back:'Keep shaping',
  help:'See gestures again',goNote:'Next, add letters and patterns in the pot maker, pick a color and request it.',
- armOn:'Shaping on · make a fist and open to stop',armOff:'Shaping off · make a fist and open to start',
- tag:(h,w)=>'Height '+h+'mm · width '+w+'mm',size:'Same shape, sized up to the maximum (within 50mm tall and 60mm wide).'}};
-let st='pick',mode=null,tool='press',fin=null;
-let CR=null,I=null;I=C.i18n(T,L=>{how();tags();if(I)armUI();if(CR)CR.render(L)});
+ vDots:'Show hand outline',vVid:'Show video',
+ bR:'Raise clay · fist for 1 s to shape',bS:'Shape · fist for 1 s to raise clay',two:'Show both hands to the camera',fistM:'Keep the fist',fistD:'Keep both fists → done'}};
+let st='pick',mode=null,emode='raise',fin=null;
+let CR=null,I=null;I=C.i18n(T,L=>{how();if(I){badge();viewUI()}if(CR)CR.render(L)});
 const t=k=>I.t(k);
 if(C.inApp())$('#band').hidden=false;
 
@@ -177,116 +256,137 @@ const V=C.Wheel($('#v3')),stage=$('#stage'),ov=$('#ov'),og=ov.getContext('2d');
 /* 색상: 메인 팝업에서 고른 색(?color=)으로 시작, 바꾸면 흙 색이 바로 바뀌고 꾸미러 갈 때 그 색으로 이어져요 */
 CR=C.colorRow($('#col'),new URLSearchParams(location.search).get('color'),c=>V.setColor(c));CR.render(I.L());V.setColor(CR.get());
 /* 카메라로 처음 시작할 때 안내 팝업: 손 모양에 따른 기능 */
-const INTRO={title:{ko:'손 모양으로 빚는 방법',en:'Shaping with hand gestures'},sub:{ko:'카메라에 손이 보이게 해 주세요.',en:'Keep your hand in view of the camera.'},btn:{ko:'시작하기',en:'Start'},
- items:[{t:{ko:'주먹 쥐었다 펴기',en:'Fist, then open'},d:{ko:'빚기가 켜져요. 한 번 더 하면 꺼져요.',en:'Turns shaping on. Do it again to turn it off.'}},
-  {t:{ko:'검지로 흙 대기',en:'Touch with your index finger'},d:{ko:'흙 안쪽에 대면 좁아지고, 바깥에 대면 넓어져요.',en:'Inside the clay narrows it, outside widens it.'}},
-  {t:{ko:'엄지·검지 집고 위·아래',en:'Pinch and move up or down'},d:{ko:'흙 높이가 높아지거나 낮아져요.',en:'Raises or lowers the clay.'}}]};
+const INTRO={title:{ko:'손으로 빚는 방법',en:'Shaping with your hands'},sub:{ko:'카메라에서 조금 떨어져 두 손이 다 보이게 해 주세요.',en:'Step back a little so both hands are in view.'},btn:{ko:'시작하기',en:'Start'},
+ items:[{t:{ko:'흙 올리기 — 손바닥 위아래',en:'Raise clay — palm up and down'},d:{ko:'손바닥을 펴고 올리면 흙이 따라 올라오고, 내리면 낮아져요. 한 손으로도 돼요.',en:'Lift an open palm to raise the clay, lower it to push it down. One hand is enough.'}},
+  {t:{ko:'모양 잡기 — 두 손 모으기·벌리기',en:'Shape — hands together or apart'},d:{ko:'두 손을 흙 양옆에 대고 모으면 좁아지고, 벌리면 넓어져요. 손 높이가 빚는 높이예요.',en:'Hands at the sides of the clay: together narrows, apart widens. Your hand height is where you shape.'}},
+  {t:{ko:'한 손 주먹 1초',en:'One fist for 1 second'},d:{ko:'흙 올리기 ↔ 모양 잡기를 바꿔요. 몇 번이든 오갈 수 있어요.',en:'Switches between raising and shaping, as often as you like.'}},
+  {t:{ko:'양손 주먹 1초',en:'Both fists for 1 second'},d:{ko:'완료예요. 화면의 「완료」 버튼을 눌러도 돼요.',en:'Done. You can also press the Done button.'}}]};
 let introSeen=false;
 $('#help').addEventListener('click',()=>C.intro(INTRO,I.L(),null));
-/* 흙 상태: 33개 반지름(mm, 아래→위) + 높이 */
-const H0=40,R0=20,HMIN=C.LIM.H[0],HMAX=C.LIM.H[1];
-let S={r:Array(N).fill(R0),H:H0};const hist=[];
-function draw(){V.build(S.r,S.H)}
-function col(){S={r:Array(N).fill(R0),H:H0};draw()}
+
+/* ===== 흙 상태: 33개 반지름(mm, 아래→위) + 높이. 처음엔 소리 화분처럼 납작한 흙 덩어리 ===== */
+const HMIN=6,HMAX=C.LIM.H[1]; /* 빚는 동안엔 낮아도 돼요. 완성하면 모양 그대로 최대 크기로 맞춰져요 */
+function lumpR(){const r=[];for(let i=0;i<N;i++){const f=i/(N-1);r.push(24*Math.sqrt(Math.max(0,1-Math.pow(f,2.2)*.75)))}return r}
+let S={r:lumpR(),H:9};const hist=[];
+function draw(){V.build(S.r,S.H,{solid:S.H<14})}
+function col(){S={r:lumpR(),H:9};draw()}
 col();V.setSpin(1.2);
 function push(){hist.push({r:S.r.slice(),H:S.H});if(hist.length>40)hist.shift();$('#undo').disabled=false}
 function rAt(y){const f=C.clamp(y/S.H,0,1)*(N-1),i=Math.min(N-2,Math.floor(f)),u=f-i;return S.r[i]*(1-u)+S.r[i+1]*u}
 
 /* ===== 빚기 규칙 (카메라·손가락 공통) =====
-   F: 손끝 위치 {x: 축에서 떨어진 거리(mm), y: 높이(mm)}. 그 높이 ±8mm가 부드럽게 같이 변하고, 한 번에 조금씩만 따라가요 */
-const ZONE=8,RATE=2.6,BAND=18;
-let F=null,pinchY=null,lastEdit=0,editing=false;
-function apply(dt){
- if(!F||st!=='edit'||F.off)return false;
- if(F.pull){ /* 끌어올리기: 손끝이 올라간 만큼 높아져요 */
-  /* 끌어올리기·내리기: 손끝이 위·아래로 움직인 만큼 높아지거나 낮아져요 (카메라: 집은 채 / 손가락: 버튼을 고르고 끌기) */
-  if(pinchY==null){pinchY=F.y;return false}
-  const dy=F.y-pinchY;
-  pinchY=F.y;if(!dy)return false;
-  const nh=C.clamp(S.H+dy*.8,HMIN,HMAX);if(nh!==S.H){S.H=nh;return true}return false}
- pinchY=null;
- const d=Math.abs(F.x),y=F.y;if(y<-4||y>S.H+4)return false;
- if(mode==='cam'&&Math.abs(d-rAt(y))>BAND)return false; /* 카메라: 흙 가장자리 가까이에 손끝이 있을 때만 */
+   흙 올리기: 손이 위아래로 움직인 만큼 높이가 바뀌고, 모양은 비율 그대로 늘거나 줄어요.
+   모양 잡기: 목표 반지름 d를 그 높이 y에서 ±8mm 범위로 부드럽게, 한 번에 조금씩만 따라가요 (손 떨림에도 형태가 안 망가지게) */
+const ZONE=8,RATE=2.6;
+let G=null,prevY=null,lastEdit=0,editing=false; /* G: 지금 손(또는 손가락) 입력 {dy, d, y, …} */
+function raise(dy){const nh=C.clamp(S.H+dy*.8,HMIN,HMAX);if(Math.abs(nh-S.H)<1e-3)return false;S.H=nh;return true}
+function shape(d,y,dt){if(y<-4||y>S.H+4)return false;
  const k=1-Math.exp(-RATE*dt),tg=C.clamp(d,C.RMIN,C.RMAX);let ch=false;
  for(let j=0;j<N;j++){const yj=j/(N-1)*S.H,u=Math.abs(yj-y)/ZONE;if(u>=1)continue;const w=.5*(1+Math.cos(Math.PI*u));S.r[j]+=w*k*(tg-S.r[j]);ch=true}
  if(ch){const sm=C.smooth(S.r,1);S.r=S.r.map((v,i)=>v*.85+sm[i]*.15);C.slopeLimit(S.r,S.H,1.6)}
  return ch}
+function apply(dt){
+ if(!G||st!=='edit'||G.off)return false;
+ if(emode==='raise'){if(prevY==null){prevY=G.y;return false}const dy=G.y-prevY;prevY=G.y;return dy?raise(dy):false}
+ prevY=null;return G.d!=null?shape(G.d,G.y,dt):false}
 V.onFrame(dt=>{
  if(mode==='cam')camStep();
  const ch=apply(dt);
- if(ch){if(!editing&&performance.now()-lastEdit>600&&mode==='cam')push();editing=true;lastEdit=performance.now();draw();tags()}
+ if(ch){if(!editing&&performance.now()-lastEdit>600&&mode==='cam')push();editing=true;lastEdit=performance.now();draw()}
  else if(editing&&performance.now()-lastEdit>250)editing=false;
  mark()});
 
-/* 손끝 표시: 회색 = 닿지 않음, 민트 = 빚는 중, 빨강 = 집어서 끌어올리는 중 */
+/* 표시: 손 위치(동그라미), 모양 잡기 중엔 두 손을 잇는 선, 주먹을 쥐고 있으면 게이지 */
 function mark(){
  const b=stage.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(ov.width!==Math.round(b.width*dpr)||ov.height!==Math.round(b.height*dpr)){ov.width=Math.round(b.width*dpr);ov.height=Math.round(b.height*dpr)}
  og.setTransform(dpr,0,0,dpr,0,0);og.clearRect(0,0,b.width,b.height);
- if(!F||!F.sx||st!=='edit')return;
- const on=editing||(F.pull&&pinchY!=null);
- og.beginPath();og.arc(F.sx,F.sy,on?11:9,0,7);og.fillStyle=F.pull?'rgba(229,50,31,.85)':on?'rgba(177,242,214,.95)':'rgba(0,0,0,.18)';og.fill();
- og.lineWidth=1.5;og.strokeStyle='#111';og.stroke();
- if(!F.pull){const a=V.toScreen(-40,F.y+ZONE),c=V.toScreen(-40,F.y-ZONE),e=V.toScreen(40,F.y);if(on){og.fillStyle='rgba(17,17,17,.035)';og.fillRect(Math.min(a.x,e.x),a.y,Math.abs(e.x-a.x),c.y-a.y)}}}
+ if(!G||st!=='edit')return;
+ const on=editing&&!G.off,pts=G.pts||[];
+ if(emode==='shape'&&pts.length===2&&!G.off){og.beginPath();og.moveTo(pts[0].sx,pts[0].sy);og.lineTo(pts[1].sx,pts[1].sy);og.strokeStyle=on?'rgba(17,17,17,.5)':'rgba(17,17,17,.18)';og.setLineDash([4,5]);og.lineWidth=1.5;og.stroke();og.setLineDash([])}
+ pts.forEach(p=>{og.beginPath();og.arc(p.sx,p.sy,on?11:9,0,7);og.fillStyle=G.off?'rgba(0,0,0,.12)':on?'rgba(177,242,214,.95)':'rgba(0,0,0,.18)';og.fill();og.lineWidth=1.5;og.strokeStyle='#111';og.stroke()});
+ if(G.gauge){const g=G.gauge;og.beginPath();og.arc(g.sx,g.sy,20,-Math.PI/2,-Math.PI/2+Math.PI*2*g.p);og.strokeStyle='#e5321f';og.lineWidth=4;og.stroke()}}
 
 /* ===== 손가락으로 빚기 (마우스·터치 드래그) ===== */
 let down=false,pid=null;
-function ptr(e){const p=V.toPot(e.clientX,e.clientY);if(!p)return null;const b=stage.getBoundingClientRect();return {x:p.x,y:p.y,sx:e.clientX-b.left,sy:e.clientY-b.top,pull:tool==='pull'}}
-stage.addEventListener('pointerdown',e=>{if(mode!=='fin'||st!=='edit')return;down=true;pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(x){}push();pinchY=null;F=ptr(e);e.preventDefault()});
-stage.addEventListener('pointermove',e=>{if(mode!=='fin'||st!=='edit')return;if(down&&e.pointerId===pid)F=ptr(e);else if(e.pointerType==='mouse'){const q=ptr(e);F=q?Object.assign(q,{hover:true}):null}});
-const up=e=>{if(!down||e.pointerId!==pid)return;down=false;F=null;pinchY=null};
+function ptr(e){const p=V.toPot(e.clientX,e.clientY);if(!p)return null;const b=stage.getBoundingClientRect();return {y:p.y,d:Math.abs(p.x),pts:[{sx:e.clientX-b.left,sy:e.clientY-b.top}]}}
+stage.addEventListener('pointerdown',e=>{if(mode!=='fin'||st!=='edit')return;down=true;pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(x){}push();prevY=null;G=ptr(e);e.preventDefault()});
+stage.addEventListener('pointermove',e=>{if(mode!=='fin'||st!=='edit')return;if(down&&e.pointerId===pid)G=ptr(e);else if(e.pointerType==='mouse'){const q=ptr(e);G=q?Object.assign(q,{off:true}):null}}); /* 마우스를 올려만 둔 상태는 빚지 않아요 */
+const up=e=>{if(!down||e.pointerId!==pid)return;down=false;G=null;prevY=null};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-stage.addEventListener('pointerleave',()=>{if(!down&&mode==='fin')F=null});
-/* 마우스를 올려만 둔 상태(hover)는 빚지 않아요 */
-const apply0=apply;apply=function(dt){if(mode==='fin'&&F&&F.hover)return false;return apply0(dt)};
+stage.addEventListener('pointerleave',()=>{if(!down&&mode==='fin')G=null});
 
-/* ===== 카메라로 빚기 (MediaPipe Hands, 브라우저 안에서 실행) ===== */
+/* ===== 카메라로 빚기 (MediaPipe Hands, 두 손까지, 브라우저 안에서 실행) ===== */
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-let lm=null,vid=$('#cam'),stream=null,lastVT=-1,hand=null,seen=0,fpsN=0,fpsT=0,slowN=0,sm=null;
-/* 주먹 켜기·끄기: 주먹을 쥐었다(0.2초 이상) 펴면 빚기가 켜지고, 한 번 더 하면 꺼져요. 처음엔 꺼짐. 손이 1.5초 넘게 안 보이면 꺼져요 */
-let armed=false,fistT=0;
-function armUI(){const a=$('#arm');a.hidden=!(mode==='cam'&&st==='edit'&&stream);a.classList.toggle('on',armed);if(I)a.textContent=t(armed?'armOn':'armOff')}
+let lm=null,vid=$('#cam'),stream=null,lastVT=-1,hands=[],seen=0,appear=0,fpsN=0,fpsT=0,slowN=0,smP={},fist1=0,fist2=0;
 function isFist(L){const w=L[0],d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let n=0;[[8,5],[12,9],[16,13],[20,17]].forEach(([tp,mc])=>{if(d(L[tp],w)<d(L[mc],w)*1.15)n++});return n>=3&&d(L[8],w)<d(L[5],w)*1.15}
+function badge(){const a=$('#arm');a.hidden=!(mode==='cam'&&st==='edit'&&stream);if(!I||a.hidden)return;
+ const need2=emode==='shape'&&hands.length===1&&performance.now()-seen<250;a.classList.toggle('on',!need2);a.classList.toggle('warn',need2);a.textContent=need2?t('two'):t(emode==='raise'?'bR':'bS')}
 async function startCam(){
  $('#err').textContent='';$('#load').hidden=false;
  try{
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))throw 'cam';
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false}).catch(()=>{throw 'cam'});
-  vid.srcObject=stream;vid.hidden=false;await vid.play().catch(()=>{});
+  vid.srcObject=stream;camBox.hidden=false;viewUI();await vid.play().catch(()=>{});
   if(!lm){
    const m=await import(MP+'/vision_bundle.mjs').catch(()=>{throw 'model'});
    const fs=await m.FilesetResolver.forVisionTasks(MP+'/wasm');
-   const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:1});
+   const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2});
    lm=await m.HandLandmarker.createFromOptions(fs,opt('GPU')).catch(()=>m.HandLandmarker.createFromOptions(fs,opt('CPU'))).catch(()=>{throw 'model'})}
-  $('#load').hidden=true;fpsT=performance.now();fpsN=0;slowN=0;armed=false;fistT=0;armUI();return true}
+  $('#load').hidden=true;fpsT=performance.now();fpsN=0;slowN=0;fist1=fist2=0;badge();return true}
  catch(e){$('#load').hidden=true;stopCam();toFinger(e==='model'?'noModel':'noCam');return false}}
-function stopCam(){try{stream&&stream.getTracks().forEach(x=>x.stop())}catch(e){}stream=null;vid.hidden=true;vid.srcObject=null;hand=null;armed=false;armUI()}
+function stopCam(){try{stream&&stream.getTracks().forEach(x=>x.stop())}catch(e){}stream=null;camBox.hidden=true;vid.srcObject=null;hands=[];badge()}
+/* 손바닥 가운데(가운뎃손가락 뿌리, 9번)를 화면 → 흙 위 좌표로. 좌우 반전(거울처럼), 가운데 80%를 화면 전체에 */
+function toPotPt(lmk,key){const b=stage.getBoundingClientRect(),nx=C.clamp((1-lmk.x-.1)/.8,0,1),ny=C.clamp((lmk.y-.1)/.8,0,1),o=smP[key];
+ const s=o?{x:o.x+(nx-o.x)*.35,y:o.y+(ny-o.y)*.35}:{x:nx,y:ny};smP[key]=s; /* 손 떨림 줄이기 */
+ const sx=s.x*b.width,sy=s.y*b.height,p=V.toPot(b.left+sx,b.top+sy);return p?{x:p.x,y:p.y,sx,sy}:null}
+/* 카메라 작은 창: 영상 ↔ 손 테두리(점선). 고른 상태를 기억해요 */
+const camBox=$('#camBox'),hc=$('#handc'),hg=hc.getContext('2d');
+let dotsView=false;try{dotsView=localStorage.getItem('mulle_handview')==='dots'}catch(e){}
+function viewUI(){camBox.classList.toggle('dots',dotsView);if(I)$('#camSw').textContent=t(dotsView?'vVid':'vDots');if(dotsView)drawDots()}
+$('#camSw').addEventListener('click',()=>{dotsView=!dotsView;try{localStorage.setItem('mulle_handview',dotsView?'dots':'video')}catch(e){}viewUI()});
+function drawDots(){
+ const w=hc.clientWidth,h=hc.clientHeight;if(!w||!h)return;const dpr=Math.min(2,devicePixelRatio||1);
+ if(hc.width!==Math.round(w*dpr)||hc.height!==Math.round(h*dpr)){hc.width=Math.round(w*dpr);hc.height=Math.round(h*dpr)}
+ hg.setTransform(dpr,0,0,dpr,0,0);hg.clearRect(0,0,w,h);
+ /* 영상과 같은 거울 방향 */
+ if(hands.length)HANDDOTS.draw(hg,hands.slice(0,2).map(L=>L.map(p=>({x:(1-p.x)*w,y:p.y*h}))),{w,h,gap:Math.max(3.6,w/36),r:Math.max(.95,w/150),auto:true})}
+function setMode(m){if(emode===m)return;emode=m;prevY=null;$('#mRaise').setAttribute('aria-pressed',String(m==='raise'));$('#mShape').setAttribute('aria-pressed',String(m==='shape'));how();badge()}
 function camStep(){
  if(!lm||!stream||st!=='edit'||vid.readyState<2)return;
  const now=performance.now();
  if(vid.currentTime!==lastVT){lastVT=vid.currentTime;fpsN++;
   let r=null;try{r=lm.detectForVideo(vid,now)}catch(e){}
-  const L=r&&r.landmarks&&r.landmarks[0];
-  if(L){hand=L;seen=now}}
+  const Ls=(r&&r.landmarks)||[];if(Ls.length){if(!hands.length)appear=now;hands=Ls;seen=now}
+  if(dotsView){if(now-seen>250)hands=[];drawDots()}}
  if(now-fpsT>=1000){const fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;slowN=fps<15?slowN+1:0;if(slowN>=3)$('#slow').hidden=false}
- if(armed&&(!hand||now-seen>1500)){armed=false;armUI()}
- if(!hand||now-seen>250){F=null;sm=null;pinchY=null;return} /* 손이 화면에 없으면 흙은 그대로 돌기만 */
- if(isFist(hand)){if(!fistT)fistT=now;F=null;pinchY=null;return}
- if(fistT){if(now-fistT>200){armed=!armed;armUI()}fistT=0}
- const tip=hand[8],th=hand[4],w=hand[0],mc=hand[5];
- /* 좌우 반전(거울처럼) + 가운데 80%를 화면 전체에 */
- const nx=C.clamp((1-tip.x-.1)/.8,0,1),ny=C.clamp((tip.y-.1)/.8,0,1);
- sm=sm?{x:sm.x+(nx-sm.x)*.35,y:sm.y+(ny-sm.y)*.35}:{x:nx,y:ny}; /* 손 떨림 줄이기 */
- const b=stage.getBoundingClientRect(),sx=sm.x*b.width,sy=sm.y*b.height,p=V.toPot(b.left+sx,b.top+sy);
- const size=Math.hypot(w.x-mc.x,w.y-mc.y)||.1,pinch=Math.hypot(tip.x-th.x,tip.y-th.y)/size<.35;
- F=p?{x:p.x,y:p.y,sx,sy,pull:pinch,off:!armed}:null}
+ if(!hands.length||now-seen>250){hands=[];G=null;prevY=null;smP={};fist1=fist2=0;badge();return} /* 손이 화면에 없으면 흙은 그대로 돌기만 */
+ /* 왼쪽·오른쪽 정렬(화면 기준) */
+ const hs=hands.slice(0,2).map(L=>({L,f:isFist(L)}));
+ const P=hs.map((h,i)=>toPotPt(h.L[9],'h'+i)).filter(Boolean);
+ const nf=hs.filter(h=>h.f).length;
+ /* 주먹: 양손 1초 = 완료, 한 손 1초 = 모드 바꾸기 (손을 펴면 취소) */
+ if(nf===2&&hs.length===2){fist1=0;if(!fist2)fist2=now;const p=Math.min(1,(now-fist2)/1000);G={off:true,pts:P,gauge:P[0]&&{sx:(P[0].sx+(P[1]||P[0]).sx)/2,sy:(P[0].sy+(P[1]||P[0]).sy)/2,p}};if(p>=1){fist2=0;$('#done').click()}badge();return}
+ fist2=0;
+ if(nf===1){if(fist1===-1){G={off:true,pts:P};badge();return} /* 바꾼 뒤엔 주먹을 펼 때까지 기다려요 */
+  if(!fist1)fist1=now;const p=Math.min(1,(now-fist1)/1000),fp=P[hs.findIndex(h=>h.f)]||P[0];G={off:true,pts:P,gauge:fp&&{sx:fp.sx,sy:fp.sy,p}};if(p>=1){fist1=-1;setMode(emode==='raise'?'shape':'raise')}badge();return}
+ if(fist1===-1||fist1>0)fist1=0;
+ /* 손이 처음 보인 뒤 0.5초 동안은 반응하지 않아요 (손을 넣자마자 흙이 바뀌지 않게) */
+ const ready=now-appear>500;
+ if(emode==='raise'){const y=P.reduce((s,p)=>s+p.y,0)/(P.length||1);G=P.length?{y,pts:P,off:!ready}:null;badge();return}
+ /* 모양 잡기: 두 손이 흙 양쪽에 있을 때만. 두 손 사이 거리의 절반 = 목표 반지름, 두 손 평균 높이 = 빚는 높이 */
+ if(P.length<2){G={off:true,pts:P};prevY=null;badge();return}
+ const [a,b]=P[0].x<P[1].x?[P[0],P[1]]:[P[1],P[0]],y=(a.y+b.y)/2,d=(b.x-a.x)/2,r0=rAt(y);
+ const near=a.x<0&&b.x>0&&Math.abs(-a.x-r0)<22&&Math.abs(b.x-r0)<22; /* 두 손이 흙 가장자리 가까이에 있을 때만 */
+ G={y,d,pts:P,off:!ready||!near};badge()}
 
 /* ===== 화면 흐름 ===== */
-function how(){if(!I)return;$('#how').textContent=mode==='cam'?t('howCam'):tool==='pull'?t('howPull'):t('howPress')}
-function tags(){const d=T[I?I.L():'en'];if(st==='done'&&fin){$('#tag').textContent=d.tag(fin.H,Math.round(fin.W*10)/10);$('#size').textContent=d.size}else if(st==='edit'){$('#tag').textContent=d.tag(Math.round(S.H*10)/10,Math.round(2*Math.max(...S.r)*10)/10)}else $('#tag').textContent=''}
-function toFinger(msgKey){stopCam();mode='fin';$('#help').hidden=true;F=null;$('#slow').hidden=true;$('#fTools').hidden=false;$('#swFin').hidden=true;stage.classList.add('touch');if(msgKey)$('#err').textContent=t(msgKey);how()}
+function how(){if(!I)return;$('#how').textContent=mode==='cam'?t(emode==='raise'?'howCamR':'howCamS'):t(emode==='raise'?'howFinR':'howFinS')}
+function tags(){$('#tag').textContent=''} /* 크기(mm)는 따로 보여 주지 않아요: 완성하면 늘 최대 크기로 맞춰져요 */
+function toFinger(msgKey){stopCam();mode='fin';$('#help').hidden=true;G=null;$('#slow').hidden=true;$('#swFin').hidden=true;stage.classList.add('touch');if(msgKey)$('#err').textContent=t(msgKey);how()}
 async function begin(m){
  st='edit';$('#cPick').hidden=true;$('#cEdit').hidden=false;$('#undo').disabled=!hist.length;V.setSpin(2.4);tags();
- if(m==='cam'){mode='cam';$('#fTools').hidden=true;$('#swFin').hidden=false;$('#help').hidden=false;stage.classList.remove('touch');how();
+ setMode(S.H<20?'raise':'shape');how();
+ if(m==='cam'){mode='cam';$('#swFin').hidden=false;$('#help').hidden=false;stage.classList.remove('touch');how();
   if(!introSeen){introSeen=true;await new Promise(r=>C.intro(INTRO,I.L(),r))}
   await startCam()}
  else toFinger()}
@@ -294,13 +394,13 @@ $('#bCam').addEventListener('click',()=>begin('cam'));
 $('#bFin').addEventListener('click',()=>begin('fin'));
 $('#swFin').addEventListener('click',()=>{$('#err').textContent='';toFinger()});
 $('#slowGo').addEventListener('click',()=>{$('#err').textContent='';toFinger()});
-const setTool=k=>{tool=k;$('#tPress').setAttribute('aria-pressed',String(k==='press'));$('#tPull').setAttribute('aria-pressed',String(k==='pull'));how()};
-$('#tPress').addEventListener('click',()=>setTool('press'));$('#tPull').addEventListener('click',()=>setTool('pull'));
-$('#undo').addEventListener('click',()=>{const h=hist.pop();if(h){S={r:h.r,H:h.H};draw();tags()}$('#undo').disabled=!hist.length});
-function resetAll(){push();col();tags()}
+$('#mRaise').addEventListener('click',()=>setMode('raise'));$('#mShape').addEventListener('click',()=>setMode('shape'));
+$('#undo').addEventListener('click',()=>{const h=hist.pop();if(h){S={r:h.r,H:h.H};draw()}$('#undo').disabled=!hist.length});
+function resetAll(){push();col();setMode('raise')}
 $('#reset').addEventListener('click',resetAll);
 $('#done').addEventListener('click',()=>{
- st='done';F=null;const keep=mode;stopCam();mode=keep;mark();
+ if(st!=='edit'&&st!=='pick')return;
+ st='done';G=null;const keep=mode;stopCam();mode=keep;mark();
  fin=C.fit(S.r,S.H);const from=S.r.slice(),h0=S.H,tA=performance.now();
  (function go(){const u=Math.min(1,(performance.now()-tA)/600),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;V.build(fin.r.map((v,i)=>from[i]+(v-from[i])*e),h0+(fin.H-h0)*e);if(u<1&&st==='done')requestAnimationFrame(go)})();
  $('#cEdit').hidden=true;$('#cDone').hidden=false;$('#doneMsg').classList.add('on');$('#slow').hidden=true;V.setSpin(.6);tags()});
@@ -311,7 +411,7 @@ $('#go').addEventListener('click',()=>{if(fin)C.handoff(fin,CR.get(),{p:'air',ba
 /* 대칭 화분 시문에서 「물레 화분으로 돌아가기」로 왔으면, 그 모양 그대로 완성 화면에서 이어가요 (「다시 빚기」로 계속 빚을 수 있어요) */
 try{const bk=JSON.parse(sessionStorage.getItem('mulle_back')||'null');
  if(bk&&bk.p==='air'&&Array.isArray(bk.r)&&bk.r.length===N){sessionStorage.removeItem('mulle_back');S={r:bk.r.map(Number),H:+bk.H||40};draw();$('#cPick').hidden=true;$('#done').click()}}catch(e){}
-window.AIR={V,get S(){return S},set F(v){F=v},get st(){return st},get fin(){return fin},apply:dt=>apply(dt),setLM:v=>{lm=v}}; /* 테스트용 */
+window.AIR={V,get S(){return S},get st(){return st},get emode(){return emode},get fin(){return fin},setLM:v=>{lm=v}}; /* 테스트용 */
 }
 </script>
 </body>
