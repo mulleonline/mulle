@@ -275,8 +275,11 @@ function tags(s){const d=T[I?I.L():'en'];
 $('#rec').addEventListener('click',()=>{if(st==='rec'){stop();return}if(!introSeen){introSeen=true;showIntro(()=>start(false));return}start(false)});
 $('#sample').addEventListener('click',()=>start(true));
 $('#again').addEventListener('click',()=>{st='idle';raw=null;fin=null;$('#cDone').hidden=true;$('#cRec').hidden=false;$('#doneMsg').classList.remove('on');$('#err').textContent='';lump();tags()});
-$('#go').addEventListener('click',()=>{if(fin)C.handoff(fin,CR.get())});
+$('#go').addEventListener('click',()=>{if(fin)C.handoff(fin,CR.get(),{p:'hum',back:{raw,rawH,sm:+$('#sm').value}})});
 /* 테스트용: 다른 코드에서 상태를 볼 수 있게 */
+/* 대칭 화분 시문에서 「소리 화분으로 돌아가기」로 왔으면, 그 모양 그대로 완성 화면에서 이어가요 */
+try{const bk=JSON.parse(sessionStorage.getItem('mulle_back')||'null');
+ if(bk&&bk.p==='hum'&&Array.isArray(bk.raw)&&bk.raw.length===N){sessionStorage.removeItem('mulle_back');raw=bk.raw.map(Number);rawH=+bk.rawH||40;if(bk.sm!=null)$('#sm').value=bk.sm;introSeen=true;finish(false)}}catch(e){}
 window.HUM={V,get st(){return st},get fin(){return fin},pitch};
 }
 </script>

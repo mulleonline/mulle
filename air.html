@@ -307,7 +307,10 @@ $('#done').addEventListener('click',()=>{
 async function back(){$('#cDone').hidden=true;$('#doneMsg').classList.remove('on');draw();await begin(mode==='cam'?'cam':'fin')}
 $('#back').addEventListener('click',back);
 $('#reset2').addEventListener('click',()=>{resetAll();back()});
-$('#go').addEventListener('click',()=>{if(fin)C.handoff(fin,CR.get())});
+$('#go').addEventListener('click',()=>{if(fin)C.handoff(fin,CR.get(),{p:'air',back:{r:S.r.map(v=>Math.round(v*100)/100),H:S.H}})});
+/* 대칭 화분 시문에서 「물레 화분으로 돌아가기」로 왔으면, 그 모양 그대로 완성 화면에서 이어가요 (「다시 빚기」로 계속 빚을 수 있어요) */
+try{const bk=JSON.parse(sessionStorage.getItem('mulle_back')||'null');
+ if(bk&&bk.p==='air'&&Array.isArray(bk.r)&&bk.r.length===N){sessionStorage.removeItem('mulle_back');S={r:bk.r.map(Number),H:+bk.H||40};draw();$('#cPick').hidden=true;$('#done').click()}}catch(e){}
 window.AIR={V,get S(){return S},set F(v){F=v},get st(){return st},get fin(){return fin},apply:dt=>apply(dt),setLM:v=>{lm=v}}; /* 테스트용 */
 }
 </script>

@@ -1158,7 +1158,7 @@ function setStage(s){
  [['shapeBox',s==='body'&&!WHEEL],['bodyA',false],['bodyB',s==='body'&&custom&&(!WHEEL||wph===1)],['rndS',s==='body'&&custom&&!WHEEL],['holeS',s==='body'&&custom&&!WHEEL],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
  $('goResult').hidden=s!=='decorate';$('backDeco').hidden=s!=='result';
  ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=s!=='body'||(WHEEL&&i!=='goDeco')});
- $('backBody').hidden=s!=='decorate';$('wStop').hidden=!(WHEEL&&s==='body');{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on||WHEEL;$('wRestart').hidden=!(WHEEL&&s==='body'); /* 물레: 위쪽 「새 점토」 대신 「다음 단계」 아래 「다시 만들기」 */document.querySelector('header .acts').classList.toggle('ts',on)}
+ $('backBody').hidden=s!=='decorate';fromLbl();$('wStop').hidden=!(WHEEL&&s==='body');{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on||WHEEL;$('wRestart').hidden=!(WHEEL&&s==='body'); /* 물레: 위쪽 「새 점토」 대신 「다음 단계」 아래 「다시 만들기」 */document.querySelector('header .acts').classList.toggle('ts',on)}
  $('stageTag').textContent=Tr(s==='body'?'01 / 성형':s==='decorate'?'02 / 시문':'03 / 출요',s==='body'?'01 / Shaping':s==='decorate'?'02 / Decorating':'03 / Kiln Out');
  if(s!=='result'){clearPlants();extraH=0}
  $('capBtn').hidden=s!=='result';$('spinBtn').hidden=s!=='result';if(s!=='result'){spin=false;$('spinBtn').setAttribute('aria-pressed','false')}$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('roundBox').hidden=false;$('colH').textContent=colHText();$('smpH').textContent=$('shpH').textContent=smpHText();
@@ -1188,6 +1188,10 @@ $('goDeco').addEventListener('click',async()=>{
  if(yes)setStage('decorate');
 });
 $('backBody').addEventListener('click',async()=>{
+ if(FROM){const h=FROM.p==='hum';
+  if(decos.length){const yes=await ask(Tr((h?'소리 화분':'물레 화분')+'으로 돌아가면 추가한 시문이 모두 초기화됩니다. 모양과 색상은 그대로예요. 계속할까요?','Going back to the '+(h?'Sound':'Wheel')+' pot resets all decorations. Shape and color are kept. Continue?'),Tr('취소','Cancel'),Tr('돌아가기','Go back'));if(!yes)return}
+  try{sessionStorage.setItem('mulle_back',JSON.stringify(Object.assign({p:FROM.p},FROM.back)))}catch(e){}
+  location.href=FROM.p+'.html?color='+encodeURIComponent('#'+mat.color.getHexString());return}
  if(decos.length){const yes=await ask(Tr('성형으로 돌아가면 추가한 시문이 모두 초기화됩니다. 색상은 유지됩니다. 계속할까요?','Going back to shaping resets all decorations. Color is kept. Continue?'),Tr('취소','Cancel'),Tr('성형으로 돌아가기','Back to shaping'));if(!yes)return}
  clearDecos();setStage('body');requestAnimationFrame(size);
 });
@@ -1624,6 +1628,7 @@ function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hi
 function newClay(){WF=null;WF0=null;wph=1;if(stage==='body')$('bodyB').hidden=false;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
 $('wRestart').addEventListener('click',()=>{push();newClay()}); /* 새 점토로 처음부터 (되돌리기로 취소 가능) */
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
+$('lang').addEventListener('click',()=>setTimeout(fromLbl,0));
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()});
 if(LANG==='ko')applyLang();else numsRefresh();
 
@@ -1666,7 +1671,7 @@ function snap(){
   color:'#'+mat.color.getHexString(),rough,base:{shape:baseShape,color:baseColor},
   decos:decos.map(d=>({kind:d.kind,ch:d.ch,font:d.font,th:rd3(d.th),s0:rd3(d.s0),size:d.size,ang:rd3(d.ang)})),
   res:{soil:soilKind,plant:plantKind,plantPct,soilPct,seed},
-  mode:WHEEL?'wheel':'designer',...wfPack()};
+  mode:WHEEL?'wheel':'designer',from:FROM,...wfPack()};
 }
 /* 물레 모드의 비대칭 모양(각도 NA × 높이 N, mm)을 0.02mm 단위 숫자로 줄여 저장한다. w0: 비대칭으로 바꾸기 전 원형 단면(다시 다듬기용) */
 function wfPack(){
@@ -1683,10 +1688,14 @@ function thumb(){
  try{if(!R)return'';R.render(scene,cam);const src=R.domElement,w=120,h=Math.max(1,Math.round(w*src.height/src.width)),c=document.createElement('canvas');c.width=w;c.height=h;
   const g=c.getContext('2d');g.fillStyle=getComputedStyle($('v3')).backgroundColor||'#fafafa';g.fillRect(0,0,w,h);g.drawImage(src,0,0,w,h);return c.toDataURL('image/jpeg',.7)}catch(e){return''}
 }
+/* 소리 화분·물레 화분에서 넘어온 디자인이면 {p:'hum'|'air', back:{그 페이지로 돌아갈 때 쓸 모양}} — 시문에서 「돌아가기」를 누르면 그 페이지로 돌아가요 */
+var FROM=null; /* var: 페이지 처음 그릴 때(setStage)도 읽을 수 있게 */
+function fromLbl(){if(!FROM)return;const h=FROM.p==='hum';$('backBody').textContent=Tr(h?'소리 화분으로 돌아가기 — 시문 초기화':'물레 화분으로 돌아가기 — 시문 초기화',h?'Back to Sound pot (resets decor)':'Back to Wheel pot (resets decor)')}
 function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확인한 뒤 적용한다 */
  const num=(v,a,b,df)=>Number.isFinite(+v)&&v!==null&&v!==''?clamp(+v,a,b):df,hexOk=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v);
  if(!d||d.v!==1||!d.S||!Array.isArray(d.S.prof)||d.S.prof.length!==N)return false;
  const q=d.S;
+ FROM=d.from&&(d.from.p==='hum'||d.from.p==='air')&&d.from.back&&typeof d.from.back==='object'?d.from:null;
  /* 물레 모드에서 만든 디자인은 물레 모드로, 디자이너 모드 디자인은 디자이너 모드로 열어요 (페이지를 옮긴 뒤 이어서 불러와요) */
  if((d.mode==='wheel'&&!WHEEL)||(d.mode==='designer'&&WHEEL)){try{sessionStorage.setItem('mulle_pend',JSON.stringify(d))}catch(e){return false}location.href=location.pathname+'?mode='+d.mode;return true}
  hist.length=0;clearDecos();

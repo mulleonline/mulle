@@ -27,11 +27,11 @@ function fit(r,H){
  return {r:r,H:Math.round(H*2)/2,W:Math.round(2*mx*100)/100,prof:r.map(function(v){return Math.round(v/mx*1e4)/1e4})}}
 
 /* 화분 만들기 디자이너 모드로 넘기기: mini-pot.html 이 열리면서 이 모양을 불러와 시문 단계부터 시작해요 */
-function handoff(f,color){
+function handoff(f,color,from){
  /* 메인 페이지 팝업에서 고른 색(?color=)이 있으면 그 색으로 이어가요 */
  var qc=String(new URLSearchParams(location.search).get('color')||''),col=/^#[0-9a-fA-F]{6}$/.test(color||'')?color.toLowerCase():/^#[0-9a-fA-F]{6}$/.test(qc)?qc.toLowerCase():'#f2efe6';
  var d={v:1,mode:'designer',cat:'pot',cur:'pot1',custom:true,stage:'decorate',color:col,
-  S:{prof:f.prof,H:f.H,W:f.W,wall:WALL,floor:3,hole:0,holes:0,rim:.8,foot:1.5,shape:'round',corner:6,ex:0,ez:0},decos:[]};
+  from:from||null,S:{prof:f.prof,H:f.H,W:f.W,wall:WALL,floor:3,hole:0,holes:0,rim:.8,foot:1.5,shape:'round',corner:6,ex:0,ez:0},decos:[]};
  try{sessionStorage.setItem('mulle_pend',JSON.stringify(d))}catch(e){}
  location.href='mini-pot.html?mode=designer'}
 
