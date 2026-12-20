@@ -1561,8 +1561,7 @@ async function sendOrder(f){
   window.__of=null;orderId=orderId+'x';
   $('ordBox').innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
   $('ordBox').querySelector('h3').textContent=Tr('접수됐어요','Order received');
-  $('ordDone').textContent=Tr('주문번호: '+oid+'\n\n주문서가 접수됐어요. 아래 계좌로 입금해 주시면 확인 후 제작을 시작해요.\n주문한 디자인은 「내 보관함」에 자동으로 저장했어요.','Order number: '+oid+'\n\nYour order has been received. Please send the payment to the account below — we start making it once payment is confirmed.\nYour design has been saved to "My library" automatically.');$('ordDone').style.whiteSpace='pre-line';
-  $('ordDone').after(MULLE.payBox(j,f.name,LANG)); /* 무통장입금 안내 */
+  $('ordDone').replaceWith(MULLE.doneBlock(j,oid,f.name,LANG,WHEEL?'wheel':'designer')); /* 주문번호(크게) · 스마트스토어 결제 · 무통장입금 */
   $('o_ok').textContent=Tr('확인','OK');$('o_ok').onclick=ordClose;
  }catch(e){btn.disabled=false;bk.disabled=false;msg.textContent=Tr('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')}
 }

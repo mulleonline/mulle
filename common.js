@@ -22,6 +22,30 @@ window.MULLE={
  quoteText:function(mk,l){var q=this.quote(mk),M=this;if(!q)return l==='ko'?'입금 금액은 주문 확인 후 연락처로 안내해 드려요.':'We will contact you with the amount to pay after checking your order.';
   return (l==='ko'?'입금 금액: ':'Amount to pay: ')+M.won(q.total,l)+(q.ship?(l==='ko'?' (상품 '+M.won(q.price,l)+' + 배송비 '+M.won(q.ship,l)+')':' (item '+M.won(q.price,l)+' + shipping '+M.won(q.ship,l)+')'):'')},
  /* 접수 응답(j)으로 입금 안내 상자를 만든다: 금액 · 계좌(복사 버튼) · 입금자명 · 기한 */
+ /* 스마트스토어 상품 주소 (관리자 → 만들기 버튼 → 상세에서 정해요). 없으면 null */
+ storeUrl:function(mk){var c=this.cfg,d=c&&c.mkDetail&&c.mkDetail[mk],u=d&&String(d.st||'');return /^https:\/\/((m\.)?smartstore\.naver\.com|naver\.me)\/\S{1,300}$/.test(u||'')?u:null},
+ /* 접수된 주문번호를 크고 굵게 + 복사 버튼 */
+ oidBox:function(oid,l){var ko=l==='ko',d=document,w=d.createElement('div');w.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px';
+  var k=d.createElement('span');k.style.cssText='font-size:13px;opacity:.7';k.textContent=ko?'주문번호':'Order number';
+  var v=d.createElement('b');v.style.cssText='font-size:22px;font-weight:700;letter-spacing:.02em;user-select:all;-webkit-user-select:all';v.textContent=oid;
+  var c=d.createElement('button');c.type='button';c.className='btn';c.style.cssText='padding:4px 10px;font-size:11px;min-height:0';c.textContent=ko?'복사':'Copy';
+  c.onclick=function(){MULLE.copy(oid,function(){c.textContent=ko?'복사했어요':'Copied';setTimeout(function(){c.textContent=ko?'복사':'Copy'},1500)},l)};
+  w.append(k,v,c);return w},
+ copy:function(t,done,l){try{navigator.clipboard.writeText(t).then(done,function(){prompt(l==='ko'?'복사해 주세요':'Copy this',t)})}catch(e){prompt(l==='ko'?'복사해 주세요':'Copy this',t)}},
+ /* 스마트스토어 결제 상자: 누르면 주문번호를 복사하고 상품 페이지를 새 창으로 열어요 */
+ storeBox:function(oid,mk,l){var M=this,u=M.storeUrl(mk);if(!u)return null;var ko=l==='ko',d=document,box=d.createElement('div');box.style.cssText='border:2px solid var(--red,#e5321f);padding:12px 14px;margin:0 0 12px';
+  var h=d.createElement('div');h.style.cssText='font-weight:700;font-size:13px;margin:0 0 6px;letter-spacing:.04em';h.textContent=ko?'카드 · 네이버페이로 결제':'Pay by card or Naver Pay';
+  var p=d.createElement('p');p.style.cssText='margin:0 0 10px;font-size:12.5px;line-height:1.55';p.textContent=ko?'버튼을 누르면 주문번호가 복사되고 스마트스토어 상품 페이지가 열려요. 「Mulle 주문번호」 칸에 붙여 넣고 구매해 주세요.':'Tap the button to copy your order number and open the Smart Store page. Paste it into the "Mulle 주문번호" field, then buy.';
+  var a=d.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.className='btn primary wide';a.style.cssText='display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;width:100%';a.textContent=ko?'스마트스토어에서 결제하기':'Pay on Smart Store';
+  a.onclick=function(){try{navigator.clipboard.writeText(oid).catch(function(){})}catch(e){}}; /* 링크는 그대로 열리고, 복사는 같은 탭에서 함께 */
+  var n=d.createElement('p');n.style.cssText='margin:8px 0 0;font-size:11.5px;line-height:1.5;opacity:.75';n.textContent=ko?'복사가 안 되면 위의 주문번호를 길게 눌러 복사해 주세요.':'If copying fails, press and hold the order number above to copy it.';
+  box.append(h,p,a,n);return box},
+ /* 접수 완료 화면: 주문번호 · 안내 문구 · (스마트스토어 결제) · 무통장입금 */
+ doneBlock:function(j,oid,name,l,mk){var M=this,ko=l==='ko',d=document,f=d.createDocumentFragment(),st=M.storeBox(oid,mk,l);
+  var t=d.createElement('p');t.className='st';t.style.whiteSpace='pre-line';
+  t.textContent=ko?(st?'주문서가 접수됐어요. 아래 방법 중 하나로 결제해 주시면 확인 후 제작을 시작해요.':'주문서가 접수됐어요. 아래 계좌로 입금해 주시면 확인 후 제작을 시작해요.')+'\n주문한 디자인은 「내 보관함」에 자동으로 저장했어요.'
+   :(st?'Your order has been received. Please pay with one of the options below — we start making it once payment is confirmed.':'Your order has been received. Please send the payment to the account below — we start making it once payment is confirmed.')+'\nYour design has been saved to "My library" automatically.';
+  f.append(M.oidBox(oid,l),t);if(st)f.appendChild(st);f.appendChild(M.payBox(j,name,l));return f},
  payBox:function(j,name,l){var M=this,ko=l==='ko',d=document,box=d.createElement('div');box.style.cssText='border:2px solid var(--ink,#111);padding:12px 14px;margin:0 0 12px';
   var p=j&&j.pay?j.pay:(M.cfg&&M.cfg.pay)||null;
   function row(k,v,copy){var r=d.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#ddd);font-size:13px';
