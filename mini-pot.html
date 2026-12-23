@@ -120,7 +120,7 @@ header #goDeco,header #goResult{position:fixed;right:34px;bottom:62px;z-index:6;
 main.deco{grid-template-rows:46vh auto}
 main.deco #e2{display:none}
 main.deco #v3{position:sticky;top:0;z-index:2}
-@media (min-width:820px){main:not(.deco){grid-template-rows:minmax(0,1fr) auto}main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) #v3{grid-column:2;grid-row:1}main:not(.deco) .panel{grid-row:2}main:not(.deco) .panel{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:2;grid-row:1/span 3}main:not(.deco) #shapeBox{grid-column:1;grid-row:1}main:not(.deco) #colBox{grid-column:1;grid-row:2}main:not(.deco) #bodyA{grid-column:1;grid-row:3}main:not(.deco) #rndS{grid-column:3;grid-row:1}main:not(.deco) #holeS{grid-column:3;grid-row:2}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
+@media (min-width:820px){main:not(.deco){grid-template-rows:minmax(max(48vh,340px),1fr) auto;overflow-y:auto} /* 형태잡기 칸이 좁아지지 않게: 아래 설정이 길면 화면을 내려서 봐요 */main:not(.deco) #e2{grid-column:1;grid-row:1}main:not(.deco) #v3{grid-column:2;grid-row:1}main:not(.deco) .panel{grid-row:2}main:not(.deco) .panel{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;align-content:start;column-gap:28px;row-gap:16px}main:not(.deco) #bodyB{grid-column:2;grid-row:1/span 3}main:not(.deco) #shapeBox{grid-column:1;grid-row:1}main:not(.deco) #colBox{grid-column:1;grid-row:2}main:not(.deco) #bodyA{grid-column:1;grid-row:3}main:not(.deco) #rndS{grid-column:3;grid-row:1}main:not(.deco) #holeS{grid-column:3;grid-row:2}main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.panel{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}main.deco{grid-template-columns:minmax(310px,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}main.deco .panel{grid-column:1;grid-row:1;overflow-y:auto;min-height:0}main.deco #v3{grid-column:2;grid-row:1;position:relative}}
 #dialRow{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}#dialRow #sizeBox{margin:0}
 #dsl .row{margin:0;width:34px;height:150px;position:relative}#dsl .row label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #dsl .row input{position:absolute;left:50%;top:50%;width:150px;height:30px;margin:0;transform:translate(-50%,-50%) rotate(-90deg)}
@@ -535,13 +535,13 @@ function limitSlope(R){const dy=S.H/(N-1),dA=2*Math.PI/NA;
 /* 뾰족한 정도: 표면 곡률(1/mm)의 가장 큰 값. 높이 방향 단면과 둘레 방향 단면을 모두 잰다 (곡률 반지름이 작을수록 뾰족해서 출력하기 어려워요) */
 const SHARP_MAX=.55;
 function wSharp(){
- const SH=2,R=WF.R,H=S.H,dy=H/(N-1),dt=2*Math.PI/NA;let k=0,ka=0,kj=0;
+ const R0=WF0&&WF0.R&&WF0.R.length===WF.R.length?WF0.R:null,SH=2,R=WF.R,H=S.H,dy=H/(N-1),dt=2*Math.PI/NA;let k=0,ka=0,kj=0;
  for(let a=0;a<NA;a++){const a0=(a+NA-SH)%NA,a2=(a+SH)%NA;
   for(let j=SH;j<N-SH;j++){const r0=R[a*N+j],rp=R[a2*N+j],rm=R[a0*N+j],up=R[a*N+j+SH],dn=R[a*N+j-SH];
-   const gy=(up-dn)/(2*SH*dy),cy=Math.abs(up-2*r0+dn)/(SH*SH*dy*dy)/Math.pow(1+gy*gy,1.5);
-   const rt=(rp-rm)/(2*SH*dt),rtt=(rp-2*r0+rm)/(SH*SH*dt*dt),ct=Math.abs((r0*r0+2*rt*rt-r0*rtt)/Math.pow(r0*r0+rt*rt,1.5));
-   const base=1/Math.max(r0,1),ctd=Math.abs(ct-base); /* 둥근 화분 자체의 곡률(1/반지름)은 빼고 잰다 */
-   const m=Math.max(cy,ctd);if(m>k){k=m;ka=a;kj=j}}}
+   const cv=A=>{const r0=A[a*N+j],rp=A[a2*N+j],rm=A[a0*N+j],up=A[a*N+j+SH],dn=A[a*N+j-SH],gy=(up-dn)/(2*SH*dy),rt=(rp-rm)/(2*SH*dt),rtt=(rp-2*r0+rm)/(SH*SH*dt*dt);
+    return[(up-2*r0+dn)/(SH*SH*dy*dy)/Math.pow(1+gy*gy,1.5),(r0*r0+2*rt*rt-r0*rtt)/Math.pow(r0*r0+rt*rt,1.5)]};
+   const c1=cv(R),c0=R0?cv(R0):[0,1/Math.max(r0,1)]; /* 처음 모양 자체의 곡률(둥근 둘레·사각형 모서리·샘플 옆선)은 빼고, 새로 빚어서 생긴 것만 잰다 */
+   const m=Math.max(Math.abs(c1[0]-c0[0]),Math.abs(c1[1]-c0[1]));if(m>k){k=m;ka=a;kj=j}}}
  return{k,a:ka,y:kj/(N-1)*H}}
 /* 게이지 색: 50%까지 민트, 75% 코랄, 100% 이상 포인트 빨강. 사이는 눈으로 보기에 고르게 섞는다(OKLab) */
 const okl=h=>{const f=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)},r=f(parseInt(h.slice(1,3),16)),g=f(parseInt(h.slice(3,5),16)),b=f(parseInt(h.slice(5,7),16)),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
