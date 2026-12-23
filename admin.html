@@ -106,7 +106,8 @@ header #goDeco,header #goResult{position:fixed;right:34px;bottom:34px;z-index:6;
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .dlg .box{background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--acc);padding:18px;max-width:440px;width:100%}
 #adm .admTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--ink)}
-#adm .admBody{max-width:780px;margin:0 auto;padding:20px 16px 70px}#adm h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em}#adm .acts{flex-wrap:wrap}#adm .st{font-size:11.5px;color:var(--mute);line-height:1.55;margin:0 0 12px}
+#adm .mkTwo{display:grid;grid-template-columns:minmax(0,3fr) minmax(340px,2fr);gap:20px;align-items:start}#adm .mkR{display:flex;flex-direction:column;gap:10px;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto;padding-right:2px}#adm .mkR>*{max-width:none!important;margin-top:0!important}@media (max-width:1000px){#adm .mkTwo{grid-template-columns:1fr}#adm .mkR{position:static;max-height:none;overflow:visible}}
+#adm .admBody{max-width:1400px;margin:0 auto;padding:20px 16px 70px}#adm h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em}#adm .acts{flex-wrap:wrap}#adm .st{font-size:11.5px;color:var(--mute);line-height:1.55;margin:0 0 12px}
 #admBack{position:fixed;left:14px;bottom:14px;z-index:29;min-height:40px;padding:0 16px;background:var(--panel)}
 .dlg p{margin:0;line-height:1.6;white-space:pre-line;font-size:13px}
 .dlg .acts{justify-content:flex-end;margin-top:14px}
@@ -299,7 +300,7 @@ function openAdmin(){
   const MK=window.MULLE_MAKES||[];X.style.cssText='margin:0 0 26px;padding:0 0 18px;border-bottom:1px solid var(--line)';
   X.appendChild(E('h3',AK('만들기 버튼'))).style.margin='0 0 4px';
   X.appendChild(E('p',AK('메인 페이지에 나오는 만들기 버튼의 가격, 순서, 숨기기, 그리고 버튼을 누르면 뜨는 상세 창(카드 이름 · 설명 · 종류 표시 · 만드는 과정 · 제품 이미지)을 정해요. ↑ ↓로 순서를 바꾸고, 「숨기기」를 누르면 메인 페이지에서 빠져요(만들기 페이지 주소로는 계속 들어갈 수 있어요). 가격은 숫자만 적으면 35,000원처럼 쉼표와 단위가 붙고, 비워 두면 안 보여요.'))).className='st';
-  const list=E('div');list.style.cssText='display:flex;flex-direction:column;gap:8px;margin:10px 0;max-width:560px';X.appendChild(list);
+  const list=E('div');list.style.cssText='display:flex;flex-direction:column;gap:8px;margin:10px 0;max-width:900px';X.appendChild(list);
   const ins={};let order=MK.map(m=>m.id),hid=new Set(),ready=false,DET={},openId=null;
   const bs='padding:4px 9px;font:inherit;font-size:12px;min-height:0;flex:none';
   MK.forEach(m=>{ins[m.id]=E('input');const i=ins[m.id];i.type='text';i.inputMode='numeric';i.maxLength=40;i.placeholder=AK('예: 35000');i.disabled=true;i.style.cssText='width:100%;box-sizing:border-box;padding:5px 6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0'});
@@ -323,13 +324,15 @@ function openAdmin(){
   const pbar=E('div');pbar.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px';PV.appendChild(pbar);
   pbar.appendChild(E('b',AK('메인 페이지 미리보기'))).style.marginRight='auto';
   const devB={};[['pc','PC'],['mo',AK('휴대폰')]].forEach(([k,n])=>{const b=E('button',n);b.type='button';b.className='btn';b.style.cssText=bs;b.onclick=()=>{dev=k;draw()};devB[k]=b;pbar.appendChild(b)});
-  PV.appendChild(E('p',AK('카드를 끌어서 자리를 옮기고(휴대폰·패드는 길게 누른 뒤 끌기), 카드를 누르면 아래에서 크기·비율·사진·가격·숨기기를 바꿀 수 있어요. 「저장」을 눌러야 메인 페이지에 반영돼요.'))).className='st';
+  PV.appendChild(E('p',AK('카드를 끌어서 자리를 옮기고(휴대폰·패드는 길게 누른 뒤 끌기), 카드를 누르면 오른쪽(좁은 화면에서는 아래)에서 크기·비율·사진·가격·숨기기를 바꿀 수 있어요. 「저장」을 눌러야 메인 페이지에 반영돼요.'))).className='st';
   const outer=E('div');outer.style.cssText='position:relative;border:1px solid var(--line);background:#fff;padding:14px;overflow:hidden';PV.appendChild(outer);
   const holder=E('div');holder.style.cssText='position:relative;margin:0 auto';outer.appendChild(holder);
   const pg=E('div');pg.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;display:grid;grid-auto-flow:row dense;align-content:start;font-family:var(--mono)';holder.appendChild(pg);
   const tray=E('div');tray.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:12px';PV.appendChild(tray);
   const ed=E('div');ed.style.cssText='margin:10px 0 0;padding:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:13px';PV.appendChild(ed);
   const pmsg=E('p');pmsg.className='st';PV.appendChild(pmsg);
+  /* 왼쪽: 메인 페이지 미리보기 · 오른쪽: 고른 카드 설정(위)과 만들기 버튼 목록(아래) */
+  const two=E('div');two.className='mkTwo';X.insertBefore(two,PV);const rc=E('div');rc.className='mkR';two.append(PV,rc);rc.append(ed,list);
   function drawPrev(){
    Object.keys(devB).forEach(k=>devB[k].setAttribute('aria-pressed',String(dev===k)));
    const mo=dev==='mo',GW=mo?362:968,cols=mo?2:3;
