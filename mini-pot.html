@@ -599,6 +599,7 @@ async function slopeBlock(){if(!profBad().any)return false;const t=Tr('빨갛게
 $('spreadBtn').addEventListener('click',()=>{if(!(stage==='body'&&custom))return;push();
  if(WHEEL&&WF)spreadWF();else spreadProf();
  sync();msg(printBad()?Tr('많이 고쳤지만 아직 빨간 곳이 남았어요. 한 번 더 눌러 주세요.','Mostly fixed. Press once more for the rest.'):Tr('튀어나온 크기는 그대로 두고 넓게 퍼뜨렸어요.','Spread out — the bumps keep their size.'))});
+function keep50(r){r=r.slice();for(let k=0;k<10&&profBadR(r).seg.length;k++)limit1D(r);return r}
 function limit1D(r){const dy=S.H/(N-1);for(let it=0;it<14;it++)for(let j=0;j<N-1;j++){const d=r[j+1]-r[j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h}}return r}
 /* 시문·출요 단계: 각 각도마다 입구·굽을 둥글게 깎은 옆선을 만들어 두고(캐시), 배수구멍을 뚫는다 */
 let WRC=null;
@@ -751,6 +752,7 @@ function draw(){
 function setMM(rmm,H){
  const L=LIM[cat];
  S.H=clamp(Math.round(H),L.H[0],L.H[1]);
+ if(!WHEEL)rmm=keep50(rmm); /* 대칭 성형: 이웃한 점끼리 50°보다 가파르지 않게 */
  const mx=Math.max(...rmm);
  S.W=clamp(Math.ceil(mx*2),L.W[0],L.W[1]);
  const hw=S.W/2;
@@ -832,6 +834,7 @@ function sync(){
  $('tag2').textContent=Tr('형태잡기 · 틀 최대 ','Form · frame max ')+L.W[1]+'×'+L.H[1]+'mm';
  ['H','W'].forEach(k=>{const el=$('s_'+k);el.min=L[k][0];el.max=L[k][1];S[k]=clamp(S[k],L[k][0],L[k][1])});
  S.wall=clamp(S.wall,2,5);S.floor=clamp(S.floor,2,5);
+ if(!WHEEL&&S.prof.length&&!blank){const hw=S.W/2,r=S.prof.map(v=>v*hw);if(profBadR(r).seg.length)S.prof=keep50(r).map(v=>Math.min(1,v/hw))} /* 높이를 낮춰서 가팔라져도 50° 안으로 */
  const W0=S.W,Wl0=S.wall;let wmin=L.W[0];
  if(S.prof.length){
     if(ok(L.W[1],S.wall)){let lo=L.W[0],hi=L.W[1];while(lo<hi){const m=(lo+hi)>>1;if(ok(m,S.wall))hi=m;else lo=m+1}wmin=lo}
