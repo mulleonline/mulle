@@ -272,8 +272,9 @@ const LIM={pot:{H:[30,70],W:[30,70]},vase:{H:[40,95],W:[20,40]},tray:{H:[10,30],
 let RNREADY=false;
 const S={prof:[],H:120,W:90,wall:4,floor:6,hole:0,holes:1,rim:.8,foot:1.5,shape:'round',corner:6,ex:0,ez:0}; /* ex·ez: 가로·세로로 늘린 길이의 절반(mm) → 가로 X=W+2ex, 세로 Y=W+2ez. rim·foot: 구연부·굽 라운딩 반지름(mm) */
 const hist=[];
-let TEX={k:'none',sz:1};const DEPT=.8; /* 표면 질감: 종류(none·hammer·grid·dot·stone), 크기(0 작게 · 1 중간 · 2 크게) */
-const texWall=()=>2.5+(TEX.k!=='none'&&TEX.k!=='dot'&&typeof stage!=='undefined'&&stage!=='body'?DEPT:0); /* 파낸 질감: 안쪽 벽을 0.8mm 더 들여서 홈 바닥에서도 벽 2.5mm 유지 */
+let TEX={k:'none',sz:1}; /* 표면 질감: 종류(none·hammer·grid·dot·stone), 크기(0·1·2) */
+const texDepth=k=>({hammer:.8,grid:.6,stone:.8,dot:.6})[k]||0; /* 파내는 깊이 · 도트 높이(mm) — 크기와 상관없이 같아요 */
+const texWall=()=>2.5+(TEX.k!=='none'&&TEX.k!=='dot'&&typeof stage!=='undefined'&&stage!=='body'?texDepth(TEX.k):0); /* 파낸 질감: 안쪽 벽을 파낸 깊이만큼 더 들여서 홈 바닥에서도 벽 2.5mm 유지 */
 let forceDraw=false,hit=false,blank=false;
 const lin=f=>Array.from({length:N},(_,i)=>f(i/(N-1)));
 /* 밥그릇: 바닥에서 50°로 출발해 위로 갈수록 곧게 서는 곡선 (3D 프린팅에서 처지지 않게 모든 곳이 50° 이하) */
@@ -397,13 +398,14 @@ const flipG=g=>{const ix=g.index;for(let i=0;i<ix.count;i+=3){const t=ix.getX(i+
    바깥 벽을 촘촘한 격자로 다시 만들어 질감을 새겨요. 파내는 질감은 0.8mm 깊이로 파고, 안쪽 벽을 0.8mm 더 들여서 홈 바닥에서도 벽 2.5mm를 지켜요.
    도트는 튀어나와요. 입구·굽 라운딩 쪽으로는 자연스럽게 사라지고, 장식을 놓은 자리는 평평하게 비워 둬요. */
 const TEXK=[['none','없음','None'],['hammer','망치 자국','Hammered'],['grid','격자','Grid'],['dot','도트','Dots'],['stone','돌 표면','Stone']];
-const TEXSZ={hammer:[7,10,14],grid:[6,9,12],dot:[4.5,6,8],stone:[3,4,6]},DOTH=[.6,.8,1];let TEXSTEP=.45; /* 화면용 격자 간격(mm). 출력 파일은 0.7mm로 조금 성기게 (파일이 가벼워져요) */
+const TEXSZN=k=>k==='stone'?[['거칠게','Rough'],['보통','Medium'],['부드럽게','Soft']]:[['작게','Small'],['중간','Medium'],['크게','Large']];
+const TEXSZ={hammer:[7,10,14],grid:[6,9,12],dot:[4.5,6,8],stone:[3,4,6]};let TEXSTEP=.45; /* 화면용 격자 간격(mm). 출력 파일은 0.7mm로 조금 성기게 (파일이 가벼워져요) */
 const tfr=x=>x-Math.floor(x),tsm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const thash=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
 const tgroove=(x,w)=>{const q=Math.min(tfr(x),1-tfr(x))*2;return tsm(0,w,q)}; /* 0 = 홈 가운데, 1 = 면 */
 function tnoise(x,y,P){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,w=k=>P?((k%P)+P)%P:k,a=thash(w(i),j),b=thash(w(i+1),j),c=thash(w(i),j+1),d=thash(w(i+1),j+1),su=u*u*(3-2*u),sv=v*v*(3-2*v);return a+(b-a)*su+(c-a)*sv+(a-b-c+d)*su*sv}
 /* 질감 함수: u = 둘레 비율(0~1), t = 질감 띠 아래 끝에서 잰 옆선 길이(mm), L = 띠 길이. 결과 v: 1 = 원래 면, 0 = 홈 바닥 (도트는 1 = 점 꼭대기, id = 점 번호) */
-function texFn(k,c,Cmax,L){
+function texFn(k,c,Cmax,L,sz){
  const NS=cc=>Math.max(3,Math.round(Cmax/cc)),soft=(u,t)=>{const e=Math.min(t,L-t),w=1.2+3.2*tnoise(u*40,e*.3+7);return tsm(.6,.6+w,e)};
  if(k==='hammer'){const n=NS(c);return(u,t)=>{const gx=u*n,gy=t/c;let m=9;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const ix=Math.floor(gx)+i,iy=Math.floor(gy)+j,wx=((ix%n)+n)%n,px=ix+.2+.6*thash(wx,iy),py=iy+.2+.6*thash(iy,wx+7),dd=Math.hypot(gx-px,gy-py)/(.55+.15*thash(wx+3,iy));m=Math.min(m,dd)}return{v:1-(1-Math.min(1,m*m))*soft(u,t)}}}
  if(k==='grid'){const n=NS(c),M=1.2,nn=Math.max(1,Math.floor((L-2*Math.max(M,.6*c))/c)),y0=(L-nn*c)/2,y1=y0+nn*c;
@@ -413,7 +415,7 @@ function texFn(k,c,Cmax,L){
    return{v:Math.min(1-(1-tgroove(u*n,.3*(.55+.45*kk)))*kk,hg)}}}
  if(k==='dot'){const M0=1,band=L-2*M0-c,gap=c*2,rows=Math.max(1,Math.floor(Math.max(0,band)/(gap*.87))+1),dy0=rows>1?band/(rows-1):0,n=NS(gap);
   return(u,t)=>{let best=0,id=-1;const ry=(t-M0-c/2)/(dy0||1);for(let r=Math.floor(ry);r<=Math.floor(ry)+1;r++){if(r<0||r>=rows)continue;const cy=M0+c/2+r*dy0,off=r%2?.5:0,x=u*n-off,ix=Math.round(x),dx=(x-ix)*gap,d=Math.hypot(dx,t-cy),v=1-tsm(c*.32,c*.5,d);if(v>best){best=v;id=r*n+((ix%n)+n)%n}}return{v:best,id}}}
- if(k==='stone'){const n=NS(c);return(u,t)=>{let v=0,a=.55,fq=1;for(let o=0;o<4;o++){v+=a*tnoise(u*n*fq,t/c*fq,n*fq);a*=.5;fq*=2}return{v:1-(1-Math.min(1,Math.max(0,v*.95)))*soft(u,t)}}}
+ if(k==='stone'){const n=NS(c),oc=sz===2?3:4;return(u,t)=>{let v=0,a=.55,fq=1;for(let o=0;o<oc;o++){v+=a*tnoise(u*n*fq,t/c*fq,n*fq);a*=.5;fq*=2}return{v:1-(1-Math.min(1,Math.max(0,v*.95)))*soft(u,t)}}}
  return null}
 let TEXG=null; /* 마지막으로 만든 질감 격자 (장식 자리 찾기용) */
 const texOn=()=>TEX.k!=='none'&&TEXSZ[TEX.k]&&(stage==='texture'||stage==='decorate'||stage==='result'||stage==='view');
@@ -453,7 +455,7 @@ function texApply(rd){
  /* 5) 장식 자리 (평평하게 비워 둘 곳) */
  TEXG={NT,KT,P0,T,L};const flat=texMask();
  /* 6) 질감 새기기 */
- const c=TEXSZ[TEX.k][TEX.sz],fn=texFn(TEX.k,c,per,L),dot=TEX.k==='dot',amp=dot?DOTH[TEX.sz]:DEPT,P=new Float32Array(NT*KT*3);
+ const c=TEXSZ[TEX.k][TEX.sz],fn=texFn(TEX.k,c,per,L,TEX.sz),dot=TEX.k==='dot',amp=texDepth(TEX.k),P=new Float32Array(NT*KT*3);
  let kill=null;if(dot&&flat){kill=new Set();for(let i=0;i<NT*KT;i++)if(flat[i]){const t=T[i];if(t<0||t>L)continue;const q=fn(Uc[i],t);if(q.id>=0&&q.v>0)kill.add(q.id)}}
  for(let i=0;i<NT*KT;i++){const t=T[i],o=i*3;let d=0;
   if(t>0&&t<L){const q=fn(Uc[i],t);if(dot){if(q.id>=0&&!(kill&&kill.has(q.id)))d=amp*q.v}else d=-amp*(1-q.v)*(flat?1-flat[i]:1)}
@@ -479,10 +481,11 @@ function texMask(){
 function texUI(){const K=$('texKinds'),Z=$('texSizes');if(!K)return;
  if(!K.children.length){TEXK.forEach(([k,ko,en])=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;tx(b,ko,en);b.addEventListener('click',()=>setTex(k,TEX.sz));K.appendChild(b)});
   [['작게','Small'],['중간','Medium'],['크게','Large']].forEach(([ko,en],i)=>{const b=document.createElement('button');b.className='btn';b.dataset.i=i;tx(b,ko,en);b.addEventListener('click',()=>setTex(TEX.k,i));Z.appendChild(b)})}
- [...K.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===TEX.k)));[...Z.children].forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.i===TEX.sz));b.disabled=TEX.k==='none'});
+ [...K.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===TEX.k)));[...Z.children].forEach(b=>{const n=TEXSZN(TEX.k)[+b.dataset.i];tx(b,n[0],n[1]);b.setAttribute('aria-pressed',String(+b.dataset.i===TEX.sz));b.disabled=TEX.k==='none'});
  const c=TEXSZ[TEX.k];$('texNote').textContent=TEX.k==='none'?Tr('매끈한 면 그대로 만들어요.','Smooth surface, no texture.'):
-  TEX.k==='dot'?Tr('점 지름 '+c[TEX.sz]+'mm · 높이 '+DOTH[TEX.sz]+'mm로 튀어나와요. 장식과 겹치는 점은 빠져요.','Dots '+c[TEX.sz]+'mm wide, '+DOTH[TEX.sz]+'mm high. Dots under decorations are left out.'):
-  Tr((TEX.k==='hammer'?'자국 약 ':TEX.k==='grid'?'칸 ':'결 크기 ')+c[TEX.sz]+'mm · 0.8mm 깊이로 파내요. 장식을 놓은 자리는 평평하게 비워 둬요.',(TEX.k==='hammer'?'Marks about ':TEX.k==='grid'?'Cells ':'Grain ')+c[TEX.sz]+'mm · carved 0.8mm deep. Spots under decorations stay flat.')}
+  TEX.k==='dot'?Tr('점 지름 '+c[TEX.sz]+'mm · 높이 0.6mm로 튀어나와요 (크기와 상관없이 같은 높이). 장식과 겹치는 점은 빠져요.','Dots '+c[TEX.sz]+'mm wide, 0.6mm high (same height at every size). Dots under decorations are left out.'):
+  TEX.k==='stone'?Tr(['거칠게','보통','부드럽게'][TEX.sz]+' · '+texDepth('stone')+'mm 깊이로 파내요. 장식을 놓은 자리는 평평하게 비워 둬요.',['Rough','Medium','Soft'][TEX.sz]+' · carved '+texDepth('stone')+'mm deep. Spots under decorations stay flat.'):
+  Tr((TEX.k==='hammer'?'자국 약 ':'칸 ')+c[TEX.sz]+'mm · '+texDepth(TEX.k)+'mm 깊이로 파내요'+(TEX.k==='grid'?' (크기와 상관없이 같은 깊이)':'')+'. 장식을 놓은 자리는 평평하게 비워 둬요.',(TEX.k==='hammer'?'Marks about ':'Cells ')+c[TEX.sz]+'mm · carved '+texDepth(TEX.k)+'mm deep. Spots under decorations stay flat.')}
 function setTex(k,sz){if(!TEXSZ[k]&&k!=='none')return;TEX={k,sz:clamp(sz|0,0,2)};S.wall=texWall();build();texUI();renderPreview()}
 
 function build(){
@@ -527,10 +530,10 @@ function rAt(th,y){const R=WF.R,f=(((th/(2*Math.PI))%1)+1)%1*NA,a1=Math.floor(f)
  row=a=>{const o=(((a%NA)+NA)%NA)*N;return cr(R[o+jm],R[o+j1],R[o+j1+1],R[o+jp],tj)};
  return cr(row(a1-1),row(a1),row(a1+1),row(a1+2),ta)}
 /* 너무 가파르게(약 50도 이상) 꺾이지 않도록 이웃한 점들을 서로 끌어당겨 맞춘다 */
-const SLOPE=1.19;
+const SLOPE=1.19,SLOPE_IN=Math.tan(70*Math.PI/180); /* SLOPE: 위로 갈수록 바깥으로 벌어지는 기울기 한도(50°), SLOPE_IN: 안쪽으로 좁아지는 쪽은 70°까지 */
 function limitSlope(R){const dy=S.H/(N-1),dA=2*Math.PI/NA;
  for(let it=0;it<14;it++){
-  for(let a=0;a<NA;a++){const o=a*N;for(let j=0;j<N-1;j++){const d=R[o+j+1]-R[o+j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);R[o+j]+=h;R[o+j+1]-=h}}}
+  for(let a=0;a<NA;a++){const o=a*N;for(let j=0;j<N-1;j++){const d=R[o+j+1]-R[o+j],ex=d>0?d-SLOPE*dy:-d-SLOPE_IN*dy;if(ex>0){const h=ex/2*Math.sign(d);R[o+j]+=h;R[o+j+1]-=h}}}
   for(let a=0;a<NA;a++){const b=(a+1)%NA;for(let j=0;j<N;j++){const i=a*N+j,k=b*N+j,d=R[k]-R[i],L=SLOPE*.5*(R[i]+R[k])*dA,ex=Math.abs(d)-L;if(ex>0){const h=ex/2*Math.sign(d);R[i]+=h;R[k]-=h}}}}}
 /* 뾰족한 정도: 표면 곡률(1/mm)의 가장 큰 값. 높이 방향 단면과 둘레 방향 단면을 모두 잰다 (곡률 반지름이 작을수록 뾰족해서 출력하기 어려워요) */
 const SHARP_MAX=.55;
@@ -566,14 +569,14 @@ function sharpSpot(sp,show,bad){if(!show||!WF){spotM.visible=false;return}const 
 /* ---------- 3D 프린팅 검사 (받침 없이 출력): 수직에서 50°보다 더 누운 곳, 둥근 반지름이 약 1.8mm보다 날카로운 곳 ---------- */
 const TAN50=Math.tan(50.5*Math.PI/180);
 function profBadR(r){const dy=S.H/(N-1),seg=[],pts=[];
- for(let j=0;j<N-1;j++)if(Math.abs(r[j+1]-r[j])>TAN50*dy)seg.push(j);
+ for(let j=0;j<N-1;j++){const d=r[j+1]-r[j];if(d>TAN50*dy||-d>Math.tan(70.5*Math.PI/180)*dy)seg.push(j)} /* 바깥으로 벌어지는 곳 50°, 좁아지는 곳 70° */
  for(let j=1;j<N-1;j++){const g=(r[j+1]-r[j-1])/(2*dy),c=Math.abs(r[j+1]-2*r[j]+r[j-1])/(dy*dy)/Math.pow(1+g*g,1.5);if(c>SHARP_MAX)pts.push(j)}
  return{seg,pts,any:seg.length+pts.length>0}}
 function profBad(){if(!S.prof.length||blank||(WHEEL&&WF))return{seg:[],pts:[],any:false};const hw=S.W/2;return profBadR(S.prof.map(v=>v*hw))}
 const printBad=()=>stage==='body'&&custom&&(WHEEL&&WF?wSharp().k>SHARP_MAX:profBad().any);
 /* 튀어나온 곳·들어간 곳의 크기는 그대로 두고 위아래(비대칭 성형에서는 둘레 방향도)로 넓게 퍼뜨려서 50° 안으로 */
-const SPREAD_T=Math.tan(33*Math.PI/180),SPREAD_CAP=Math.tan(38*Math.PI/180); /* 퍼뜨린 곳은 38° 이하로 (원래 한도 50°보다 확실히 완만하게) */
-function capR(r,dy,m){for(let it=0;it<60;it++){let ch=false;for(let j=0;j<r.length-1;j++){if(!(m[j]||m[j+1]))continue;const d=r[j+1]-r[j],ex=Math.abs(d)-SPREAD_CAP*dy;if(ex>1e-4){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h;ch=true}}if(!ch)break}return r}
+const SPREAD_T=Math.tan(42*Math.PI/180),SPREAD_CAP=Math.tan(45*Math.PI/180); /* 퍼뜨린 곳: 바깥으로 벌어지는 쪽은 45° 이하로 (한도 50°보다 조금 여유 있게) */
+function capR(r,dy,m){for(let it=0;it<60;it++){let ch=false;for(let j=0;j<r.length-1;j++){if(!(m[j]||m[j+1]))continue;const d=r[j+1]-r[j],ex=d>0?d-SPREAD_CAP*dy:-d-SLOPE_IN*dy;if(ex>1e-4){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h;ch=true}}if(!ch)break}return r}
 function spreadProf(){const hw=S.W/2,H=S.H,dy=H/(N-1);let r=S.prof.map(v=>v*hw);
  const b=smooth(r,40),d=r.map((v,i)=>v-b[i]),up=d.map(v=>Math.max(v,0)),dn=d.map(v=>Math.max(-v,0));
  const cone=v=>v.map((_,i)=>{let m=v[i];for(let k=0;k<N;k++)if(v[k]>0)m=Math.max(m,v[k]-SPREAD_T*Math.abs(i-k)*dy);return Math.max(m,0)});
@@ -592,21 +595,21 @@ function spreadWF(){const R=WF.R,R0=WF0.R,dy=S.H/(N-1),d=new Float32Array(NA*N),
  const u=smoothWF(cone(1),1),w=smoothWF(cone(-1),1);let mu=0,mw=0,xu=0,xw=0;for(let i=0;i<d.length;i++){mu=Math.max(mu,d[i]);mw=Math.max(mw,-d[i]);xu=Math.max(xu,u[i]);xw=Math.max(xw,w[i])}
  const ku=xu>1e-6?mu/xu:1,kw=xw>1e-6?mw/xw:1,lo=minR(),hi=LIM[cat].W[1]/2;
  for(let i=0;i<d.length;i++)R[i]=clamp(R0[i]+u[i]*ku-w[i]*kw,lo,hi);
- /* 퍼뜨린 자리는 위아래로 38° 이하로 */
+ /* 퍼뜨린 자리: 바깥으로 벌어지는 쪽은 45° 이하로 */
  for(let a=0;a<NA;a++){const col=new Float32Array(N),m=new Array(N);for(let j=0;j<N;j++){col[j]=R[a*N+j]-R0[a*N+j];m[j]=u[a*N+j]>.05||w[a*N+j]>.05}
   const base=Array.from({length:N},(_,j)=>R0[a*N+j]),rr=Array.from({length:N},(_,j)=>base[j]+col[j]);capR(rr,dy,m);for(let j=0;j<N;j++)R[a*N+j]=clamp(rr[j],lo,hi)}
  limitSlope(R);
  for(let it=0;it<30&&wSharp().k>SHARP_MAX*.9;it++){smoothWF(R,1);limitSlope(R)}}
 function spreadUI(){const on=stage==='body'&&custom,bad=on&&printBad(),as=WHEEL&&WF;
  $('mtools3').hidden=!(on&&as);$('spread2').hidden=!(bad&&!as);$('spread3').hidden=!(bad&&as); /* 너무 기울거나 뾰족한 곳이 생겼을 때만 보여요 */
- const n=$('spreadNote');n.hidden=!bad;if(bad)n.textContent=Tr('빨갛게 표시된 곳은 받침 없이 출력하면 처지거나 날카로워서 만들기 어려워요. 「넓게 퍼뜨리기」를 누르면 튀어나온 크기는 그대로 두고 넓게 퍼뜨려 고쳐 줘요.','Red spots are too steep or too sharp to print. Press Spread out to widen them while keeping how far they stick out.')}
+ const n=$('spreadNote');n.hidden=!bad;if(bad)n.textContent=Tr('빨갛게 표시된 곳은 너무 날카롭거나, 위로 갈수록 바깥으로 너무 벌어져서(수직에서 50° 넘게) 서포터 없이 출력하면 처져요. 「넓게 퍼뜨리기」를 누르면 튀어나온 크기는 그대로 두고 넓게 퍼뜨려 고쳐 줘요.','Red spots are too steep or too sharp to print. Press Spread out to widen them while keeping how far they stick out.')}
 async function slopeBlock(){if(!profBad().any)return false;const t=Tr('빨갛게 표시된 곳이 있어서 다음 단계로 넘어갈 수 없어요.\n\n50°보다 많이 기운 곳이나 너무 뾰족한 곳은 출력할 때 처져요. 「넓게 퍼뜨리기」를 누르면 바로 고쳐져요.','Some spots are marked red, so you can\'t move on yet.\n\nSpots leaning more than 50° or too sharp will sag when printed. Press Spread out to fix them.');msg(t.split('\n')[0],1);await tell(t,Tr('확인','OK'));return true}
 $('smooth3').addEventListener('click',()=>{if(!(WHEEL&&WF&&stage==='body'))return;push();smoothWF(WF.R,2);limitSlope(WF.R);sync();msg(Tr('표면을 매끈하게 다듬었어요.','Surface smoothed.'))}); /* 비대칭 성형에서도 원하면 언제든 매끈하게 */
 ['spread2','spread3'].forEach(id=>$(id).addEventListener('click',()=>{if(!(stage==='body'&&custom))return;push();
  if(WHEEL&&WF)spreadWF();else spreadProf();
  sync();msg(printBad()?Tr('많이 고쳤지만 아직 빨간 곳이 남았어요. 한 번 더 눌러 주세요.','Mostly fixed. Press once more for the rest.'):Tr('튀어나온 크기는 그대로 두고 넓게 퍼뜨렸어요.','Spread out — the bumps keep their size.'))}));
 function keep50(r){r=r.slice();for(let k=0;k<10&&profBadR(r).seg.length;k++)limit1D(r);return r}
-function limit1D(r){const dy=S.H/(N-1);for(let it=0;it<14;it++)for(let j=0;j<N-1;j++){const d=r[j+1]-r[j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h}}return r}
+function limit1D(r){const dy=S.H/(N-1);for(let it=0;it<14;it++)for(let j=0;j<N-1;j++){const d=r[j+1]-r[j],ex=d>0?d-SLOPE*dy:-d-SLOPE_IN*dy;if(ex>0){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h}}return r}
 /* 시문·출요 단계: 각 각도마다 입구·굽을 둥글게 깎은 옆선을 만들어 두고(캐시), 배수구멍을 뚫는다 */
 let WRC=null;
 function wRoundProf(hi){
@@ -1701,7 +1704,7 @@ function orderText(f){
   '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(WHEEL&&WF?'비대칭 성형 (위에서 본 크기 '+wfBox().map(v=>Math.round(v)).join(' × ')+'mm)':'')+(WHEEL&&WF?'':isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형')+(isStretch()?(isSq()?' · 직사각형으로 늘림':' · 타원형으로 늘림(양 끝이 둥근 길쭉한 모양)'):''),(isStretch()?'- 가로(X) × 세로(Y): '+(maxD+2*S.ex)+' × '+(maxD+2*S.ez)+'mm':'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm'),'- 벽 두께: 2.5mm'+(S.wall>2.6?' (질감 홈 바닥 기준, 안쪽 벽은 '+S.wall.toFixed(1)+'mm)':''),'- 바닥 두께: '+S.floor+'mm',
   '- 배수구멍: '+(hi.hr>=.5?hi.n+'개 · 지름 '+Math.round(hi.hr*2)+'mm':'없음'),
   '- 구연부 라운딩: '+Math.min(S.rim,RD.rimMax).toFixed(1)+'mm / 굽 라운딩: '+Math.min(S.foot,RD.footMax).toFixed(1)+'mm','- 색상: '+cn,'- 표면 거칠기: '+rough+' / 100'+({42:' (무광)',33:' (유광)'}[rough]||''),
-  '- 표면 질감: '+(TEX.k==='none'?'없음':TEXK.find(x=>x[0]===TEX.k)[1]+' '+['작게','중간','크게'][TEX.sz]+' ('+TEXSZ[TEX.k][TEX.sz]+'mm'+(TEX.k==='dot'?' · 높이 '+DOTH[TEX.sz]+'mm':' · 깊이 0.8mm')+')'),
+  '- 표면 질감: '+(TEX.k==='none'?'없음':TEXK.find(x=>x[0]===TEX.k)[1]+' '+TEXSZN(TEX.k)[TEX.sz][0]+' ('+(TEX.k==='stone'?'결 ':'')+TEXSZ[TEX.k][TEX.sz]+'mm'+(TEX.k==='dot'?' · 높이 ':' · 깊이 ')+texDepth(TEX.k)+'mm)'),
   '- 장식(양각): '+(dn.length?dn.length+'개 — '+dn.join(', '):'없음'),'',
   '■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),'',
   ''].join('\n')}
