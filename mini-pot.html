@@ -384,7 +384,7 @@ function rounded(g,hi){
  }else innerP=inn.slice();
  return{outer,inner:innerP,cxB,cxT,cxI,yb,yt,rimMax,footMax}}
 const isSq=()=>S.shape==='sq';
-const exz=()=>cat==='pot'?[S.ex||0,S.ez||0]:[0,0];
+const exz=()=>[S.ex||0,S.ez||0];
 const isStretch=()=>{const e=exz();return e[0]>1e-6||e[1]>1e-6};
 const isRect=()=>S.shape==='sq'||isStretch(); /* 사각형이거나 가로·세로를 늘린 원형(양 끝이 둥근 길쭉한 모양)은 같은 '둥근 직사각형' 방식으로 만든다 */
 let SQK=10,SQ_N=44;const setSQ=()=>{SQK=S.shape==='sq'?10:18;SQ_N=4*(SQK+1)};
@@ -880,8 +880,8 @@ function sync(){
     if(ok(L.W[1],S.wall)){let lo=L.W[0],hi=L.W[1];while(lo<hi){const m=(lo+hi)>>1;if(ok(m,S.wall))hi=m;else lo=m+1}wmin=lo}
  }
  $('s_W').min=wmin;S.W=clamp(S.W,wmin,L.W[1]);
- {const mxv=L.W[1],lim=Math.max(0,(mxv-S.W)/2);S.ex=cat==='pot'?Math.round(clamp(+S.ex||0,0,lim)*2)/2:0;S.ez=cat==='pot'?Math.round(clamp(+S.ez||0,0,lim)*2)/2:0;
-  const potC=cat==='pot';['X','Y'].forEach(k=>{const el=$('s_'+k),v=S.W+2*(k==='X'?S.ex:S.ez);$('row_'+k).style.display=potC?'':'none';el.min=Math.ceil(wmin);el.max=mxv;el.value=v;$('o_'+k).textContent=v+'mm · '+Tr('범위 ','range ')+Math.ceil(wmin)+'~'+mxv+'mm'});
+ {const mxv=L.W[1],lim=Math.max(0,(mxv-S.W)/2);S.ex=Math.round(clamp(+S.ex||0,0,lim)*2)/2;S.ez=Math.round(clamp(+S.ez||0,0,lim)*2)/2;
+  const potC=true;['X','Y'].forEach(k=>{const el=$('s_'+k),v=S.W+2*(k==='X'?S.ex:S.ez);$('row_'+k).style.display=potC?'':'none';el.min=Math.ceil(wmin);el.max=mxv;el.value=v;$('o_'+k).textContent=v+'mm · '+Tr('범위 ','range ')+Math.ceil(wmin)+'~'+mxv+'mm'});
   $('s_W').parentElement.style.display=potC?'none':''}
  ['wall','floor'].forEach(k=>{$('s_'+k).parentElement.style.display='none'});
  if(WHEEL){S.ex=0;S.ez=0;['W','wall','floor'].forEach(k=>{$('s_'+k).parentElement.style.display='none'});$('row_X').style.display=$('row_Y').style.display='none'}
@@ -897,7 +897,7 @@ TV.style.cssText='position:absolute;inset:auto;top:8px;right:8px;left:auto;botto
 const tvSt=document.createElement('style');tvSt.textContent='@media (max-width:819px){#topv{display:none!important}}';document.head.appendChild(tvSt);
 function tvGeo(){const L=LIM[cat],sc=(TVW-44)/L.W[1],cx=TVW/2,cy=TVW/2-6,hm=Math.max(...G.out.map(q=>q[0]));return{L,sc,cx,cy,hx:hm+(S.ex||0),hz:hm+(S.ez||0)}}
 function drawTop(){
- const c=$('topv');if(!c||!c.offsetParent||!G.out||!G.out.length||cat!=='pot')return;
+ const c=$('topv');if(!c||!c.offsetParent||!G.out||!G.out.length)return;
  const dpr=Math.min(devicePixelRatio||1,2);if(c.width!==TVW*dpr||c.height!==TVW*dpr){c.width=TVW*dpr;c.height=TVW*dpr}
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,TVW,TVW);
  const{L,sc,cx,cy,hx,hz}=tvGeo(),INK=css('--ink'),ACC=css('--red'),MUT=css('--mute'),LN=css('--line'),mn=+$('s_X').min||L.W[0],mxv=L.W[1];
@@ -1928,7 +1928,7 @@ function wfPack(){
  return{wf:btoa(t),w0:WF0?{p:WF0.prof.map(rd3),W:WF0.W}:null}}
 function wfUnpack(d){
  try{if(typeof d.wf!=='string')return null;const t=atob(d.wf);if(t.length!==NA*N*2)return null;const b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);
-  const u=new Uint16Array(b.buffer),R=new Float32Array(NA*N),mx=LIM.pot.W[1]/2;for(let i=0;i<u.length;i++)R[i]=clamp(u[i]/50,MINI,mx);return R}catch(e){return null}}
+  const u=new Uint16Array(b.buffer),R=new Float32Array(NA*N),mx=LIM.pot.W[1]/2*Math.SQRT2; /* 가로·세로 상자 기준이라 모서리는 대각선까지 */for(let i=0;i<u.length;i++)R[i]=clamp(u[i]/50,MINI,mx);return R}catch(e){return null}}
 /* 보관함 사진: 화면 각도와 상관없이 항상 정면 살짝 위(15°)에서, 장식이 정면, 화분만(식물·흙·바닥판 제외) */
 function thumb(){
  try{const a=orderImages({Z:160,pit:.26,bg:'#fafafa',q:.8});if(a[0])return'data:image/jpeg;base64,'+a[0]}catch(e){}

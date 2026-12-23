@@ -6,7 +6,7 @@
    주소 형식: view.html#q=<base64url>  (예전 형식 view.html#d=… 도 view.html이 그대로 읽어요)
    ※ 표(KINDS·COLORS·KEYS·TYPES·TOPS)는 순서를 바꾸지 말고 뒤에만 붙여 주세요. 이미 찍어 둔 QR이 깨지지 않게요. */
 (function(){
-var VER=2,MAXD=15,GA=16,GH=12,NA=96,N=33;
+var VER=3,MAXD=15,CATS=['pot','vase','tray','bowl'],CUR0={pot:'pot1',vase:'vase1',tray:'tray1',bowl:'bowl1'},TEXS=['none','hammer','grid','dot','stone'],GA=16,GH=12,NA=96,N=33;
 var COLORS=['#f2efe6','#2b2724','#a6d9c3','#9cc8e6','#f3b6c4'],GLOSS=[1,1,0,0,0];
 var KINDS=['star','heart','circle','square','tri','dia','sun','cloud','flower','studs','studs1','text',
  'p_flower','p_excl','p_smile','p_heart','p_wing_l','p_wing','p_note','p_note2','p_cone'];
@@ -37,23 +37,27 @@ function rText(r){var f=r.b(),n=(f>>1)&3,c='';for(var i=0;i<n;i++)c+=String.from
 
 /* ---- 화분 (대칭 = 디자이너 / 비대칭 = 물레) ---- */
 function packPot(w,d){var S=d.S||{},wheel=d.mode==='wheel';
- w.b((S.H-30)*10);w.b((S.W-40)*10);
+ w.b(Math.max(0,CATS.indexOf(d.cat)));w.u16(S.H*100);w.u16(S.W*100); /* 버전 3: 종류와 높이·지름(꽂이형 95mm, 트레이 110mm까지) */
  /* 옆선 33점: 12비트(1/4095) — 8비트로 담으면 반짝이는 색에서 가로 줄무늬가 보여요 (버전 2) */
  var pb=bits(w);(S.prof||[]).slice(0,N).forEach(function(p){pb.put(Math.round(clamp(p,0,1)*4095),12)});pb.end();
  w.b(S.wall*50);w.b(S.floor*50);w.b(S.rim*25);w.b(S.foot*25);w.b(S.hole*6);w.b(S.holes);w.b(S.shape==='sq'?1:0);w.b(S.corner*10);w.b(S.ex*8);w.b(S.ez*8);
  wCol(w,d.color);
- if(wheel)packWF(w,d,S);
+ var tx=d.tex||{};w.b(Math.max(0,TEXS.indexOf(tx.k)));w.b(clamp(tx.sz||0,0,2));w.b((+d.rough||33)>37?1:0); /* 표면 질감 · 무광 */
+ if(wheel)packWF(w,d,S,64);
  var ds=(d.decos||[]).slice(0,MAXD);w.b(ds.length);
  ds.forEach(function(x){wKind(w,x.kind);if(x.kind==='text')wText(w,x);
-  w.b(((x.th%TAU)+TAU)%TAU/TAU*256);w.b(x.s0*3);w.b((x.size-4)*4);w.b((((x.ang%TAU)+TAU+Math.PI)%TAU)/TAU*256)});
+  w.b(((x.th%TAU)+TAU)%TAU/TAU*256);w.u16(x.s0*200);w.b((x.size-4)*4);w.b((((x.ang%TAU)+TAU+Math.PI)%TAU)/TAU*256);
+  w.b(x.fl?1:0);if(x.fl){w.u16((+x.fx+100)*100);w.u16((+x.fz+100)*100)}}); /* 트레이 안쪽 바닥 장식 */
  return (d.decos||[]).length>MAXD}
-function unpackPot(r,wheel,ver){var S={},i;
- S.H=30+r.b()/10;S.W=40+r.b()/10;S.prof=[];if(ver>=2){var pr=bitsR(r);for(i=0;i<N;i++)S.prof.push(pr.get(12)/4095)}else for(i=0;i<N;i++)S.prof.push(r.b()/250);
+function unpackPot(r,wheel,ver){var S={},i,cat='pot';
+ if(ver>=3){cat=CATS[r.b()]||'pot';S.H=r.u16()/100;S.W=r.u16()/100}else{S.H=30+r.b()/10;S.W=40+r.b()/10}S.prof=[];if(ver>=2){var pr=bitsR(r);for(i=0;i<N;i++)S.prof.push(pr.get(12)/4095)}else for(i=0;i<N;i++)S.prof.push(r.b()/250);
  S.wall=r.b()/50;S.floor=r.b()/50;S.rim=r.b()/25;S.foot=r.b()/25;S.hole=r.b()/6;S.holes=r.b();S.shape=r.b()?'sq':'round';S.corner=r.b()/10;S.ex=r.b()/8;S.ez=r.b()/8;
- var d={v:1,stage:'decorate',custom:true,cat:'pot',cur:'pot1',S:S,color:rCol(r),mode:wheel?'wheel':'designer',decos:[],base:{shape:'none'}}; /* 3D 보기에서는 바닥판 없이 */
- if(wheel)unpackWF(r,d,S);
+ var d={v:1,stage:'decorate',custom:true,cat:cat,cur:CUR0[cat],S:S,color:rCol(r),mode:wheel?'wheel':'designer',decos:[],base:{shape:'none'}}; /* 3D 보기에서는 바닥판 없이 */
+ if(ver>=3){d.tex={k:TEXS[r.b()]||'none',sz:r.b()};d.rough=r.b()?42:33}
+ if(wheel)unpackWF(r,d,S,ver);
  var n=r.b();for(i=0;i<n;i++){var k=rKind(r),x={kind:k,ch:'A',font:'serif'};if(k==='text'){var t=rText(r);x.ch=t.ch;x.font=t.font}
-  x.th=r.b()/256*TAU;x.s0=r.b()/3;x.size=4+r.b()/4;x.ang=r.b()/256*TAU-Math.PI;d.decos.push(x)}
+  x.th=r.b()/256*TAU;x.s0=ver>=3?r.u16()/200:r.b()/3;x.size=4+r.b()/4;x.ang=r.b()/256*TAU-Math.PI;
+  if(ver>=3&&r.b()&1){x.fl=1;x.fx=r.u16()/100-100;x.fz=r.u16()/100-100}d.decos.push(x)}
  return d}
 /* 비대칭 모양: 96방향 × 33높이 반지름 → 16방향 × 12높이로 줄여, 대칭 옆선과의 차이를 4비트(−7~+7)로 담아요 */
 function wfDecode(s){try{var t=atob(s),b=new Uint8Array(t.length);for(var i=0;i<t.length;i++)b[i]=t.charCodeAt(i);var u=new Uint16Array(b.buffer),R=new Float32Array(u.length);for(i=0;i<u.length;i++)R[i]=u[i]/50;return R}catch(e){return null}}
@@ -64,15 +68,15 @@ function base(S,j){return (S.prof[j]||0)*S.W/2}
 var FH=8,FK=5;
 function bits(w){var acc=0,nb=0;return {put:function(v,n){acc=(acc*Math.pow(2,n))+v;nb+=n;while(nb>=8){nb-=8;w.b(Math.floor(acc/Math.pow(2,nb))&255);acc=acc%Math.pow(2,nb)}},end:function(){if(nb){w.b((acc*Math.pow(2,8-nb))&255);acc=0;nb=0}}}}
 function bitsR(r){var acc=0,nb=0;return {get:function(n){while(nb<n){acc=acc*256+r.b();nb+=8}nb-=n;var v=Math.floor(acc/Math.pow(2,nb));acc=acc%Math.pow(2,nb);return v}}}
-function packWF(w,d,S){var Rf=typeof d.wf==='string'?wfDecode(d.wf):null;if(!Rf||Rf.length!==NA*N){w.b(0);return}
+function packWF(w,d,S,MR){MR=MR||32;var Rf=typeof d.wf==='string'?wfDecode(d.wf):null;if(!Rf||Rf.length!==NA*N){w.b(0);return}
  var a,j,k,mean=[];w.b(255);
- var bw=bits(w);for(j=0;j<N;j++){var m=0;for(a=0;a<NA;a++)m+=Rf[a*N+j];m/=NA;mean.push(m);bw.put(Math.round(clamp(m,0,32)/32*4095),12)}bw.end();
+ var bw=bits(w);for(j=0;j<N;j++){var m=0;for(a=0;a<NA;a++)m+=Rf[a*N+j];m/=NA;mean.push(m);bw.put(Math.round(clamp(m,0,MR)/MR*4095),12)}bw.end();
  var C=[],mx=0;
  for(var h=0;h<FH;h++){var jj=Math.round(h*(N-1)/(FH-1));for(k=1;k<=FK;k++){var cs=0,sn=0;for(a=0;a<NA;a++){var dv=Rf[a*N+jj]-mean[jj],t=k*a/NA*TAU;cs+=dv*Math.cos(t);sn+=dv*Math.sin(t)}cs*=2/NA;sn*=2/NA;C.push(cs,sn);mx=Math.max(mx,Math.abs(cs),Math.abs(sn))}}
  var sc=Math.min(255,Math.ceil(mx/31*100));w.b(sc);if(!sc)return;var st=sc/100,cb=bits(w);
  C.forEach(function(v){cb.put(Math.round(clamp(v/st,-31,31))+32,6)});cb.end()}
-function unpackWF(r,d,S){var sc=r.b();if(!sc)return;if(sc!==255)return unpackWF0(r,d,S,sc);
- var j,a,k,mean=[],br=bitsR(r);for(j=0;j<N;j++)mean.push(br.get(12)/4095*32);
+function unpackWF(r,d,S,ver){var sc=r.b();if(!sc)return;if(sc!==255)return unpackWF0(r,d,S,sc);
+ var MR=ver>=3?64:32,j,a,k,mean=[],br=bitsR(r);for(j=0;j<N;j++)mean.push(br.get(12)/4095*MR);
  var st=r.b()/100,C=[];
  if(st){var cr=bitsR(r);for(var q=0;q<FH*FK*2;q++)C.push((cr.get(6)-32)*st)}
  function cub(p0,p1,p2,p3,t){return p1+.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0)))}
@@ -80,7 +84,7 @@ function unpackWF(r,d,S){var sc=r.b();if(!sc)return;if(sc!==255)return unpackWF0
  var u=new Uint16Array(NA*N);
  for(j=0;j<N;j++){var co=null;
   if(C.length){var fh=j*(FH-1)/(N-1),h0=Math.min(FH-2,Math.floor(fh)),t=fh-h0,r0=row(h0-1),r1=row(h0),r2=row(h0+1),r3=row(h0+2);co=r1.map(function(_,i){return cub(r0[i],r1[i],r2[i],r3[i],t)})}
-  for(a=0;a<NA;a++){var v=mean[j];if(co)for(k=1;k<=FK;k++){var th=k*a/NA*TAU;v+=co[2*k-2]*Math.cos(th)+co[2*k-1]*Math.sin(th)}u[a*N+j]=Math.round(clamp(v,3,30)*50)}}
+  for(a=0;a<NA;a++){var v=mean[j];if(co)for(k=1;k<=FK;k++){var th=k*a/NA*TAU;v+=co[2*k-2]*Math.cos(th)+co[2*k-1]*Math.sin(th)}u[a*N+j]=Math.round(clamp(v,3,MR>32?60:30)*50)}}
  var b=new Uint8Array(u.buffer),s='';for(var q=0;q<b.length;q++)s+=String.fromCharCode(b[q]);d.wf=btoa(s);d.w0=null}
 /* 예전 방식(16방향×12높이 격자, 4비트) 읽기 — 이미 찍어 둔 QR용 */
 function unpackWF0(r,d,S,sc){var st=sc/20,G=[];
