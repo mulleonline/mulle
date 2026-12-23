@@ -84,6 +84,7 @@ input[type=range]:disabled{opacity:.4}
 .ovl{position:absolute;right:10px;top:42px;z-index:3}
 .vtools{position:absolute;right:10px;top:6px;z-index:3;display:flex;gap:6px;align-items:center}
 .vtools .btn{min-height:34px;padding:0 14px;font-size:12px}
+#shapeBtn,#basePop{display:none!important}
 .mkSeg{display:flex;align-items:center;gap:3px}.mkSeg .mkL{font-size:12px;color:var(--mute);margin-right:3px}.vtools .mkSeg .btn{min-width:34px;padding:0 8px}
 .vtools #capBtn{min-height:34px;padding:0 14px;font-size:12px}
 .shapeBtn{width:28px;height:28px;min-height:28px!important;padding:0!important;background:var(--plate,#bdbdbd)!important;border:1px solid #2b2b2b!important;border-radius:50%!important}
@@ -215,7 +216,7 @@ ap();pk.hidden=false})();
 </header>
 <main>
 <section class="stage grid" id="e2" aria-label="Form editor"><canvas id="c2"></canvas><span class="tag" id="tag2">Form</span><div class="mtools" id="mtools"><button class="btn" id="fresh2">Freehand</button><span style="display:flex;gap:6px"><button class="btn primary" id="spread2" data-ko="완만하게" data-en="Ease slope" hidden>Ease slope</button><button class="btn" id="smooth2">Smooth</button></span></div><p class="hint" id="msg" role="status"></p></section>
-<section class="stage grid" id="v3" aria-label="3D preview"><div class="vtools"><button class="btn shapeBtn" id="shapeBtn" aria-label="Base plate" title="Base plate" aria-haspopup="true"></button><span class="mkSeg" role="group" aria-label="Wheel marks"><span class="mkL" data-ko="밑금" data-en="Marks">Marks</span><button class="btn" data-mk="1" aria-pressed="true">1</button><button class="btn" data-mk="4" aria-pressed="false">4</button><button class="btn" data-mk="8" aria-pressed="false">8</button></span><button class="btn" id="spinBtn" aria-pressed="false" hidden>Spin</button><button class="btn" id="capBtn" hidden>Capture</button></div>
+<section class="stage grid" id="v3" aria-label="3D preview"><div class="vtools"><button class="btn shapeBtn" id="shapeBtn" aria-label="Base plate" title="Base plate" aria-haspopup="true" hidden></button><span class="mkSeg" role="group" aria-label="Wheel marks"><span class="mkL" data-ko="밑금" data-en="Marks">Marks</span><button class="btn" data-mk="1" aria-pressed="true">1</button><button class="btn" data-mk="4" aria-pressed="false">4</button><button class="btn" data-mk="8" aria-pressed="false">8</button></span><button class="btn" id="spinBtn" aria-pressed="false" hidden>Spin</button><button class="btn" id="capBtn" hidden>Capture</button></div>
 <div class="pop" id="basePop" hidden><div class="pl">Base shape</div><div class="prow" id="baseShapes"><button class="pc" data-s="round" style="border-radius:50%" aria-label="Round" title="Round"></button><button class="pc" data-s="square" aria-label="Square" title="Square"></button><button class="pc" data-s="none" aria-label="None" title="None"></button></div><div class="pl" hidden>Base color</div><div class="prow" id="baseSw" hidden></div></div><span class="tag">3D view · Drag to rotate · Scroll or pinch to zoom</span><button class="btn primary ovl" id="placeBtn" hidden>Place here</button><div class="mtools" id="mtools3" hidden><span></span><span style="display:flex;gap:6px"><button class="btn primary" id="spread3" data-ko="완만하게" data-en="Ease slope" hidden>Ease slope</button><button class="btn" id="smooth3" data-ko="매끈하게" data-en="Smooth">Smooth</button></span></div><div id="v3c"></div><p class="hint" id="sum"></p></section>
 <section class="panel">
 <div>
@@ -1932,7 +1933,7 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
   else{WF=null;WF0=null;wph=1}}
  if(hexOk(d.color))setColor(String(d.color).toLowerCase()==='#f2b5a7'?'#f3b6c4':d.color); /* 예전 피치 핑크 → 새 피치 핑크 */
  setRough(num(d.rough,10,90,33)>37?42:33);
- if(d.base){if(['round','square','none'].includes(d.base.shape))baseShape=d.base.shape;baseUI()}
+ if(d.base){baseShape='round';baseUI()}
  const r=d.res||{};
  if(['fine','gravel','water','none'].includes(r.soil))soilKind=r.soil;
  if(['basil','succ','pep','till','flower','none'].includes(r.plant))plantKind=r.plant;
