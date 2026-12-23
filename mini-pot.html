@@ -668,7 +668,25 @@ function wheelMesh(){
  const mo=new THREE.Mesh(mk(IO),mat);grp.add(mo);outerMesh=mo;grp.add(new THREE.Mesh(mk(IR),mat));
 }
 let yaw=.6,pitch=.35,zoom=1,extraH=0,spin=false,lastT=0;const ptrs=new Map();
-let clay=null,wheelMark=null,MARKS=1,markN=0,lastDt=0,wBody=false;
+let clay=null,wheelMark=null,MARKS=1,markN=0,oneM=null,oneSig='',oneHid=[],lastDt=0,wBody=false;
+/* 미리보기에서는 몸체+장식을 메쉬 하나로 합쳐 보여 준다 (원본 메쉬는 숨겨 두고, 다른 단계로 가면 다시 보이게) */
+function oneMesh(){
+ let on;try{on=stage==='result'}catch(e){return}
+ const src=on?[...grp.children,...placedGrp.children].filter(m=>m.isMesh&&(m.material===mat||m.material===dmat)&&m.geometry&&m.geometry.attributes.position):[];
+ const sig=on?src.map(m=>m.geometry.uuid).join(','):'';
+ if(sig===oneSig){if(on)src.forEach(m=>{if(m.visible){m.visible=false;oneHid.push(m)}});return}
+ oneSig=sig;oneHid.forEach(m=>m.visible=true);oneHid=[];
+ if(oneM){oneM.geometry.dispose();pot.remove(oneM);oneM=null}
+ if(!on||!src.length)return;
+ pot.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(pot.matrixWorld).invert(),M4=new THREE.Matrix4(),N3=new THREE.Matrix3();
+ let tot=0;const parts=src.map(m=>{let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry;if(!g.attributes.normal){if(g===m.geometry)g=g.clone();g.computeVertexNormals()}tot+=g.attributes.position.count;return[m,g]});
+ const Pz=new Float32Array(tot*3),Nz=new Float32Array(tot*3),v=new THREE.Vector3();let o=0;
+ parts.forEach(([m,g])=>{M4.multiplyMatrices(inv,m.matrixWorld);N3.getNormalMatrix(M4);const pa=g.attributes.position,na=g.attributes.normal;
+  for(let i=0;i<pa.count;i++,o++){v.fromBufferAttribute(pa,i).applyMatrix4(M4);Pz[o*3]=v.x;Pz[o*3+1]=v.y;Pz[o*3+2]=v.z;v.fromBufferAttribute(na,i).applyMatrix3(N3).normalize();Nz[o*3]=v.x;Nz[o*3+1]=v.y;Nz[o*3+2]=v.z}
+  if(g!==m.geometry)g.dispose()});
+ const G1=new THREE.BufferGeometry();G1.setAttribute('position',new THREE.BufferAttribute(Pz,3));G1.setAttribute('normal',new THREE.BufferAttribute(Nz,3));G1.computeBoundingSphere();
+ oneM=new THREE.Mesh(G1,mat);oneM.userData.one=1;pot.add(oneM);
+ src.forEach(m=>{if(m.visible){m.visible=false;oneHid.push(m)}})}
 /* 포인터가 가리키는 점을 '축을 지나 카메라를 향한 면(z=0)'에 옮긴 좌표: x=반지름 방향, y=높이 */
 const mpl=new THREE.Plane(new THREE.Vector3(0,0,1),0),mpv=new THREE.Vector3();
 function meridianPt(e){if(!R)return null;const b=R.domElement.getBoundingClientRect();ndc.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1);cam.updateMatrixWorld(true);rc.setFromCamera(ndc,cam);return rc.ray.intersectPlane(mpl,mpv)?{x:mpv.x,y:mpv.y}:null}
@@ -712,6 +730,7 @@ if(R){
    if(markN!==MARKS){while(wheelMark.children.length)wheelMark.remove(wheelMark.children[0]);for(let k=0;k<MARKS;k++){const q=new THREE.Mesh(wheelMark.userData.g,wheelMark.userData.m);wheelMark.add(q)}markN=MARKS}
    const mr=Math.max(70,S.W/2+18)-9;wheelMark.children.forEach((q,k)=>{const a=2*Math.PI*k/MARKS;q.position.set(mr*Math.cos(a),.45,-mr*Math.sin(a));q.rotation.y=a});
    wheelMark.visible=(WHEEL?wBody:true)&&baseShape!=='none'}
+  oneMesh();
   pot.rotation.y=yaw;
   const t=.6306,TH=S.H+extraH,d=Math.max(TH*1.6/t,(S.W+2*Math.max(S.ex||0,S.ez||0)+40)*1.2/(t*cam.aspect))*zoom*(baseShape==='square'?1.2:1);
   cam.position.set(0,TH/2+Math.sin(pitch)*d,Math.cos(pitch)*d);cam.lookAt(0,TH/2,0);
