@@ -179,6 +179,7 @@ header .lang button{color:#6f6f6f}header .lang button[aria-pressed="true"]{color
 #saveBtn{background:var(--acc);color:#111;border-color:transparent}
 .sw{border-radius:50%}
 .shapeBtn{border-color:transparent!important}
+@media (max-width:819px){#spreadNote{display:none!important}}
 #navBox{display:flex;flex-direction:column;gap:8px;position:sticky;bottom:0;background:var(--panel);padding:10px 0 2px;z-index:2;order:99}
 #navBox>.btn{position:static!important;width:100%;min-height:40px;right:auto;bottom:auto;box-shadow:none;font-size:13px;letter-spacing:.05em}
 #navBox>.btn[hidden]{display:none}
@@ -199,7 +200,7 @@ main:not(.deco) .panel>#navBox{display:flex}
 <div id="pick" hidden><a class="home" href="index.html">Mulle!</a><div class="pl" role="group" aria-label="Language"><button type="button" data-l="ko" aria-pressed="false">KO</button><button type="button" data-l="en" aria-pressed="true">EN</button></div><button class="go" id="pkW" type="button">Asymmetric pot</button><button class="go alt" id="pkD" type="button">Symmetric pot</button></div>
 <script>
 /* 첫 화면(Make) 다음 단계: 물레 돌리기 / 디자이너 모드 고르기. 주소에 mode가 없으면 보여 준다 */
-(function(){var q=new URLSearchParams(location.search);if(q.get('mode')||q.has('admin'))return;
+(function(){var q=new URLSearchParams(location.search);return; /* 비대칭·대칭 화분을 하나로 합쳐서, 처음에 고르는 화면은 쓰지 않아요 */
 var pk=document.getElementById('pick'),T={ko:{pkW:'비대칭 화분',pkD:'대칭 화분'},en:{pkW:'Asymmetric pot',pkD:'Symmetric pot'}},L='en';try{if(localStorage.getItem('lang')==='ko')L='ko'}catch(e){}
 function ap(){document.documentElement.lang=L;for(var k in T[L])document.getElementById(k).textContent=T[L][k];var b=pk.querySelectorAll('.pl button');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',String(b[i].getAttribute('data-l')===L))}
 var b=pk.querySelectorAll('.pl button');for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){L=this.getAttribute('data-l');try{localStorage.setItem('lang',L)}catch(e){}ap()});
@@ -219,6 +220,7 @@ ap();pk.hidden=false})();
 <div>
 <div id="bodyA" hidden><h2 id="smpH" hidden></h2></div>
 <div id="resA" hidden><div id="soilBox"><h2>Filling</h2><div class="pre" id="soilPick"></div></div><div id="plantBox"><h2>Plant</h2><div class="pre" id="plantPick"></div><div class="pre" style="margin-top:10px"><button class="btn" id="reroll">Shuffle</button></div></div></div>
+<div id="texBox" hidden><h2 data-ko="표면 질감" data-en="Surface texture">Surface texture</h2><div class="pre" id="texKinds"></div><div class="gl" data-ko="크기" data-en="Size" style="margin-top:12px">Size</div><div class="pre" id="texSizes"></div><p class="note" id="texNote"></p></div>
 <div id="decoA" hidden><h2 id="decoH">Decoration</h2><div id="dialRow"><canvas id="shp" aria-label="Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="355"></canvas><div id="sizeBox"><div id="dsl"></div></div></div><div class="pre" id="tools" role="group" aria-label="Decor tools" style="margin-bottom:10px"></div>
 <div id="placeTools"><div class="sub" id="ptTitle">Shape (embossed) · Turn the dial to rotate</div><div class="shrow"><div class="pre" id="shapes"></div><div id="patPick" hidden style="flex:1;min-width:200px"><div class="pre" id="pats"></div></div><div id="textPick" hidden style="flex:1;min-width:200px"><div class="pre" id="lfont" style="margin-bottom:6px"></div><div class="pre" id="lcase" style="margin-bottom:6px"></div><div class="lgrid" id="lgrid"></div><div id="hanBox" hidden style="max-width:340px"><input class="hanq" id="hanQ" type="search" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="lgrid" id="hanRes"></div><p class="note" id="nHan" aria-live="polite"></p></div></div></div>
 </div>
@@ -239,7 +241,7 @@ ap();pk.hidden=false})();
 <div id="simpleBox" hidden><button class="btn primary" id="customBtn">Start shaping</button><p class="note">Freely change the shape and dimensions.</p></div>
 <div id="holeBox" hidden><h2>Drain holes <span id="holeN"></span></h2><div class="pre"><button class="btn" id="holeAdd">+ Add hole</button><button class="btn" id="holeDel">− Remove hole</button></div><div class="row" id="holeSzRow" style="margin-top:10px"><label for="s_holeSz">Hole diameter<output id="o_holeSz"></output></label><input id="s_holeSz" type="range" min="3" max="20" step="1"></div><p class="note" id="holeNote"></p></div>
 </div>
-<div id="navBox"><button class="btn primary" id="goDeco">Next step</button><button class="btn" id="wRestart" data-ko="다시 만들기" data-en="Start over" hidden>Start over</button><button class="btn primary" id="goResult" hidden>Next step</button><button class="btn primary" id="orderBtn" hidden>Request to make</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button></div>
+<div id="navBox"><button class="btn" id="spreadBtn" data-ko="넓게 퍼뜨리기" data-en="Spread out" hidden>Spread out</button><p class="note" id="spreadNote" hidden style="margin:0"></p><button class="btn primary" id="goDeco">Next step</button><button class="btn" id="wRestart" data-ko="성형으로 돌아가기" data-en="Back to shaping" hidden>Back to shaping</button><button class="btn primary" id="goResult" hidden>Next step</button><button class="btn primary" id="orderBtn" hidden>Request to make</button><button class="btn" id="backBody" hidden>Back to Shaping (resets decor)</button><button class="btn" id="backDeco" hidden>Back to Decorating</button></div>
 </section>
 </main>
 <div class="dlg" id="ord" role="dialog" aria-modal="true" hidden><div class="box" id="ordBox"></div></div>
@@ -253,7 +255,7 @@ let LANG='en';try{LANG=localStorage.getItem('lang')==='ko'?'ko':'en'}catch(e){}
 const Tr=(ko,en)=>LANG==='ko'?ko:en,tx=(el,ko,en)=>{el.dataset.ko=ko;el.dataset.en=en;el.textContent=Tr(ko,en);return el};
 const DK={"Square": "사각", "Round": "원형", "Top view": "위에서 본 모습", "Language": "언어", "Rounding": "마감 라운딩", "Drain holes": "배수구멍", "None": "없음", "Matte": "무광", "Glossy": "유광", "Reset to basics": "기본 화면으로", "Start shaping": "성형하기", "← Samples": "← 샘플로", "Freely change the shape and dimensions.": "형태와 치수를 자유롭게 바꿔 볼 수 있어요.", "Mulle!": "Mulle!", "Freehand": "직접 그리기", "Smooth": "매끈하게", "Undo": "되돌리기", "Next step": "다음 단계", "Back to Shaping (resets decor)": "성형으로 돌아가기 — 시문 초기화", "Back to Decorating": "시문으로 돌아가기", "Form editor": "형태잡기", "3D preview": "3D 미리보기", "3D view · Drag to rotate · Scroll or pinch to zoom": "3D 미리보기 · 드래그 회전, 휠·핀치 확대", "Place here": "여기에 놓기", "Capture": "캡처", "Request to make": "제작 요청하기", "Grid": "격자", "Background color": "배경색", "Base plate": "받침", "Base shape": "받침 모양", "Base color": "받침 색", "Samples": "화분 샘플", "Filling": "내부 채움", "Plant": "식물", "Decoration": "장식", "Shuffle": "다른 모양으로", "Decor tools": "장식 도구", "Shape (embossed) · Turn the dial to rotate": "장식 모양 (양각) · 각도는 동그란 손잡이를 돌려요", "Decoration preview. Turn the outer handle to set the angle (arrow keys: 5 degrees)": "장식 미리보기 — 바깥 동그란 손잡이를 돌려 각도 조절 (방향키로 5도씩)", "Green = can place. Red = overlaps or too close to an edge. Relief height is fixed at 1mm.": "초록색 미리보기는 놓을 수 있는 자리, 빨간색은 다른 장식과 겹치거나 가장자리라 놓을 수 없는 자리예요. 양각 높이는 1mm로 고정이에요.", "Hover a decoration to highlight it in orange. Click to erase. (Touch: tap it, then press Erase.)": "지우고 싶은 장식 위에 마우스를 올리면 주황색으로 표시돼요. 클릭하면 지워져요. (터치: 장식을 탭한 뒤 「지우기」)", "Dimensions (mm)": "치수 (mm)", "Adjust": "조절", "Plant size": "식물 크기", "Fill level": "채움 높이", "Plants are a simulation and may differ from real growth. Drag to rotate the pot.": "식물 모양은 시뮬레이션이라 실제 자라는 모습과 다를 수 있어요. 화분은 드래그해서 돌려 볼 수 있어요.", "Size": "크기", "Edge rounding": "마감 라운딩", "0 = sharp edge. Higher = rounder. Blocked if a placed decoration would fall in the rounded area.": "0이면 각진 모서리, 클수록 둥글어져요. 이미 놓은 장식이 라운딩 부분에 걸리게 되면 바뀌지 않아요.", "Color": "색상·재질", "Color applies to the body and decorations together.": "색상은 언제든 바꿀 수 있고, 몸체와 장식에 함께 적용돼요.", "+ Add hole": "+ 구멍 추가하기", "− Remove hole": "− 구멍 빼기", "Hole diameter": "구멍 지름", "Holes are cut into the base. Body shape is unchanged.": "바닥에 구멍이 뚫려요. 몸체의 형태는 그대로예요.", "Drain holes": "배수구멍", "Size": "크기", "My library": "내 보관함", "Spin": "돌리기", "Save": "저장하기", "Water": "물", "Flower": "꽃", "Stem length": "줄기 길이"};
 const MQ=matchMedia('(max-width:819px)'),ST=x=>MQ.matches||WHEEL?x.replace(/^\d\d \/ /,''):x;
-const WHEEL=new URLSearchParams(location.search).get('mode')==='wheel';
+let WHEEL=false; /* 비대칭 성형 단계(물레로 눌러 빚기)에 있으면 true — 예전에는 ?mode=wheel 주소로 나눴어요 */
 let BRUSH=4,hitMax=false;let wNote='',WF=null,WF0=null,wph=1; /* wph: 1=원형 빚기, 2=눌러서 비대칭 만들기 */ /* WF: 물레 모드의 비대칭 점토 {R: 각도(NA) x 높이(N) 바깥 반지름 mm} */
 const NA=96;
 const rtB=document.createElement('button');rtB.className='btn';rtB.id='retouch';rtB.hidden=true;tx(rtB,'다시 다듬기','Reshape');document.getElementById('v3').appendChild(rtB);
@@ -266,18 +268,28 @@ rtB.addEventListener('click',()=>{if(!(WHEEL&&wph===2&&WF&&WF0))return;push();WF
 const N=33,$=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const CORNER_OK=5; /* 사각 화분: 모서리 반지름이 이 값 이상이면 모서리에도 장식 가능 */
 const MINI=3; /* 안쪽 빈 공간의 최소 반지름(mm) */
-const LIM={pot:{H:[30,50],W:[40,60]}};
+const LIM={pot:{H:[30,70],W:[30,70]},vase:{H:[40,95],W:[20,40]},tray:{H:[10,30],W:[50,110]},bowl:{H:[10,30],W:[50,96]}}; /* 화분형(항아리 포함) 70×70 · 꽂이형 40×95 · 트레이 110×30 · 밥그릇 96×30 */
 let RNREADY=false;
 const S={prof:[],H:120,W:90,wall:4,floor:6,hole:0,holes:1,rim:.8,foot:1.5,shape:'round',corner:6,ex:0,ez:0}; /* ex·ez: 가로·세로로 늘린 길이의 절반(mm) → 가로 X=W+2ex, 세로 Y=W+2ez. rim·foot: 구연부·굽 라운딩 반지름(mm) */
 const hist=[];
+let TEX={k:'none',sz:1};const DEPT=.8; /* 표면 질감: 종류(none·hammer·grid·dot·stone), 크기(0 작게 · 1 중간 · 2 크게) */
+const texWall=()=>2.5+(TEX.k!=='none'&&TEX.k!=='dot'&&typeof stage!=='undefined'&&stage!=='body'?DEPT:0); /* 파낸 질감: 안쪽 벽을 0.8mm 더 들여서 홈 바닥에서도 벽 2.5mm 유지 */
 let forceDraw=false,hit=false,blank=false;
 const lin=f=>Array.from({length:N},(_,i)=>f(i/(N-1)));
+/* 밥그릇: 바닥에서 50°로 출발해 위로 갈수록 곧게 서는 곡선 (3D 프린팅에서 처지지 않게 모든 곳이 50° 이하) */
+const BOWLF=(()=>{const n=400,H=30,R=48,r=[0],ang=z=>Math.tan((8+42*Math.pow(1-z/H,.7))*Math.PI/180);for(let i=1;i<=n;i++){const z0=(i-1)/n*H,z1=i/n*H;r.push(r[i-1]+(ang(z0)+ang(z1))/2*(z1-z0))}const r0=R-r[n];return y=>{const t=clamp(y,0,1)*n,i=Math.min(n-1,Math.floor(t)),u=t-i;return(r0+r[i]+(r[i+1]-r[i])*u)/R}})();
 const PRE=[
- {id:'pot1',cat:'pot',n:'Tapered',k:'경사형',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.7+.3*Math.pow(y,.8)},
- {id:'pot2',cat:'pot',n:'Straight',k:'직선형',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.92+.08*y},
- {id:'pot3',cat:'pot',n:'Bulging',k:'볼록형',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.6+.4*Math.sin(Math.PI*y*.85)},
- {id:'pot4',cat:'pot',n:'Rim',k:'립형',H:50,W:60,wall:2.5,floor:3,hole:6,f:y=>.68+.12*y+.2*Math.pow(y,8)}
+ {id:'pot1',cat:'pot',n:'Tapered',k:'경사형',H:60,W:60,wall:2.5,floor:3,hole:6,f:y=>.7+.3*Math.pow(y,.8)},
+ {id:'pot2',cat:'pot',n:'Straight',k:'직선형',H:60,W:60,wall:2.5,floor:3,hole:6,f:y=>.92+.08*y},
+ {id:'pot3',cat:'pot',n:'Bulging',k:'볼록형',H:60,W:60,wall:2.5,floor:3,hole:6,f:y=>.6+.4*Math.sin(Math.PI*y*.85)},
+ {id:'pot4',cat:'pot',n:'Rim',k:'립형',H:60,W:60,wall:2.5,floor:3,hole:6,f:y=>.68+.12*y+.2*Math.pow(y,8)},
+ {id:'pot5',cat:'pot',n:'Jar',k:'항아리형',H:60,W:52,wall:2.5,floor:3,hole:6,f:y=>y<.9?.55+.45*Math.pow(Math.sin(Math.PI*y/.9),1.3):.55+.07*Math.sin((y-.9)/.1*Math.PI/2)},
+ {id:'vase1',cat:'vase',n:'Tall',k:'꽂이형',H:80,W:34,wall:2.5,floor:3,hole:0,f:y=>1},
+ {id:'tray1',cat:'tray',n:'Straight wall',k:'세운 벽',H:24,W:94,wall:2.5,floor:3,hole:0,f:y=>1},
+ {id:'bowl1',cat:'bowl',n:'Bowl',k:'밥그릇',H:26,W:82,wall:2.5,floor:3,hole:0,f:BOWLF}
 ];
+const CATN={pot:['화분형','Pot'],vase:['꽂이형','Tall'],tray:['트레이형','Tray'],bowl:['트레이형','Tray']};
+const noAsym=()=>cat==='tray'||cat==='bowl'; /* 트레이형은 비대칭 성형을 건너뛰어요 */
 let cur='pot1',cat='pot';
 const INTRO=()=>MQ.matches?Tr('화분 형태를 자유롭게 만들어 보세요. 주황색 선을 손으로 움직여 모양을 만들 수 있어요.','Shape your pot freely. Move the orange line with your finger to change its form.'):Tr('화분 형태를 자유롭게 만들어 보세요. 마우스로 주황색 선을 움직여 모양을 만들 수 있어요.','Shape your pot freely. Move the orange line with your mouse to change its form.');
 let msgN=0;const msg=(t,w)=>{msgN++;$('msg').textContent=(w?Tr('주의: ','Warning: '):'')+t};
@@ -302,7 +314,7 @@ const pvOk=new THREE.MeshStandardMaterial({color:0x3fae6a,transparent:true,opaci
 const pvBad=new THREE.MeshStandardMaterial({color:0xd9453f,transparent:true,opacity:.8,roughness:.6,depthWrite:false,side:THREE.DoubleSide});
 const pvDel=new THREE.MeshStandardMaterial({color:0xff8a1f,emissive:0x6a2a00,transparent:true,opacity:.88,roughness:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:THREE.DoubleSide});
 const pvMesh=new THREE.Mesh(new THREE.BufferGeometry(),pvOk);pvMesh.visible=false;pot.add(pvMesh);
-let outerMesh=null,tap=null;
+let floorMesh=null,outerMesh=null,tap=null;
 let R=null;
 try{R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));$('v3c').appendChild(R.domElement);R.domElement.style.touchAction='none'}
 catch(e){$('sum').textContent=Tr('주의: 이 브라우저에서는 3D 화면을 만들 수 없어요.','Warning: 3D view is not supported in this browser.')}
@@ -365,10 +377,10 @@ function rounded(g,hi){
   innerP=inn.slice(0,ie+1).concat(arcPts(cxI,H-r,r,a0,Math.PI/2));
  }else innerP=inn.slice();
  return{outer,inner:innerP,cxB,cxT,cxI,yb,yt,rimMax,footMax}}
-const isSq=()=>S.shape==='sq'&&cat==='pot';
+const isSq=()=>S.shape==='sq';
 const exz=()=>cat==='pot'?[S.ex||0,S.ez||0]:[0,0];
 const isStretch=()=>{const e=exz();return e[0]>1e-6||e[1]>1e-6};
-const isRect=()=>cat==='pot'&&(S.shape==='sq'||isStretch()); /* 사각형이거나 가로·세로를 늘린 원형(양 끝이 둥근 길쭉한 모양)은 같은 '둥근 직사각형' 방식으로 만든다 */
+const isRect=()=>S.shape==='sq'||isStretch(); /* 사각형이거나 가로·세로를 늘린 원형(양 끝이 둥근 길쭉한 모양)은 같은 '둥근 직사각형' 방식으로 만든다 */
 let SQK=10,SQ_N=44;const setSQ=()=>{SQK=S.shape==='sq'?10:18;SQ_N=4*(SQK+1)};
 /* 둥근 사각형 단면: 한 변 절반 h, 모서리 반지름 cr. 모든 단면이 같은 점 수라서 층과 층이 어긋남 없이 이어진다 */
 function sqRing(h,cr){cr=clamp(cr,.3,h);const c=h-cr,e=exz(),cx=c+e[0],cz=c+e[1],P=[];for(let q=0;q<4;q++){const sx=(q===0||q===3)?1:-1,sz=q<2?1:-1;for(let k=0;k<=SQK;k++){const a=(q+k/SQK)*Math.PI/2;P.push([sx*cx+cr*Math.cos(a),sz*cz+cr*Math.sin(a)])}}return P}
@@ -380,8 +392,101 @@ function sqSurf(pts,rev){const n=SQ_N,m=pts.length,P=new Float32Array(m*n*3),I=[
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
 const sqShape=(h,cr)=>new THREE.Shape(sqRing(h,cr).map(([x,z])=>new THREE.Vector2(x,-z)));
 const flipG=g=>{const ix=g.index;for(let i=0;i<ix.count;i+=3){const t=ix.getX(i+1);ix.setX(i+1,ix.getX(i+2));ix.setX(i+2,t)}ix.needsUpdate=true;const N=g.attributes.normal;if(N){for(let i=0;i<N.count;i++)N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i));N.needsUpdate=true}return g};
+
+/* ---------- 표면 질감 (망치 자국 · 격자 · 도트 · 돌 표면) ----------
+   바깥 벽을 촘촘한 격자로 다시 만들어 질감을 새겨요. 파내는 질감은 0.8mm 깊이로 파고, 안쪽 벽을 0.8mm 더 들여서 홈 바닥에서도 벽 2.5mm를 지켜요.
+   도트는 튀어나와요. 입구·굽 라운딩 쪽으로는 자연스럽게 사라지고, 장식을 놓은 자리는 평평하게 비워 둬요. */
+const TEXK=[['none','없음','None'],['hammer','망치 자국','Hammered'],['grid','격자','Grid'],['dot','도트','Dots'],['stone','돌 표면','Stone']];
+const TEXSZ={hammer:[7,10,14],grid:[6,9,12],dot:[4.5,6,8],stone:[3,4,6]},DOTH=[.6,.8,1];let TEXSTEP=.45; /* 화면용 격자 간격(mm). 출력 파일은 0.7mm로 조금 성기게 (파일이 가벼워져요) */
+const tfr=x=>x-Math.floor(x),tsm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const thash=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
+const tgroove=(x,w)=>{const q=Math.min(tfr(x),1-tfr(x))*2;return tsm(0,w,q)}; /* 0 = 홈 가운데, 1 = 면 */
+function tnoise(x,y,P){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,w=k=>P?((k%P)+P)%P:k,a=thash(w(i),j),b=thash(w(i+1),j),c=thash(w(i),j+1),d=thash(w(i+1),j+1),su=u*u*(3-2*u),sv=v*v*(3-2*v);return a+(b-a)*su+(c-a)*sv+(a-b-c+d)*su*sv}
+/* 질감 함수: u = 둘레 비율(0~1), t = 질감 띠 아래 끝에서 잰 옆선 길이(mm), L = 띠 길이. 결과 v: 1 = 원래 면, 0 = 홈 바닥 (도트는 1 = 점 꼭대기, id = 점 번호) */
+function texFn(k,c,Cmax,L){
+ const NS=cc=>Math.max(3,Math.round(Cmax/cc)),soft=(u,t)=>{const e=Math.min(t,L-t),w=1.2+3.2*tnoise(u*40,e*.3+7);return tsm(.6,.6+w,e)};
+ if(k==='hammer'){const n=NS(c);return(u,t)=>{const gx=u*n,gy=t/c;let m=9;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const ix=Math.floor(gx)+i,iy=Math.floor(gy)+j,wx=((ix%n)+n)%n,px=ix+.2+.6*thash(wx,iy),py=iy+.2+.6*thash(iy,wx+7),dd=Math.hypot(gx-px,gy-py)/(.55+.15*thash(wx+3,iy));m=Math.min(m,dd)}return{v:1-(1-Math.min(1,m*m))*soft(u,t)}}}
+ if(k==='grid'){const n=NS(c),M=1.2,nn=Math.max(1,Math.floor((L-2*Math.max(M,.6*c))/c)),y0=(L-nn*c)/2,y1=y0+nn*c;
+  return(u,t)=>{const yy=Math.min(Math.max(t,y0),y1),inn=t>=y0-.01&&t<=y1+.01,edge=Math.abs(t-y0)<c*.3||Math.abs(t-y1)<c*.3;
+   const hg=inn?1-(1-tgroove((yy-y0)/c,.3))*(edge?.45:1):1; /* 맨 끝 가로선은 얕게 */
+   const band=t<y0?y0:L-y1,e=t<y0?t:t>y1?L-t:band,kk=t<y0||t>y1?Math.pow(tsm(0,band,e),1.4):1; /* 끝 띠: 세로선만, 끝으로 갈수록 얕고 가늘게 */
+   return{v:Math.min(1-(1-tgroove(u*n,.3*(.55+.45*kk)))*kk,hg)}}}
+ if(k==='dot'){const M0=1,band=L-2*M0-c,gap=c*2,rows=Math.max(1,Math.floor(Math.max(0,band)/(gap*.87))+1),dy0=rows>1?band/(rows-1):0,n=NS(gap);
+  return(u,t)=>{let best=0,id=-1;const ry=(t-M0-c/2)/(dy0||1);for(let r=Math.floor(ry);r<=Math.floor(ry)+1;r++){if(r<0||r>=rows)continue;const cy=M0+c/2+r*dy0,off=r%2?.5:0,x=u*n-off,ix=Math.round(x),dx=(x-ix)*gap,d=Math.hypot(dx,t-cy),v=1-tsm(c*.32,c*.5,d);if(v>best){best=v;id=r*n+((ix%n)+n)%n}}return{v:best,id}}}
+ if(k==='stone'){const n=NS(c);return(u,t)=>{let v=0,a=.55,fq=1;for(let o=0;o<4;o++){v+=a*tnoise(u*n*fq,t/c*fq,n*fq);a*=.5;fq*=2}return{v:1-(1-Math.min(1,Math.max(0,v*.95)))*soft(u,t)}}}
+ return null}
+let TEXG=null; /* 마지막으로 만든 질감 격자 (장식 자리 찾기용) */
+const texOn=()=>TEX.k!=='none'&&TEXSZ[TEX.k]&&(stage==='texture'||stage==='decorate'||stage==='result'||stage==='view');
+/* 바깥 벽의 원래 면(분할된 면 그대로)을 촘촘한 격자로 나누고, 그 위에 질감을 새긴 바깥 벽 메쉬를 만든다 */
+function texApply(rd){
+ if(!outerMesh||!texOn())return;
+ /* 1) 원래 바깥 벽의 고리들: 줄(아래→위)마다 n0개 꼭짓점 */
+ let rings=[],n0;
+ if(WHEEL&&WF){const pf=wRoundProf(holeInfo(G)),NM=192,cr=(p0,p1,p2,p3,t)=>p1+.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0)));n0=NM;
+  for(let k=0;k<pf.K;k++){const ring=new Float32Array(NM*3);for(let a=0;a<NM;a++){const f=a/NM*NA,i1=Math.floor(f),t=f-i1,g=q=>pf.O[((i1+q)%NA+NA)%NA][k],r=cr(g(-1)[0],g(0)[0],g(1)[0],g(2)[0],t),y=cr(g(-1)[1],g(0)[1],g(1)[1],g(2)[1],t),th=2*Math.PI*a/NM;ring[a*3]=r*Math.sin(th);ring[a*3+1]=y;ring[a*3+2]=r*Math.cos(th)}rings.push(ring)}}
+ else if(isRect()){n0=SQ_N;rd.outer.forEach(q=>{const P=sqRing(q[0],crO(q[0])),ring=new Float32Array(n0*3);P.forEach(([x,z],j)=>{ring[j*3]=x;ring[j*3+1]=q[1];ring[j*3+2]=z});rings.push(ring)})}
+ else{n0=72;rd.outer.forEach(q=>{const ring=new Float32Array(n0*3);for(let a=0;a<n0;a++){const th=a/n0*2*Math.PI;ring[a*3]=q[0]*Math.sin(th);ring[a*3+1]=q[1];ring[a*3+2]=q[0]*Math.cos(th)}rings.push(ring)})}
+ /* 2) 촘촘하게 나누기 (원래 면 위의 점이라 입구·바닥과 틈 없이 이어져요) */
+ let per=0;{const r0=rings[0];rings.forEach(ring=>{let p=0;for(let a=0;a<n0;a++){const b=(a+1)%n0;p+=Math.hypot(ring[b*3]-ring[a*3],ring[b*3+2]-ring[a*3+2])}per=Math.max(per,p)})}
+ const m=Math.max(1,Math.ceil(per/n0/TEXSTEP)),NT=n0*m,rowsK=[];
+ {const cum=[0];for(let k=0;k<rings.length-1;k++){let dm=0;for(let a=0;a<n0;a++)dm=Math.max(dm,Math.hypot(rings[k+1][a*3]-rings[k][a*3],rings[k+1][a*3+1]-rings[k][a*3+1],rings[k+1][a*3+2]-rings[k][a*3+2]));cum.push(cum[k]+dm)}
+  const tot=cum[cum.length-1],nr=Math.max(2,Math.ceil(tot/TEXSTEP));let k=0; /* 줄 간격을 고르게 (원래 줄 간격과 상관없이) */
+  for(let q=0;q<nr;q++){const t=tot*q/nr;while(k<cum.length-2&&cum[k+1]<=t)k++;rowsK.push([k,(t-cum[k])/((cum[k+1]-cum[k])||1)])}
+  rowsK.push([rings.length-1,0])}
+ const KT=rowsK.length,P0=new Float32Array(NT*KT*3);
+ for(let r=0;r<KT;r++){const[k,f]=rowsK[r],A=rings[k],B=rings[Math.min(k+1,rings.length-1)];
+  const pol=(WHEEL&&WF||!isRect())&&r>0&&r<KT-1; /* 둥근 면은 꺾인 면 대신 매끈한 원호로 (맨 아래·맨 위 줄만 원래 면에 맞춰 이음매가 생기지 않게) */
+  for(let a=0;a<NT;a++){const i=Math.floor(a/m),t=(a%m)/m,j=(i+1)%n0,o=(r*NT+a)*3;for(let c=0;c<3;c++){const pa=A[i*3+c]+(A[j*3+c]-A[i*3+c])*t,pb=B[i*3+c]+(B[j*3+c]-B[i*3+c])*t;P0[o+c]=pa+(pb-pa)*f}
+   if(pol){const ri=(Math.hypot(A[i*3],A[i*3+2])*(1-f)+Math.hypot(B[i*3],B[i*3+2])*f),rj=(Math.hypot(A[j*3],A[j*3+2])*(1-f)+Math.hypot(B[j*3],B[j*3+2])*f),th=2*Math.PI*a/NT,rr=ri+(rj-ri)*t;P0[o]=rr*Math.sin(th);P0[o+2]=rr*Math.cos(th)}}}
+ /* 3) 세로 좌표: 줄마다 옆선 길이를 재고, 라운딩 안쪽 띠(질감이 들어가는 곳)를 0~L로 맞춘다 */
+ const yb=Math.max(.5,(RD.yb||0)+.3),yt=Math.min(S.H-.5,(RD.yt||S.H)-.3),T=new Float32Array(NT*KT);let Lsum=0;const La=new Float32Array(NT),Sa=new Float32Array(NT);
+ for(let a=0;a<NT;a++){let s=0,sb=null,st=null;for(let r=0;r<KT;r++){const o=(r*NT+a)*3;if(r){const q=((r-1)*NT+a)*3;s+=Math.hypot(P0[o]-P0[q],P0[o+1]-P0[q+1],P0[o+2]-P0[q+2])}T[r*NT+a]=s;const y=P0[o+1];if(sb===null&&y>=yb)sb=s;if(y<=yt)st=s}
+  sb=sb===null?0:sb;st=st===null?s:st;Sa[a]=sb;La[a]=Math.max(.1,st-sb);Lsum+=La[a]}
+ const L=Lsum/NT;for(let a=0;a<NT;a++)for(let r=0;r<KT;r++){const i=r*NT+a;T[i]=(T[i]-Sa[a])*L/La[a]}
+ /* 둘레 좌표: 줄마다 둘레를 따라 잰 길이의 비율 (사각형·비대칭에서도 무늬 크기가 고르게) */
+ const Uc=new Float32Array(NT*KT);for(let r=0;r<KT;r++){let c=0;const o=r*NT;Uc[o]=0;for(let a=1;a<=NT;a++){const p=(o+a-1)*3,q=(o+(a%NT))*3;c+=Math.hypot(P0[q]-P0[p],P0[q+2]-P0[p+2]);if(a<NT)Uc[o+a]=c}for(let a=1;a<NT;a++)Uc[o+a]/=c||1}
+ /* 4) 법선 (바깥쪽) */
+ const Nn=new Float32Array(NT*KT*3);
+ for(let r=0;r<KT;r++)for(let a=0;a<NT;a++){const o=(r*NT+a)*3,pa=(r*NT+(a+1)%NT)*3,ma=(r*NT+(a+NT-1)%NT)*3,pr=(Math.min(KT-1,r+1)*NT+a)*3,mr=(Math.max(0,r-1)*NT+a)*3;
+  const ux=P0[pa]-P0[ma],uy=P0[pa+1]-P0[ma+1],uz=P0[pa+2]-P0[ma+2],vx=P0[pr]-P0[mr],vy=P0[pr+1]-P0[mr+1],vz=P0[pr+2]-P0[mr+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  if(nx*P0[o]+nz*P0[o+2]<0){nx=-nx;ny=-ny;nz=-nz}const l=Math.hypot(nx,ny,nz)||1;Nn[o]=nx/l;Nn[o+1]=ny/l;Nn[o+2]=nz/l}
+ /* 5) 장식 자리 (평평하게 비워 둘 곳) */
+ TEXG={NT,KT,P0,T,L};const flat=texMask();
+ /* 6) 질감 새기기 */
+ const c=TEXSZ[TEX.k][TEX.sz],fn=texFn(TEX.k,c,per,L),dot=TEX.k==='dot',amp=dot?DOTH[TEX.sz]:DEPT,P=new Float32Array(NT*KT*3);
+ let kill=null;if(dot&&flat){kill=new Set();for(let i=0;i<NT*KT;i++)if(flat[i]){const t=T[i];if(t<0||t>L)continue;const q=fn(Uc[i],t);if(q.id>=0&&q.v>0)kill.add(q.id)}}
+ for(let i=0;i<NT*KT;i++){const t=T[i],o=i*3;let d=0;
+  if(t>0&&t<L){const q=fn(Uc[i],t);if(dot){if(q.id>=0&&!(kill&&kill.has(q.id)))d=amp*q.v}else d=-amp*(1-q.v)*(flat?1-flat[i]:1)}
+  P[o]=P0[o]+Nn[o]*d;P[o+1]=P0[o+1]+Nn[o+1]*d;P[o+2]=P0[o+2]+Nn[o+2]*d}
+ const I=new Uint32Array((KT-1)*NT*6);let q=0;
+ for(let r=0;r<KT-1;r++)for(let a=0;a<NT;a++){const A=r*NT+a,B=r*NT+(a+1)%NT,C=(r+1)*NT+(a+1)%NT,D=(r+1)*NT+a;I[q++]=A;I[q++]=B;I[q++]=C;I[q++]=A;I[q++]=C;I[q++]=D}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(I,1));g.computeVertexNormals();
+ /* 방향 확인: 법선이 바깥을 향하도록 (원래 메쉬와 같은 감기 방향) */
+ {const nA=g.attributes.normal,mid=(Math.floor(KT/2)*NT)*3;if(nA.getX(mid/3)*P[mid]+nA.getZ(mid/3)*P[mid+2]<0){for(let i=0;i<I.length;i+=3){const t=I[i+1];I[i+1]=I[i+2];I[i+2]=t}g.index.needsUpdate=true;g.computeVertexNormals()}}
+ outerMesh.geometry.dispose();outerMesh.geometry=g;
+}
+/* 장식 자리: 장식 모양 안쪽 점들을 벽 위로 옮겨 가장 가까운 격자 점에 표시 (둘레 여백 없이 모양 그대로) */
+function texMask(){
+ if(!decos.length||!TEXG)return null;const{NT,KT,P0}=TEXG,M=new Float32Array(NT*KT),H=new Map(),key=(x,y,z)=>((x+512)*1024+(y+512))*1024+(z+512);
+ for(let i=0;i<NT*KT;i++){const k=key(Math.floor(P0[i*3]),Math.floor(P0[i*3+1]),Math.floor(P0[i*3+2]));let l=H.get(k);if(!l)H.set(k,l=[]);l.push(i)}
+ const near=(x,y,z)=>{const fx=Math.floor(x),fy=Math.floor(y),fz=Math.floor(z);let b=-1,bd=1;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const l=H.get(key(fx+i,fy+j,fz+k));if(!l)continue;for(const n of l){const dx=P0[n*3]-x,dy=P0[n*3+1]-y,dz=P0[n*3+2]-z,d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;b=n}}}return b};
+ const mark=(c,u,v)=>{const p=mapPt(c.th,c.s0,u,v,0),n=near(p[0],p[1],p[2]);if(n>=0)M[n]=1};
+ for(const c of decos){if(c.fl)continue;
+  if(c.kind==='text'||PATS.isPat(c.kind)){const L=coarseRelief(c);for(let n=0;n<L.nV;n++)if(L.SD?L.SD[n]>=0:L.D[n]>0)mark(c,L.U[n],L.V[n])}
+  else{const L=LR(c),lo=L.loc;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;lo.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+   for(let u=x0;u<=x1;u+=.2)for(let v=y0;v<=y1;v+=.2)if(pip([u,v],lo))mark(c,u,v)}}
+ return M}
+function texUI(){const K=$('texKinds'),Z=$('texSizes');if(!K)return;
+ if(!K.children.length){TEXK.forEach(([k,ko,en])=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;tx(b,ko,en);b.addEventListener('click',()=>setTex(k,TEX.sz));K.appendChild(b)});
+  [['작게','Small'],['중간','Medium'],['크게','Large']].forEach(([ko,en],i)=>{const b=document.createElement('button');b.className='btn';b.dataset.i=i;tx(b,ko,en);b.addEventListener('click',()=>setTex(TEX.k,i));Z.appendChild(b)})}
+ [...K.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===TEX.k)));[...Z.children].forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.i===TEX.sz));b.disabled=TEX.k==='none'});
+ const c=TEXSZ[TEX.k];$('texNote').textContent=TEX.k==='none'?Tr('매끈한 면 그대로 만들어요.','Smooth surface, no texture.'):
+  TEX.k==='dot'?Tr('점 지름 '+c[TEX.sz]+'mm · 높이 '+DOTH[TEX.sz]+'mm로 튀어나와요. 장식과 겹치는 점은 빠져요.','Dots '+c[TEX.sz]+'mm wide, '+DOTH[TEX.sz]+'mm high. Dots under decorations are left out.'):
+  Tr((TEX.k==='hammer'?'자국 약 ':TEX.k==='grid'?'칸 ':'결 크기 ')+c[TEX.sz]+'mm · 0.8mm 깊이로 파내요. 장식을 놓은 자리는 평평하게 비워 둬요.',(TEX.k==='hammer'?'Marks about ':TEX.k==='grid'?'Cells ':'Grain ')+c[TEX.sz]+'mm · carved 0.8mm deep. Spots under decorations stay flat.')}
+function setTex(k,sz){if(!TEXSZ[k]&&k!=='none')return;TEX={k,sz:clamp(sz|0,0,2)};S.wall=texWall();build();texUI();renderPreview()}
+
 function build(){
- grp.children.forEach(c=>c.geometry.dispose());grp.clear();setSQ();
+ grp.children.forEach(c=>c.geometry.dispose());grp.clear();setSQ();floorMesh=null;
  const hw=S.W/2,H=S.H,{out,inn,fl,bad}=geom();
  const V=a=>a.map(p=>new THREE.Vector2(p[0],p[1]));
  const add=(g,m)=>{grp.add(new THREE.Mesh(g,m||mat))};
@@ -393,7 +498,7 @@ function build(){
   if(rd.cxT-rd.cxI>1e-3)add(sqSurf([[rd.cxT,H,crO(rd.cxT)],[rd.cxI,H,crI(H,rd.cxI)]],true));
   const mkS=(h,cr)=>{const sh=sqShape(h,cr);if(hr>=.5)for(let k=0;k<n;k++){const a=2*Math.PI*k/n,pa=new THREE.Path();pa.absarc(d*Math.cos(a),d*Math.sin(a),hr,0,Math.PI*2,true);sh.holes.push(pa)}const g=new THREE.ShapeGeometry(sh,36);g.rotateX(-Math.PI/2);return g};
   add(flipG(mkS(rd.cxB,crO(rd.cxB))));
-  const fo=mkS(inn[0][0],crI(fl,inn[0][0]));fo.translate(0,fl,0);add(fo);
+  const fo=mkS(inn[0][0],crI(fl,inn[0][0]));fo.translate(0,fl,0);add(fo);floorMesh=grp.children[grp.children.length-1];
   if(hr>=.5)for(let k=0;k<n;k++){const a=2*Math.PI*k/n,hc=new THREE.CylinderGeometry(hr,hr,fl,72,1,true);hc.translate(d*Math.cos(a),fl/2,-d*Math.sin(a));add(flipG(hc))}
  }else{
  add(new THREE.LatheGeometry(V(rd.outer),72));outerMesh=grp.children[grp.children.length-1];
@@ -406,13 +511,14 @@ function build(){
   for(let k=0;k<n;k++){const a=2*Math.PI*k/n,hc=new THREE.CylinderGeometry(hr,hr,fl,72,1,true);hc.translate(d*Math.cos(a),fl/2,-d*Math.sin(a));add(flipG(hc))}
  }else{
   const bot=new THREE.CircleGeometry(rd.cxB,72);bot.rotateX(Math.PI/2);add(bot);
-  const flo=new THREE.CircleGeometry(inn[0][0],72);flo.rotateX(-Math.PI/2);flo.translate(0,fl,0);add(flo);
+  const flo=new THREE.CircleGeometry(inn[0][0],72);flo.rotateX(-Math.PI/2);flo.translate(0,fl,0);add(flo);floorMesh=grp.children[grp.children.length-1];
  }
  }
  if(baseShape!=='none'){const wr=Math.max(70,hw+Math.max(S.ex||0,S.ez||0)+18),wh=baseShape==='square'?new THREE.BoxGeometry(2*wr,6,2*wr):new THREE.CylinderGeometry(wr,wr,6,64);wh.translate(0,-3.01,0);add(wh,wmat)}
  const maxD=Math.round(Math.max(...out.map(p=>p[0]))*2);
- dimsMsg=Tr(`높이 ${H}mm · ${isStretch()?'가로 '+(maxD+2*S.ex)+'mm × 세로 '+(maxD+2*S.ez)+'mm':(isSq()?'최대 너비':'최대 지름')+' '+maxD+'mm'} · 벽 ${S.wall}mm · 바닥 ${S.floor}mm`+(bad?' — 주의: 이 두께로는 안쪽 공간이 좁아지는 부분이 있어요. 벽을 얇게 하거나 모양을 넓혀 주세요.':''),`Height ${H}mm · ${isStretch()?'Width '+(maxD+2*S.ex)+'mm × Depth '+(maxD+2*S.ez)+'mm':(isSq()?'Max width':'Max dia.')+' '+maxD+'mm'} · Wall ${S.wall}mm · Floor ${S.floor}mm`+(bad?' — Warning: inner space is too narrow in places. Thin the wall or widen the shape.':''));setSum();
+ dimsMsg=Tr(`높이 ${H}mm · ${isStretch()?'가로 '+(maxD+2*S.ex)+'mm × 세로 '+(maxD+2*S.ez)+'mm':(isSq()?'최대 너비':'최대 지름')+' '+maxD+'mm'} · 벽 2.5mm · 바닥 ${S.floor}mm`+(bad?' — 주의: 이 두께로는 안쪽 공간이 좁아지는 부분이 있어요. 벽을 얇게 하거나 모양을 넓혀 주세요.':''),`Height ${H}mm · ${isStretch()?'Width '+(maxD+2*S.ex)+'mm × Depth '+(maxD+2*S.ez)+'mm':(isSq()?'Max width':'Max dia.')+' '+maxD+'mm'} · Wall 2.5mm · Floor ${S.floor}mm`+(bad?' — Warning: inner space is too narrow in places. Thin the wall or widen the shape.':''));setSum();
  if(WHEEL&&WF)wheelMesh();
+ if(texOn())texApply(rd);
 }
 
 /* 비대칭 점토의 바깥 반지름: 각도 th, 높이 y에서 보간 */
@@ -457,6 +563,42 @@ function brushRing(th,y,sg,sy){if(!WF){ringL.visible=false;return}sg=sg||brushSg
 function brushRingHide(){ringL.visible=false}
 function brushRingFlash(){if(!(WHEEL&&WF&&wph===2))return;brushRing(Math.PI/2,S.H*.6);clearTimeout(ringT);ringT=setTimeout(brushRingHide,1400)}
 function sharpSpot(sp,show,bad){if(!show||!WF){spotM.visible=false;return}const th=2*Math.PI*sp.a/NA,r=WF.R[sp.a*N+Math.round(sp.y/S.H*(N-1))]+.5;spotM.position.set(r*Math.sin(th),sp.y,r*Math.cos(th));spotM.material.color.set(bad?0xe5321f:0xf2a196);spotM.visible=true}
+/* ---------- 3D 프린팅 검사 (받침 없이 출력): 수직에서 50°보다 더 누운 곳, 둥근 반지름이 약 1.8mm보다 날카로운 곳 ---------- */
+const TAN50=Math.tan(50.5*Math.PI/180);
+function profBadR(r){const dy=S.H/(N-1),seg=[],pts=[];
+ for(let j=0;j<N-1;j++)if(Math.abs(r[j+1]-r[j])>TAN50*dy)seg.push(j);
+ for(let j=1;j<N-1;j++){const g=(r[j+1]-r[j-1])/(2*dy),c=Math.abs(r[j+1]-2*r[j]+r[j-1])/(dy*dy)/Math.pow(1+g*g,1.5);if(c>SHARP_MAX)pts.push(j)}
+ return{seg,pts,any:seg.length+pts.length>0}}
+function profBad(){if(!S.prof.length||blank||(WHEEL&&WF))return{seg:[],pts:[],any:false};const hw=S.W/2;return profBadR(S.prof.map(v=>v*hw))}
+const printBad=()=>stage==='body'&&custom&&(WHEEL&&WF?wSharp().k>SHARP_MAX:profBad().any);
+/* 튀어나온 곳·들어간 곳의 크기는 그대로 두고 위아래(비대칭 성형에서는 둘레 방향도)로 넓게 퍼뜨려서 50° 안으로 */
+const SPREAD_T=Math.tan(42*Math.PI/180);
+function spreadProf(){const hw=S.W/2,H=S.H,dy=H/(N-1);let r=S.prof.map(v=>v*hw);
+ for(let pass=0;pass<3&&profBadR(r).any;pass++){
+  const b=smooth(r,40),d=r.map((v,i)=>v-b[i]),up=d.map(v=>Math.max(v,0)),dn=d.map(v=>Math.max(-v,0));
+  const cone=v=>v.map((_,i)=>{let m=v[i];for(let k=0;k<N;k++)if(v[k]>0)m=Math.max(m,v[k]-SPREAD_T*Math.abs(i-k)*dy);return Math.max(m,0)});
+  let u=smooth(cone(up),2),w=smooth(cone(dn),2);const mu=Math.max(...up),mw=Math.max(...dn),xu=Math.max(...u),xw=Math.max(...w);
+  r=b.map((v,i)=>v+u[i]*(xu>1e-6?mu/xu:1)-w[i]*(xw>1e-6?mw/xw:1))}
+ r=limit1D(r);
+ for(let it=0;it<40;it++){const q=profBadR(r).pts;if(!q.length)break;q.forEach(j=>{r[j]=(r[j-1]+2*r[j]+r[j+1])/4})}
+ r=limit1D(r);setMM(r.map(crmm),H)}
+function smoothWF(A,n){for(let k=0;k<n;k++){const B=A.slice();for(let a=0;a<NA;a++){const a0=(a+NA-1)%NA,a2=(a+1)%NA;for(let j=1;j<N-1;j++)A[a*N+j]=(4*B[a*N+j]+B[a0*N+j]+B[a2*N+j]+B[a*N+j-1]+B[a*N+j+1])/8}}return A}
+function spreadWF(){const R=WF.R,R0=WF0.R,dy=S.H/(N-1),d=new Float32Array(NA*N),rm=new Float32Array(N);
+ for(let i=0;i<d.length;i++)d[i]=R[i]-R0[i];
+ for(let j=0;j<N;j++){let s=0;for(let a=0;a<NA;a++)s+=R0[a*N+j];rm[j]=s/NA}
+ const cone=sg=>{const out=new Float32Array(NA*N),src=[];for(let i=0;i<d.length;i++)if(sg*d[i]>.05)src.push(i);
+  for(let a=0;a<NA;a++)for(let j=0;j<N;j++){let m=Math.max(0,sg*d[a*N+j]);for(const q of src){const qa=(q/N)|0,qj=q%N;let da=Math.abs(a-qa);da=Math.min(da,NA-da);const v=sg*d[q]-SPREAD_T*Math.hypot(da*Math.PI/NA*(rm[j]+rm[qj]),(j-qj)*dy);if(v>m)m=v}out[a*N+j]=m}return out};
+ const u=smoothWF(cone(1),2),w=smoothWF(cone(-1),2);let mu=0,mw=0,xu=0,xw=0;for(let i=0;i<d.length;i++){mu=Math.max(mu,d[i]);mw=Math.max(mw,-d[i]);xu=Math.max(xu,u[i]);xw=Math.max(xw,w[i])}
+ const ku=xu>1e-6?mu/xu:1,kw=xw>1e-6?mw/xw:1,lo=minR(),hi=LIM[cat].W[1]/2;
+ for(let i=0;i<d.length;i++)R[i]=clamp(R0[i]+u[i]*ku-w[i]*kw,lo,hi);
+ limitSlope(R);
+ for(let it=0;it<30&&wSharp().k>SHARP_MAX*.9;it++){smoothWF(R,1);limitSlope(R)}}
+function spreadUI(){const b=$('spreadBtn');if(!b)return;const on=stage==='body'&&custom;b.hidden=!on;const bad=on&&printBad();b.classList.toggle('primary',bad);
+ const n=$('spreadNote');n.hidden=!bad;if(bad)n.textContent=Tr('빨갛게 표시된 곳은 받침 없이 출력하면 처지거나(50°보다 많이 기운 곳) 날카로워서 만들기 어려워요. 「넓게 퍼뜨리기」를 누르면 튀어나온 크기는 그대로 두고 넓게 퍼뜨려 고쳐 줘요.','Red spots lean more than 50° or are too sharp to print. Press Spread out to widen them while keeping how far they stick out.')}
+async function slopeBlock(){if(!profBad().any)return false;const t=Tr('빨갛게 표시된 곳이 있어서 다음 단계로 넘어갈 수 없어요.\n\n50°보다 많이 기운 곳이나 너무 뾰족한 곳은 출력할 때 처져요. 「넓게 퍼뜨리기」를 누르면 바로 고쳐져요.','Some spots are marked red, so you can\'t move on yet.\n\nSpots leaning more than 50° or too sharp will sag when printed. Press Spread out to fix them.');msg(t.split('\n')[0],1);await tell(t,Tr('확인','OK'));return true}
+$('spreadBtn').addEventListener('click',()=>{if(!(stage==='body'&&custom))return;push();
+ if(WHEEL&&WF)spreadWF();else spreadProf();
+ sync();msg(printBad()?Tr('많이 고쳤지만 아직 빨간 곳이 남았어요. 한 번 더 눌러 주세요.','Mostly fixed. Press once more for the rest.'):Tr('튀어나온 크기는 그대로 두고 넓게 퍼뜨렸어요.','Spread out — the bumps keep their size.'))});
 function limit1D(r){const dy=S.H/(N-1);for(let it=0;it<14;it++)for(let j=0;j<N-1;j++){const d=r[j+1]-r[j],ex=Math.abs(d)-SLOPE*dy;if(ex>0){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h}}return r}
 /* 시문·출요 단계: 각 각도마다 입구·굽을 둥글게 깎은 옆선을 만들어 두고(캐시), 배수구멍을 뚫는다 */
 let WRC=null;
@@ -600,6 +742,8 @@ function draw(){
   cx.beginPath();outer.forEach(([r,y],i)=>{const p=pt(sd,r,y);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});
   cx.globalAlpha=sd>0?1:.55;cx.strokeStyle=A;cx.lineWidth=sd>0?3.5:3;cx.stroke();cx.globalAlpha=1;
  });
+ {const b=profBad();if(b.any){cx.save();cx.strokeStyle='#e5321f';cx.fillStyle='#e5321f';cx.globalAlpha=.32;cx.lineWidth=14;
+  [1,-1].forEach(sd=>{b.seg.forEach(j=>{const p=pt(sd,outer[j][0],outer[j][1]),q=pt(sd,outer[j+1][0],outer[j+1][1]);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()});b.pts.forEach(j=>{const p=pt(sd,outer[j][0],outer[j][1]);cx.beginPath();cx.arc(p[0],p[1],8,0,Math.PI*2);cx.fill()})});cx.restore()}}
  if(mode==='draw'&&raw.length>1){cx.beginPath();raw.forEach(([r,y,sd],i)=>{const q=pt(sd,r,y);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.strokeStyle=M;cx.lineWidth=1.5;cx.setLineDash([3,4]);cx.stroke();cx.setLineDash([])}
  cx.fillStyle=M;cx.font='11px '+UIF;cx.fillText(Tr('높이 '+S.H+'mm',Tr('높이 ','Height ')+S.H+'mm'),cxm+6,toPx(0,S.H)[1]-6);
 }
@@ -674,15 +818,15 @@ function setXY(X,Y){const L=LIM[cat],lo=+$('s_X').min||L.W[0];X=clamp(Math.round
 $('s_X').addEventListener('input',e=>setXY(+e.target.value,S.W+2*(S.ez||0)));
 $('s_Y').addEventListener('input',e=>setXY(S.W+2*(S.ex||0),+e.target.value));
 function syncShapeUI(){
- const sq=isSq(),pot=cat==='pot';$('shapeBox').hidden=stage!=='body'||WHEEL;$('shapeBtns').hidden=!pot;$('cornerRow').hidden=!sq;$('cornerNote').hidden=!sq;if(sq)$('cornerNote').textContent=S.corner>=CORNER_OK?Tr('모서리에도 장식을 달 수 있어요.','Decorations can go on the corners too.'):Tr('모서리가 각져서 장식은 평평한 면에만 달 수 있어요 (평평한 폭 약 '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). '+CORNER_OK+'mm 이상이면 모서리에도 달 수 있어요.','Decorations only fit on the flat sides (flat width about '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). With '+CORNER_OK+'mm or more they fit on corners too.');
+ const sq=isSq(),pot=cat==='pot';$('shapeBox').hidden=stage!=='body'||WHEEL;$('shapeBtns').hidden=false;$('cornerRow').hidden=!sq;$('cornerNote').hidden=!sq;if(sq)$('cornerNote').textContent=S.corner>=CORNER_OK?Tr('모서리에도 장식을 달 수 있어요.','Decorations can go on the corners too.'):Tr('모서리가 각져서 장식은 평평한 면에만 달 수 있어요 (평평한 폭 약 '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). '+CORNER_OK+'mm 이상이면 모서리에도 달 수 있어요.','Decorations only fit on the flat sides (flat width about '+Math.max(0,Math.round(S.W-2*S.corner))+'mm). With '+CORNER_OK+'mm or more they fit on corners too.');
  [...$('shapeBtns').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(sq?'sq':'round'))));
  S.corner=clamp(Math.round(S.corner),1,20);$('s_corner').value=S.corner;$('o_corner').textContent=S.corner+'mm';
  const l=$('s_W').parentElement.querySelector('label');l.dataset.ko=sq?'최대 너비 (한 변)':'최대 지름';l.dataset.en=sq?'Max width (side)':'Max diameter';l.firstChild.nodeValue=Tr(l.dataset.ko,l.dataset.en);
 }
-[['round','원형','Round'],['sq','사각형','Square']].forEach(([v,k,e])=>{const b=document.createElement('button');b.className='btn';b.dataset.v=v;tx(b,k,e);b.addEventListener('click',()=>{if(S.shape===v)return;push();S.shape=v;renderPre();{const cp=PRE.find(p=>p.id===cur);if(cp&&smpHidden(cp)&&!custom){const f=PRE.find(p=>p.cat===cat&&!smpHidden(p));if(f)preset(f.id)}}sync();msg(v==='sq'?Tr('사각형 화분으로 바꿨어요. 모서리 둥글기를 조절해 보세요.','Switched to a square pot. Adjust the corner roundness.'):Tr('원형 화분으로 바꿨어요.','Switched to a round pot.'))});$('shapeBtns').appendChild(b)});
+[['round','원형','Round'],['sq','사각형','Square']].forEach(([v,k,e])=>{const b=document.createElement('button');b.className='btn';b.dataset.v=v;tx(b,k,e);b.addEventListener('click',()=>{if(S.shape===v)return;push();S.shape=v;renderPre();{const cp=PRE.find(p=>p.id===cur);if(cp&&smpHidden(cp)&&!custom){const f=PRE.find(p=>!smpHidden(p));if(f)preset(f.id)}}sync();msg(v==='sq'?Tr('사각형 화분으로 바꿨어요. 모서리 둥글기를 조절해 보세요.','Switched to a square pot. Adjust the corner roundness.'):Tr('원형 화분으로 바꿨어요.','Switched to a round pot.'))});$('shapeBtns').appendChild(b)});
 $('s_corner').addEventListener('input',e=>{S.corner=+e.target.value;sync()});
 function sync(){
- if(WHEEL){S.shape='round';S.wall=3;S.floor=4}
+ S.wall=texWall();S.floor=3;S.rim=1.2;S.foot=.8;if(WHEEL)S.shape='round';if(cat!=='pot')S.holes=0; /* 벽·바닥·라운딩은 모든 만들기에서 고정, 배수구멍은 화분형만 */
  syncShapeUI();
  const L=LIM[cat];['hole','holes'].forEach(k=>{$('s_'+k).parentElement.style.display=cat==='pot'?'':'none'});
  $('tag2').textContent=Tr('형태잡기 · 틀 최대 ','Form · frame max ')+L.W[1]+'×'+L.H[1]+'mm';
@@ -690,18 +834,18 @@ function sync(){
  S.wall=clamp(S.wall,2,5);S.floor=clamp(S.floor,2,5);
  const W0=S.W,Wl0=S.wall;let wmin=L.W[0];
  if(S.prof.length){
-  if(!ok(L.W[1],S.wall)){let w=S.wall;while(w>2&&!ok(L.W[1],w))w-=.5;S.wall=Math.max(2,w)}
-  if(ok(L.W[1],S.wall)){let lo=L.W[0],hi=L.W[1];while(lo<hi){const m=(lo+hi)>>1;if(ok(m,S.wall))hi=m;else lo=m+1}wmin=lo}
+    if(ok(L.W[1],S.wall)){let lo=L.W[0],hi=L.W[1];while(lo<hi){const m=(lo+hi)>>1;if(ok(m,S.wall))hi=m;else lo=m+1}wmin=lo}
  }
  $('s_W').min=wmin;S.W=clamp(S.W,wmin,L.W[1]);
  {const mxv=L.W[1],lim=Math.max(0,(mxv-S.W)/2);S.ex=cat==='pot'?Math.round(clamp(+S.ex||0,0,lim)*2)/2:0;S.ez=cat==='pot'?Math.round(clamp(+S.ez||0,0,lim)*2)/2:0;
   const potC=cat==='pot';['X','Y'].forEach(k=>{const el=$('s_'+k),v=S.W+2*(k==='X'?S.ex:S.ez);$('row_'+k).style.display=potC?'':'none';el.min=Math.ceil(wmin);el.max=mxv;el.value=v;$('o_'+k).textContent=v+'mm · '+Tr('범위 ','range ')+Math.ceil(wmin)+'~'+mxv+'mm'});
   $('s_W').parentElement.style.display=potC?'none':''}
+ ['wall','floor'].forEach(k=>{$('s_'+k).parentElement.style.display='none'});
  if(WHEEL){S.ex=0;S.ez=0;['W','wall','floor'].forEach(k=>{$('s_'+k).parentElement.style.display='none'});$('row_X').style.display=$('row_Y').style.display='none'}
  if(S.wall<Wl0)msg(Tr('이 모양은 벽이 더 두꺼우면 안쪽이 막혀서 벽 두께를 '+S.wall+'mm로 줄였어요.','Wall reduced to '+S.wall+'mm; thicker would close the inside.'),1);
  else if(S.W>W0)msg(Tr('벽 두께를 지키려고 최대 지름을 '+S.W+'mm로 맞췄어요.','Max diameter set to '+S.W+'mm to keep the wall.'),1);
  SL.forEach(([k])=>{$('s_'+k).value=S[k];$('o_'+k).textContent=S[k]+(k==='holes'?Tr('개',''):'mm')});
- $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();if(RNREADY)syncRound();draw();drawTop();drawSec();showSharp();placeRetouch();
+ $('o_W').textContent=Tr(S.W+'mm · 최소 ',S.W+'mm · min ')+Math.ceil(wmin)+'mm';refreshUndo();build();if(RNREADY)syncRound();draw();drawTop();drawSec();showSharp();placeRetouch();spreadUI();
 }
 /* 탑뷰: 형태잡기 영역 오른쪽 위(컴퓨터 화면에서만). 손잡이를 끌어 가로·세로를 바꾸고, 숫자와 범위가 함께 보인다 */
 const TVW=164;
@@ -763,7 +907,9 @@ const smpId=(p,sq)=>p.id+(sq?'_sq':''); /* 샘플 보관 이름: 원형은 pot1,
 const smpHidden=p=>HIDE.samples.includes(smpId(p,isSq()));
 function renderPre(){
  const Vr=$('vars');Vr.innerHTML='';
- PRE.filter(p=>p.cat===cat&&!smpHidden(p)).forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=Tr(p.k,p.n);b.setAttribute('aria-pressed',String(p.id===cur));b.addEventListener('click',()=>preset(p.id));Vr.appendChild(b)});
+ [['pot',['pot']],['vase',['vase']],['tray',['tray','bowl']]].forEach(([g,cs])=>{const L=PRE.filter(p=>cs.includes(p.cat)&&!smpHidden(p));if(!L.length)return;
+  const h=document.createElement('div');h.className='gl';h.style.cssText='flex-basis:100%;margin:6px 0 0';tx(h,CATN[g][0],CATN[g][1]);Vr.appendChild(h);
+  L.forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=Tr(p.k,p.n);b.setAttribute('aria-pressed',String(p.id===cur));b.addEventListener('click',()=>preset(p.id));Vr.appendChild(b)})});
 }
 function preset(id){
  const p=PRE.find(x=>x.id===id);if(S.prof.length)push();cur=id;cat=p.cat;
@@ -796,11 +942,11 @@ function setColor(c){mat.color.set(c);dmat.color.set(c);lightFor();syncColorUI()
 
 /* ---------- 장식 단계 (양각: 별·하트) ---------- */
 const REL=1,SINK=.8,SINK_T=1.2,RO=.6,EMB=.12,GAP=1.5,EDGE_M=3; /* 양각 높이, 벽에 파묻는 깊이, 장식 사이 최소 간격, 위·아래 끝 여백(mm) */
-const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)');
+const HINT=()=>Tr('화분 위에 마우스를 올리면 미리보기가 보여요. 클릭하면 놓이고, 드래그하면 화면이 돌아가요. (터치: 화분을 탭해서 위치 선택)','Hover over the pot to preview. Click to place; drag to rotate. (Touch: tap the pot to pick a spot.)')+(noAsym()?Tr(' 트레이는 안쪽 바닥에도 놓을 수 있어요.',' On trays you can also decorate the inner floor.'):'');
 let dpat=null;const patMax=()=>dpat==='p_cone'?20:40; /* 원뿔 징은 최대 20mm (높이 = 지름×0.6이라 너무 높아지지 않게) */const PATS=window.MULLE_PATS||{LIST:[],isPat:()=>false,load:c=>c&&c(),ready:()=>false};const isTL=k=>k==='text'||PATS.isPat(k);if(!dpat&&PATS.LIST[0])dpat=PATS.LIST[0].id;
 let custom=false,stage='body',dk='star',dch='A',dcase='U',dfont='serif',dsize=16,tsz={place:16,text:12,pat:PATS.LIST[0]?Math.max(6,Math.round(Math.max(PATS.LIST[0].w,PATS.LIST[0].h))):13},dang=0,did=0,tool='pat',eraseId=null,pv=null,pvValid=false,pvPending=false,dmsg=HINT(),dimsMsg='',SF=null;
 const decos=[];
-const WH=()=>wph===1?Tr('점토를 좌우로 끌면 둘레 전체가 같이 변해요. 화분 높이는 아래 슬라이더로 정해 두세요. 벽 3mm · 바닥 4mm 고정.','Drag the clay sideways to shape the whole ring. Set the pot height with the slider below. Wall 3mm, floor 4mm fixed.'):Tr('누른 자리만 밀리거나 늘어나요. 좌우로 끌어 눌러 주세요. 높이는 그대로예요. 벽 3mm · 바닥 4mm 고정.','Only the spot you press moves. Drag sideways to shape, up/down for height. Wall 3mm, floor 4mm fixed.');
+const WH=()=>wph===1?Tr('점토를 좌우로 끌면 둘레 전체가 같이 변해요. 화분 높이는 아래 슬라이더로 정해 두세요. 벽 2.5mm · 바닥 3mm 고정.','Drag the clay sideways to shape the whole ring. Set the pot height with the slider below. Wall 2.5mm, floor 3mm fixed.'):Tr('누른 자리만 밀리거나 늘어나요. 좌우로 끌어 눌러 주세요. 높이는 그대로예요. 벽 2.5mm · 바닥 3mm 고정.','Only the spot you press moves. Drag sideways to shape, up/down for height. Wall 2.5mm, floor 3mm fixed.');
 const setSum=()=>{$('sum').textContent=stage==='body'?(WHEEL?(wNote||WH())+'\n':'')+dimsMsg:dmsg};
 const refreshUndo=()=>{$('undo').disabled=stage==='body'?!hist.length:stage==='result'||!decos.length};
 
@@ -906,6 +1052,7 @@ function wStrain(c){
  let str=0;{const P=(u,v)=>{const q=wSurf(c.th,y0,u,v);return[q.r*q.sn,q.y,q.r*q.cs]},h=1,D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);for(const q of pts){const p0=P(q[0],q[1]);str=Math.max(str,Math.abs(D(p0,P(q[0]+h,q[1]))/h-1),Math.abs(D(p0,P(q[0],q[1]+h))/h-1))}}
  return{tilt,vary,str}}
 const STRAIN_TILT=55,STRAIN_STR=.40;
+const mapPtW=(...a)=>mapPt(...a);
 function mapPt(th0,s0,u,v,d){
  const a=atArc(s0+v),k=1/Math.sqrt(1+a.sl*a.sl),nr=k,ny=-a.sl*k;
  if(isRect()){
@@ -1022,6 +1169,7 @@ function topoOf(L){let J=TOPO.get(L);if(J)return J;const I=L.I,nV=L.nV,ed=new Ma
  for(const[key,v]of ed){const u=(key-v)/nV;if(!ed.has(v*nV+u))J.push(v,u,u+nV,v,u+nV,v+nV)}
  J=new Uint32Array(J);TOPO.set(L,J);return J}
 function reliefGeom(c,coarse){
+ const mapPt=c.fl?(t,s,u,v,d)=>[c.fx+u,G.fl+d,c.fz-v]:mapPtW; /* 바닥 장식: 위로 솟게 */
  const L=coarse&&(PATS.isPat(c.kind)||c.kind==='text')?coarseRelief(c):LR(c),nV=L.nV; /* 마우스를 올린 미리보기는 가벼운 모양으로 (글자도) */let I=L.I;
  if(L.single){
   /* 글자: 윗면만 있는 열린 면이라 슬라이서(Cura 등)가 버린다 → 밑면(벽 속 SINK_T 깊이)과 옆면을 더해 닫힌 입체로 만든다 */
@@ -1048,7 +1196,19 @@ function polysTouch(A,B,gap){
 }
 /* 글자처럼 복잡한 모양: 한쪽 윤곽 점이 다른 쪽에서 GAP 안에 들어오는지 */
 const gapHit=(A,B,dx,dy)=>{for(const p of A.bpts)if(B.sd(p[0]-dx,p[1]-dy)>-GAP)return true;return false};
+/* 트레이형: 안쪽 바닥 장식 — 가장자리에서 1.5mm 떨어지고, 바닥 장식끼리 겹치지 않게 */
+function checkFloor(c){
+ if(!noAsym())return Tr('바닥 장식은 트레이형에서만 놓을 수 있어요.','Floor decorations are for trays only.');
+ const Lc=LR(c),h=G.inn[0][0],M=1.5;
+ for(const[u,v]of Lc.loc){const x=c.fx+u,z=c.fz-v;let d;if(isRect()){const cr=crI(G.fl,h),qx=Math.max(Math.abs(x)-(h-cr),0),qz=Math.max(Math.abs(z)-(h-cr),0);d=Math.hypot(qx,qz)-cr}else d=Math.hypot(x,z)-h;
+  if(d>-M)return Tr('안쪽 바닥 가장자리에서 조금 더 떨어진 곳에 놓아 주세요.','Move it a little away from the edge of the inner floor.')}
+ for(const e of decos){if(!e.fl)continue;const Le=LR(e),dx=e.fx-c.fx,dy=-(e.fz-c.fz);if(Math.hypot(dx,dy)>Lc.Rm+Le.Rm+GAP)continue;
+  const hit=(isTL(c.kind)||isTL(e.kind))?(gapHit(Lc,Le,dx,dy)||gapHit(Le,Lc,-dx,-dy)):polysTouch(Lc.loc,Le.loc.map(p=>[p[0]+dx,p[1]+dy]),GAP);
+  if(hit)return Tr('다른 장식과 겹쳐서 놓을 수 없어요.','Overlaps another decoration.')}
+ return null}
 function check(c){
+ {const mn=minFor(c.kind,c.ch,c.font);if(c.size<mn-1e-6)return Tr('이 장식은 '+mn+'mm 이상이어야 가는 선까지 끊기지 않고 출력돼요.','This needs to be at least '+mn+'mm so thin lines print without breaking.')}
+ if(c.fl)return checkFloor(c);
  const Lc=LR(c),P=Lc.loc,sLo=sOfY(RND.lo),sHi=sOfY(RND.hi);
  for(const[u,v]of P){const sv=c.s0+v;
   if(sv<sLo||sv>sHi)return Tr('화분 위·아래 끝(둥글게 마감한 부분 포함)에서 더 떨어진 곳에 놓아 주세요.','Too close to the top or bottom edge (rounded edges included).');
@@ -1060,6 +1220,7 @@ function check(c){
  const Rc=Lc.Rm;
  if(WHEEL&&WF&&wph===2){const sx=wStrain(c);if(sx.str>STRAIN_STR){const m=Math.round(sx.str*100);return Tr('이 자리는 장식이 약 '+m+'% 변형돼요(한도 '+Math.round(STRAIN_STR*100)+'%). 더 완만한 곳에 놓아 주세요.','The shape would distort about '+m+'% here (limit '+Math.round(STRAIN_STR*100)+'%). Pick a gentler spot.')}if(sx.tilt>STRAIN_TILT){return Tr('이 자리는 표면이 거의 수직에 가까워요: 기울기 '+Math.round(sx.tilt)+'° (한도 '+STRAIN_TILT+'°).','Surface nearly vertical here: tilt '+Math.round(sx.tilt)+'° (limit '+STRAIN_TILT+'°).')}}
  for(const e of decos){
+  if(e.fl)continue;
   const Le=LR(e),Pe=Le.loc,Re=Le.Rm;
   let dx;if(isRect()){const gc=sqGeo(atArc(c.s0).r),ge=sqGeo(atArc(e.s0).r),PP=(gc.P+ge.P)/2,ae=sqAnchor(ge,e.th),ac=sqAnchor(gc,c.th);let dd=sqSg(ae,gc)-sqSg(ac,gc);dx=((dd+PP/2)%PP+PP)%PP-PP/2}
   else{const rm=(atArc(c.s0).r+atArc(e.s0).r)/2;let dth=e.th-c.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));dx=dth*rm}
@@ -1087,8 +1248,9 @@ function hitSurface(e){
  pot.updateMatrixWorld(true);cam.updateMatrixWorld(true);rc.setFromCamera(ndc,cam);
  for(const h of rc.intersectObject(outerMesh,false)){
   const p=outerMesh.worldToLocal(h.point.clone()),d=outerMesh.worldToLocal(h.point.clone().add(rc.ray.direction)).sub(p);
-  if(p.x*d.x+p.z*d.z<0)return{th:Math.atan2(p.x,p.z),y:p.y}; /* 카메라 쪽을 보는 바깥 면만 */
+  if(p.x*d.x+p.z*d.z<0){if(floorMesh&&noAsym()){const f=rc.intersectObject(floorMesh,false)[0];if(f&&f.distance<h.distance){const q=floorMesh.worldToLocal(f.point.clone());return{fl:true,x:q.x,z:q.z}}}return{th:Math.atan2(p.x,p.z),y:p.y}} /* 카메라 쪽을 보는 바깥 면만 */
  }
+ if(floorMesh&&noAsym()&&stage==='decorate'){const f=rc.intersectObject(floorMesh,false)[0];if(f){const q=floorMesh.worldToLocal(f.point.clone());return{fl:true,x:q.x,z:q.z}}} /* 트레이: 안쪽 바닥 */
  return null;
 }
 function renderPreview(){
@@ -1099,7 +1261,7 @@ function renderPreview(){
   dmsg=pvPending?Tr('이 장식을 지울까요? 「지우기」를 눌러 확정하세요.','Erase this decoration? Press Erase to confirm.'):Tr('클릭하면 주황색으로 표시된 이 장식이 지워져요.','Click to erase the highlighted (orange) decoration.');setSum();$('placeBtn').hidden=!pvPending;$('placeBtn').disabled=false;markList();return}
  $('placeBtn').textContent=Tr('여기에 놓기','Place here');
  if(stage!=='decorate'||!pv){pvMesh.visible=false;$('placeBtn').hidden=true;if(stage==='decorate'){dmsg=HINT();setSum()}return}
- const c={kind:curKind(),ch:dch,font:dfont,th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180},why=check(c);
+ const c={kind:curKind(),ch:dch,font:dfont,th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180,...(pv.fl?{fl:1,fx:pv.fx,fz:pv.fz}:{})},why=check(c);
  pvValid=!why;
  pvMesh.geometry.dispose();pvMesh.geometry=reliefGeom(c,true);pvMesh.material=why?pvBad:pvOk;pvMesh.visible=true; /* 놓기 전 미리보기는 가벼운 문양으로 */
  dmsg=why?Tr(('주의: '+why),('Warning: '+why)):(pvPending?Tr('여기에 놓을까요? 「여기에 놓기」를 눌러 확정하세요.','Place here? Press Place here to confirm.'):Tr('클릭하면 여기에 놓여요.','Click to place here.'));setSum();
@@ -1114,6 +1276,9 @@ function pickDeco(e){
  return hs[0].object.userData.id;
 }
 const curKind=()=>tool==='text'?'text':tool==='pat'?dpat:dk;
+/* 가장 얇은 획이 0.8mm 이상 되는 최소 크기(mm) — 글자는 대문자 H(한글은 '한') 높이, 문양은 긴 쪽 */
+const minFor=(kind,ch,font)=>kind==='text'?(isHan(ch)?(font==='sans'?13:20):(font==='sans'?9:15)):PATS.isPat(kind)?((PATS.byId(kind)||{}).min||6):(SMIN[kind]||6);
+function syncMin(){if(tool==='erase'||stage!=='decorate')return;const el=$('s_dsize');if(!el)return;const mn=minFor(curKind(),dch,dfont);el.min=mn;if(+el.max<mn)el.max=mn;if(dsize<mn){dsize=mn;tsz[tool]=dsize;el.value=dsize;$('o_dsize').textContent=dsize+'mm'}}
 function markList(){return;[...$('dlist').children].forEach(r=>{if(r.dataset.id)r.dataset.hl=(tool==='erase'&&+r.dataset.id===eraseId)?'1':'0'})}
 const fontTitle=()=>Tr('글자 ('+(dfont==='sans'?'산세리프체':'세리프체')+') · 한 글자씩 놓아요','Letter ('+(dfont==='sans'?'sans-serif':'serif')+') · one at a time');
 function setTool(t){
@@ -1129,12 +1294,12 @@ function setTool(t){
 }
 let hovE=null,hovQ=false; /* 마우스가 움직여도 한 화면(프레임)에 한 번만 계산 */
 function hover(e){hovE={clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType};if(hovQ)return;hovQ=true;requestAnimationFrame(()=>{hovQ=false;hoverNow(hovE)})}
-function hoverNow(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?{th:h.th,s0:sOfY(h.y)}:null;renderPreview()}
+function hoverNow(e){if(tool==='erase'){eraseId=pickDeco(e);renderPreview();return}const h=hitSurface(e);pv=h?(h.fl?{fl:1,fx:h.x,fz:h.z,th:0,s0:0}:{th:h.th,s0:sOfY(h.y)}):null;renderPreview()}
 function tapAt(e){const touch=e.pointerType!=='mouse';pvPending=touch;hoverNow(e);if(!touch)commit()}
 function commit(){
  if(tool==='erase'){if(eraseId!=null){const id=eraseId;eraseId=null;pvPending=false;removeDeco(id);dmsg=Tr('장식을 지웠어요.','Decoration erased.');setSum()}return}
  if(!pv||!pvValid)return;
- const c={id:++did,kind:curKind(),ch:dch,font:dfont,th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180};
+ const c={id:++did,kind:curKind(),ch:dch,font:dfont,th:pv.th,s0:pv.s0,size:dsize,ang:dang*Math.PI/180,...(pv.fl?{fl:1,fx:pv.fx,fz:pv.fz}:{})};
  decos.push(c);const m=new THREE.Mesh(reliefGeom(c),dmat);m.userData.id=c.id;placedGrp.add(m);
  pv=null;pvPending=false;renderPreview();refreshDeco();dmsg=Tr('장식을 놓았어요. 다른 위치에도 놓을 수 있어요.','Placed. You can add more.');setSum();
 }
@@ -1147,7 +1312,8 @@ function undoDeco(){const d=decos[decos.length-1];if(d){removeDeco(d.id);dmsg=Tr
 function clearDecos(){decos.length=0;placedGrp.children.slice().forEach(m=>{m.geometry.dispose();placedGrp.remove(m)});refreshDeco()}
 const SHAPE_NAME={star:'Star',heart:'Heart'};
 function refreshDeco(){
- $('binfo').textContent=Tr('몸체 확정됨: 높이 '+S.H+'mm · '+(isSq()?'최대 너비 ':'최대 지름 ')+S.W+'mm · 벽 '+S.wall+'mm. 수정하려면 위쪽 「성형으로 돌아가기」를 눌러 주세요.','Body locked: height '+S.H+'mm · '+(isSq()?'max width ':'max dia. ')+S.W+'mm · wall '+S.wall+'mm. To change it, press Back to Shaping above.');
+ if(texOn()&&TEX.k!=='none'){clearTimeout(refreshDeco.t);refreshDeco.t=setTimeout(()=>{if(texOn())build()},60)}
+ $('binfo').textContent=Tr('몸체 확정됨: 높이 '+S.H+'mm · '+(isSq()?'최대 너비 ':'최대 지름 ')+S.W+'mm · 벽 2.5mm. 수정하려면 위쪽 「성형으로 돌아가기」를 눌러 주세요.','Body locked: height '+S.H+'mm · '+(isSq()?'max width ':'max dia. ')+S.W+'mm · wall 2.5mm. To change it, press Back to Shaping above.');
  refreshUndo();
 }
 
@@ -1155,14 +1321,17 @@ function refreshDeco(){
 function setStage(s){
  stage=s;wBody=WHEEL&&s==='body';spotM.visible=false;ringL.visible=false;if(WHEEL&&WF)build();pv=null;pvPending=false;blank=false;
  {const mn=document.querySelector('main'),sm=s==='body'&&!custom;const wl=WHEEL&&s==='body';mn.classList.toggle('deco',s!=='body'||sm||wl);mn.classList.toggle('simple',sm)}
- [['shapeBox',s==='body'&&!WHEEL],['bodyA',false],['bodyB',s==='body'&&custom&&(!WHEEL||wph===1)],['rndS',s==='body'&&custom&&!WHEEL],['holeS',s==='body'&&custom&&!WHEEL],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
+ [['shapeBox',s==='body'&&!WHEEL],['bodyA',false],['bodyB',s==='body'&&custom&&(!WHEEL||wph===1)],['rndS',false],['holeS',s==='body'&&custom&&!WHEEL&&cat==='pot'],['texBox',s==='texture'],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
  $('goResult').hidden=s!=='decorate';$('backDeco').hidden=s!=='result';
- ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=s!=='body'||(WHEEL&&i!=='goDeco')});
- $('backBody').hidden=s!=='decorate';fromLbl();$('wStop').hidden=!(WHEEL&&s==='body');{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on||WHEEL;$('wRestart').hidden=!(WHEEL&&s==='body'); /* 물레: 위쪽 「새 점토」 대신 「다음 단계」 아래 「다시 만들기」 */document.querySelector('header .acts').classList.toggle('ts',on)}
- $('stageTag').textContent=Tr(s==='body'?'01 / 성형':s==='decorate'?'02 / 시문':'03 / 출요',s==='body'?'01 / Shaping':s==='decorate'?'02 / Decorating':'03 / Kiln Out');
+ ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=i==='goDeco'?!((s==='body'&&custom)||s==='texture'):(s!=='body'||WHEEL)});if(typeof spreadUI==='function')spreadUI();
+ $('backBody').hidden=!(s==='decorate'||s==='texture');tx($('backBody'),s==='texture'?'성형으로 돌아가기':'표면 질감으로 돌아가기 — 시문 초기화',s==='texture'?'Back to shaping':'Back to texture (resets decor)');if(s==='texture')fromLbl();$('wStop').hidden=!(WHEEL&&s==='body');{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on||WHEEL;$('wRestart').hidden=!(WHEEL&&s==='body'); /* 물레: 위쪽 「새 점토」 대신 「다음 단계」 아래 「다시 만들기」 */document.querySelector('header .acts').classList.toggle('ts',on)}
+ {const k=s==='body'?(!custom?0:WHEEL?2:1):s==='texture'?3:s==='decorate'?4:5,KO=['샘플 선택','성형','비대칭 성형','표면 질감','시문','미리보기'],EN=['Sample','Shaping','Free shaping','Surface texture','Decorating','Preview'];$('stageTag').textContent=Tr('0'+(k+1)+' / '+KO[k],'0'+(k+1)+' / '+EN[k])}
  if(s!=='result'){clearPlants();extraH=0}
- $('capBtn').hidden=s!=='result';$('spinBtn').hidden=s!=='result';if(s!=='result'){spin=false;$('spinBtn').setAttribute('aria-pressed','false')}$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate';$('roundBox').hidden=false;$('colH').textContent=colHText();$('smpH').textContent=$('shpH').textContent=smpHText();
- if(s==='decorate'){buildSurface();dmsg=HINT();syncRound();syncHoles();if(!dpat&&PATS.LIST[0])dpat=PATS.LIST[0].id;setTool('pat');drawShp() /* 시문 단계는 「문양」(첫 문양 꽃)이 처음부터 골라져 있게 */}
+ $('capBtn').hidden=s!=='result';$('spinBtn').hidden=s!=='result';if(s!=='result'){spin=false;$('spinBtn').setAttribute('aria-pressed','false')}$('orderBtn').hidden=s!=='result';$('holeBox').hidden=s!=='decorate'||cat!=='pot';$('roundBox').hidden=true;$('colH').textContent=colHText();$('smpH').textContent=$('shpH').textContent=smpHText();
+ if(s==='texture'||s==='decorate'||s==='result'){S.wall=texWall();build();buildSurface()}
+ if(s==='body'&&S.wall!==2.5){S.wall=2.5;build()}
+ if(s==='texture'&&typeof texUI==='function')texUI();
+ if(s==='decorate'){dmsg=HINT();syncRound();syncHoles();if(!dpat&&PATS.LIST[0])dpat=PATS.LIST[0].id;setTool('pat');drawShp() /* 시문 단계는 「문양」(첫 문양 꽃)이 처음부터 골라져 있게 */}
  if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 내부 채움과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different fillings and plants.');buildResult();syncResUI()}
  renderPreview();refreshDeco();setSum();syncColorUI();setRough(rough);placeRetouch();
 }
@@ -1180,20 +1349,25 @@ function tell(text,ok){return new Promise(res=>{
  document.addEventListener('keydown',kd);$('dlgYes').onclick=done;
 })}
 $('goDeco').addEventListener('click',async()=>{
+ if(stage==='texture'){setStage('decorate');requestAnimationFrame(fit);return} /* 표면 질감 → 시문 */
+ if(G.bad&&!(WHEEL&&WF)){msg(Tr('안쪽 공간이 너무 좁은 부분이 있어서 다음 단계로 갈 수 없어요. 모양을 넓혀 주세요.','Inner space is too narrow in places. Widen the shape.'),1);return}
+ if(!(WHEEL&&WF)){if(typeof slopeBlock==='function'&&await slopeBlock())return;
+  if(!noAsym()){enterAsym();return}} /* 성형 → 비대칭 성형 (트레이형은 건너뛰어요) */
  if(WHEEL&&wph===2&&WF){const sp=wSharp();if(sp.k>SHARP_MAX){const tx=Tr('뾰족한 부분이 있어서 다음 단계로 넘어갈 수 없어요.\n\n이 모양은 제작하기 어려워요. 뾰족한 부분을 완만하게 만들어 주세요. (가장 뾰족한 곳: 높이 약 '+Math.round(sp.y)+'mm 근처)','There are sharp points, so you can\'t move on yet.\n\nThis shape is hard to make. Please smooth the sharp parts out. (Sharpest spot: around '+Math.round(sp.y)+'mm height)');msg(tx.split('\n')[0],1);await tell(tx,Tr('확인','OK'));return}}
- if(WHEEL&&wph===2&&WF){const mn=[];for(let j=0;j<N;j++){let m=1e9;for(let a=0;a<NA;a++)m=Math.min(m,WF.R[a*N+j]);mn.push(m)}setMM(mn,S.H);sync()}
- if(WHEEL&&wph===1){wph=2;WF={R:new Float32Array(NA*N)};const hw=S.W/2;for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF.R[a*N+j]=S.prof[j]*hw;WF0={R:WF.R.slice(),prof:S.prof.slice(),W:S.W};hist.length=0;wNote='';$('bodyB').hidden=true;sync();msg('');return}
- if(G.bad){msg(Tr('안쪽 공간이 너무 좁은 부분이 있어서 확정할 수 없어요. 벽을 얇게 하거나 모양을 넓혀 주세요.','Inner space is too narrow in places. Thin the wall or widen the shape.'),1);return}
- const yes=await ask(Tr('시문을 시작하면 성형한 몸체의 형태와 두께는 바꿀 수 없습니다. 성형을 다시 하려면 시문을 초기화해야 합니다.\n\n높이 '+S.H+'mm · 최대 지름 '+S.W+'mm · 벽 '+S.wall+'mm · 바닥 '+S.floor+'mm','Once you start decorating, the shape and thickness are locked. To reshape the pot, your decorations must be reset.\n\nHeight '+S.H+'mm · Max dia. '+S.W+'mm · Wall '+S.wall+'mm · Floor '+S.floor+'mm'),Tr('성형 계속하기','Keep shaping'),Tr('확정하고 시문하기','Lock and decorate'));
- if(yes)setStage('decorate');
+ if(WHEEL&&WF&&wfSame()){Object.assign(S,JSON.parse(JSON.stringify(ASY0?ASY0.S:S)));if(ASY0){cat=ASY0.cat;cur=ASY0.cur}WF=null;WF0=null;WHEEL=false;wph=1;sync()} /* 비대칭으로 바꾸지 않았으면 원래 모양(정확한 사각형 등) 그대로 */
+ else if(WHEEL&&WF){const mn=[];for(let j=0;j<N;j++){let m=1e9;for(let a=0;a<NA;a++)m=Math.min(m,WF.R[a*N+j]);mn.push(m)}setMM(mn,S.H);sync()}
+ const L=LIM[cat],yes=await ask(Tr('다음 단계부터는 모양을 바꿀 수 없어요. 모양을 다시 바꾸려면 이 단계로 돌아와야 해요.\n\n지금 모양(비율)은 그대로 두고, 크기를 최대 크기('+L.W[1]+'×'+L.H[1]+'mm 안)로 맞춰요.','From the next step the shape is locked. To change it, come back to this step.\n\nThe shape (proportions) stays the same and the size is set to the maximum (within '+L.W[1]+'×'+L.H[1]+'mm).'),Tr('성형 계속하기','Keep shaping'),Tr('확정하기','Lock shape'));
+ if(!yes)return;
+ autoMax();setStage('texture');requestAnimationFrame(fit);
 });
 $('backBody').addEventListener('click',async()=>{
- if(FROM){const h=FROM.p==='hum';
+ if(FROM&&stage==='texture'){const h=FROM.p==='hum';
   if(decos.length){const yes=await ask(Tr((h?'소리 화분':'물레 화분')+'으로 돌아가면 추가한 시문이 모두 초기화됩니다. 모양과 색상은 그대로예요. 계속할까요?','Going back to the '+(h?'Sound':'Wheel')+' pot resets all decorations. Shape and color are kept. Continue?'),Tr('취소','Cancel'),Tr('돌아가기','Go back'));if(!yes)return}
   try{sessionStorage.setItem('mulle_back',JSON.stringify(Object.assign({p:FROM.p},FROM.back)))}catch(e){}
   location.href=FROM.p+'.html?color='+encodeURIComponent('#'+mat.color.getHexString());return}
- if(decos.length){const yes=await ask(Tr('성형으로 돌아가면 추가한 시문이 모두 초기화됩니다. 색상은 유지됩니다. 계속할까요?','Going back to shaping resets all decorations. Color is kept. Continue?'),Tr('취소','Cancel'),Tr('성형으로 돌아가기','Back to shaping'));if(!yes)return}
- clearDecos();setStage('body');requestAnimationFrame(size);
+ if(stage==='texture'){setStage('body');requestAnimationFrame(size);return}
+ if(decos.length){const yes=await ask(Tr('표면 질감으로 돌아가면 추가한 시문이 모두 초기화됩니다. 색상은 유지됩니다. 계속할까요?','Going back to surface texture resets all decorations. Color is kept. Continue?'),Tr('취소','Cancel'),Tr('돌아가기','Go back'));if(!yes)return}
+ clearDecos();setStage('texture');requestAnimationFrame(fit);
 });
 $('placeBtn').addEventListener('click',commit);
 $('goResult').addEventListener('click',()=>setStage('result'));
@@ -1208,6 +1382,7 @@ $('backDeco').addEventListener('click',()=>{setStage('decorate');requestAnimatio
 function renderPats(){const g=$('pats');g.innerHTML='';PATS.LIST.forEach(p=>{const b=document.createElement('button');b.className='btn pat';b.title=Tr(p.ko,p.en);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(p.id===dpat));const im=document.createElement('img');im.src=p.src;im.alt='';b.appendChild(im);
  b.addEventListener('click',()=>{if(!PATS.ready(p.id))return;dpat=p.id;{const el=$('s_dsize');el.max=patMax();dsize=clamp(Math.round(Math.max(p.w,p.h)),+el.min,+el.max);tsz.pat=dsize;el.value=dsize;$('o_dsize').textContent=dsize+'mm'}[...g.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawShp();renderPreview()});g.appendChild(b)})}
 function drawShp(){
+ syncMin();
  const cv=$('shp'),d=devicePixelRatio||1,W=150;if(cv.width!==W*d||cv.height!==W*d){cv.width=W*d;cv.height=W*d} /* 가로·세로 둘 다 확인 (화면 배율 2배 기기에서 기본 캔버스 300×150과 가로가 같아 세로가 안 맞던 문제) */
  const g=cv.getContext('2d'),cs=getComputedStyle(document.documentElement),k=2.5,C=W/2,RR=64;
  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,W);
@@ -1266,7 +1441,6 @@ function renderHan(){
  const bad=!!q&&all.length>han.length,n=$('nHan');n.textContent=bad?Tr('한글을 입력해 주세요. (자음·모음 또는 완성된 글자)','Please type Korean (Hangul) — a consonant, vowel or full syllable.'):han.length?'':Tr('자음·모음이나 글자를 입력하고, 아래에 나온 글자를 누르면 장식으로 써요.','Type a Korean consonant, vowel or syllable, then tap it below to use it.');n.classList.toggle('warn',bad);
  $('hanQ').placeholder=Tr('한글 입력 (예: ㄱ, ㅏ, 한)','Type Korean (e.g. ㄱ, ㅏ, 한)');$('hanQ').setAttribute('aria-label',$('hanQ').placeholder)}
 async function pickHan(c){await krFont(dfont,c);LRC.clear();GLC.clear();LRCc.clear();dch=c;
- if(tool==='text'&&c.charCodeAt(0)>=0xAC00&&dsize<8){dsize=8;tsz.text=8;const el=$('s_dsize');if(el){el.value=8;$('o_dsize').textContent='8mm'}} /* 받침 있는 글자는 획이 가늘어서 8mm 이상으로 */
  renderHan();drawShp();renderPreview()}
 $('hanQ').addEventListener('input',renderHan);
 $('hanQ').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();const f=[...$('hanQ').value].find(isHan);if(f)pickHan(f)});
@@ -1491,6 +1665,7 @@ const ORDER_MAIL='mullemulleonline@gmail.com';
 /* Google Apps Script 웹앱 주소(배포 후 여기에 붙여넣기). 비어 있으면 메일 앱 열기 방식으로 동작 */
 const ORDER_URL=MULLE.API;
 function stlBlob(){
+ if(texOn()&&TEXSTEP!==.7){TEXSTEP=.7;try{build();return stlBlob()}finally{TEXSTEP=.45;build()}}
  const T=[];
  const add=m=>{const g=m.geometry,P=g.attributes.position,ix=g.index,n=ix?ix.count:P.count;
   const v=i=>{const k=ix?ix.getX(i):i;return[P.getX(k),-P.getZ(k),P.getY(k)]};
@@ -1499,7 +1674,7 @@ function stlBlob(){
    T.push([a,b,c])}};
  grp.children.forEach(m=>{if(m.material!==wmat)add(m)});
  /* 문양은 화면용보다 성긴 격자로 다시 만들어 넣는다 (출력 해상도로 충분하고 파일이 가벼워짐) */
- placedGrp.children.forEach(m=>{const d=decos.find(x=>x.id===m.userData.id);if(d&&PATS.isPat(d.kind)){const g=reliefGeom(d,true);add({geometry:g});g.dispose()}else add(m)});
+ placedGrp.children.forEach(m=>{const d=decos.find(x=>x.id===m.userData.id);if(d&&(PATS.isPat(d.kind)||d.kind==='text')){const g=reliefGeom(d,true);add({geometry:g});g.dispose()}else add(m)});
  const buf=new ArrayBuffer(84+T.length*50),dv=new DataView(buf);
  new TextEncoder().encode('Mulle! pot (mm)').forEach((b,i)=>dv.setUint8(i,b));
  dv.setUint32(80,T.length,true);let o=84;
@@ -1514,9 +1689,10 @@ function orderText(f){
  const dn=decos.map(d=>d.kind==='text'?'글자 '+d.ch+' '+d.size+'mm':PATS.isPat(d.kind)?(PATS.byId(d.kind).proc?'':'그림 문양 ')+PATS.name(d.kind,'ko')+' '+d.size+'mm (높이 '+(+PATS.height(d.kind,d.size).toFixed(1))+'mm)':({star:'별',heart:'하트',circle:'원',square:'네모',tri:'삼각형',dia:'마름모',sun:'해',cloud:'구름',flower:'꽃'}[d.kind]||'모양')+' '+d.size+'mm');
  const maxD=Math.round(Math.max(...G.out.map(p=>p[0]))*2);
  return ['[Mulle! 제작 요청서]','주문번호: '+orderId,'',
-  '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형')+(isStretch()?(isSq()?' · 직사각형으로 늘림':' · 타원형으로 늘림(양 끝이 둥근 길쭉한 모양)'):''),(isStretch()?'- 가로(X) × 세로(Y): '+(maxD+2*S.ex)+' × '+(maxD+2*S.ez)+'mm':'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm'),'- 벽 두께: '+S.wall+'mm','- 바닥 두께: '+S.floor+'mm',
+  '■ 화분 사양','- 높이: '+S.H+'mm','- 화분 모양: '+(WHEEL&&WF?'비대칭 성형 (위에서 본 크기 '+wfBox().map(v=>Math.round(v)).join(' × ')+'mm)':'')+(WHEEL&&WF?'':isSq()?'사각형 (모서리 둥글기 '+S.corner+'mm)':'원형')+(isStretch()?(isSq()?' · 직사각형으로 늘림':' · 타원형으로 늘림(양 끝이 둥근 길쭉한 모양)'):''),(isStretch()?'- 가로(X) × 세로(Y): '+(maxD+2*S.ex)+' × '+(maxD+2*S.ez)+'mm':'- 최대 '+(isSq()?'너비(한 변)':'지름')+': '+maxD+'mm'),'- 벽 두께: 2.5mm'+(S.wall>2.6?' (질감 홈 바닥 기준, 안쪽 벽은 '+S.wall.toFixed(1)+'mm)':''),'- 바닥 두께: '+S.floor+'mm',
   '- 배수구멍: '+(hi.hr>=.5?hi.n+'개 · 지름 '+Math.round(hi.hr*2)+'mm':'없음'),
   '- 구연부 라운딩: '+Math.min(S.rim,RD.rimMax).toFixed(1)+'mm / 굽 라운딩: '+Math.min(S.foot,RD.footMax).toFixed(1)+'mm','- 색상: '+cn,'- 표면 거칠기: '+rough+' / 100'+({42:' (무광)',33:' (유광)'}[rough]||''),
+  '- 표면 질감: '+(TEX.k==='none'?'없음':TEXK.find(x=>x[0]===TEX.k)[1]+' '+['작게','중간','크게'][TEX.sz]+' ('+TEXSZ[TEX.k][TEX.sz]+'mm'+(TEX.k==='dot'?' · 높이 '+DOTH[TEX.sz]+'mm':' · 깊이 0.8mm')+')'),
   '- 장식(양각): '+(dn.length?dn.length+'개 — '+dn.join(', '):'없음'),'',
   '■ 주문자','- 입금자명은 주문자 이름과 같아야 입금 확인이 가능해요.','- 이름: '+(f.name||''),'- 연락처: '+(f.contact||''),'- 배송지: '+(f.addr||''),'- 요청사항: '+(f.note||'없음'),'',
   ''].join('\n')}
@@ -1543,7 +1719,7 @@ function confirmOrder(f){
  [[Tr('이름','Name'),f.name],[Tr('연락처','Phone'),f.contact],[Tr('배송지','Shipping address'),f.addr],[Tr('요청사항','Notes'),f.note||Tr('없음','None')]].forEach(([k,v],i)=>{
   const r=document.createElement('div');r.style.cssText='padding:9px 0;'+(i?'border-top:1px solid var(--line)':'');
   const a=document.createElement('div');a.className='st';a.style.margin='0 0 2px';a.textContent=k;const b=document.createElement('div');b.style.cssText='font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word';b.textContent=v;r.append(a,b);L.appendChild(r)});
- {const MKID=WHEEL?'wheel':'designer',amt=()=>{const e=$('ordAmt');if(e)e.textContent=MULLE.quoteText(MKID,LANG)};amt();if(!MULLE.cfg)MULLE.getCfg().then(amt,()=>{})} /* 예상 입금 금액 */
+ {const MKID='designer',amt=()=>{const e=$('ordAmt');if(e)e.textContent=MULLE.quoteText(MKID,LANG)};amt();if(!MULLE.cfg)MULLE.getCfg().then(amt,()=>{})} /* 예상 입금 금액 */
  $('ordN3').textContent=Tr('입금자명과 주문자 이름이 같아야 입금 확인이 가능해요. 다르면 확인이 늦어질 수 있어요.','The depositor name must match the name on the order, otherwise we cannot confirm your payment.');
  $('o_back').textContent=Tr('수정하기','Edit');$('o_back').onclick=orderForm;
  $('o_go').textContent=Tr('이대로 요청하기','Confirm & request');$('o_go').onclick=()=>sendOrder(f);
@@ -1555,13 +1731,13 @@ async function sendOrder(f){
   const blob=stlBlob(),b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
   const col='#'+mat.color.getHexString();
   const ims=orderImages(),thumb=await makeThumb(ims[0]);
-  const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({thumb,orderId,mk:WHEEL?'wheel':'designer',name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 '+S.wall+'mm · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:ims})});
+  const resp=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify({thumb,orderId,mk:'designer',name:f.name,contact:f.contact,addr:f.addr,note:f.note,color:col,summary:'높이 '+S.H+'mm · 지름 '+Math.round(Math.max(...G.out.map(q=>q[0]))*2)+'mm · 벽 2.5mm'+(TEX.k!=='none'?' · 질감 '+TEXK.find(x=>x[0]===TEX.k)[1]:'')+' · 장식 '+decos.length+'개',text:orderText(f),stl:b64,imgs:ims})});
   const j=await resp.json();if(!j.ok){if(j.err==='closed'){CLOSED=true;showClosed();return}throw new Error('server')}
   const oid=String(j.orderId||orderId);autoSaveOrder(oid);
   window.__of=null;orderId=orderId+'x';
   $('ordBox').innerHTML='<h3></h3><p class="st" id="ordDone"></p><div class="acts"><button class="btn primary" id="o_ok"></button></div>';
   $('ordBox').querySelector('h3').textContent=Tr('접수됐어요','Order received');
-  $('ordDone').replaceWith(MULLE.doneBlock(j,oid,f.name,LANG,WHEEL?'wheel':'designer')); /* 주문번호(크게) · 스마트스토어 결제 · 무통장입금 */
+  $('ordDone').replaceWith(MULLE.doneBlock(j,oid,f.name,LANG,'designer')); /* 주문번호(크게) · 스마트스토어 결제 · 무통장입금 */
   $('o_ok').textContent=Tr('확인','OK');$('o_ok').onclick=ordClose;
  }catch(e){btn.disabled=false;bk.disabled=false;msg.textContent=Tr('보내지 못했어요. 잠시 후 다시 시도하거나 '+ORDER_MAIL+' 로 문의해 주세요.','Could not send. Please try again, or contact '+ORDER_MAIL+'.')}
 }
@@ -1623,9 +1799,30 @@ function applyLang(){
 $('customBtn').addEventListener('click',()=>{custom=true;setStage('body');msg(INTRO())});
 
 const brushSg=()=>.18+.42*(BRUSH-1)/9,brushSy=()=>.06+.12*(BRUSH-1)/9;
-function placeRetouch(){if(!WHEEL)return;const on=wph===2&&stage==='body';rtB.hidden=!on;{const bb=document.getElementById('brushBox');if(bb){bb.hidden=!on;const sl=document.getElementById('s_brush');if(sl&&!sl.dataset.on){sl.dataset.on='1';sl.addEventListener('input',()=>{BRUSH=+sl.value;document.getElementById('o_brush').textContent=' '+BRUSH+' / 10';brushRingFlash()})}document.getElementById('o_brush').textContent=' '+BRUSH+' / 10'}}$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
+function placeRetouch(){const on=WHEEL&&wph===2&&stage==='body';rtB.hidden=!on;{const bb=document.getElementById('brushBox');if(bb){bb.hidden=!on;const sl=document.getElementById('s_brush');if(sl&&!sl.dataset.on){sl.dataset.on='1';sl.addEventListener('input',()=>{BRUSH=+sl.value;document.getElementById('o_brush').textContent=' '+BRUSH+' / 10';brushRingFlash()})}document.getElementById('o_brush').textContent=' '+BRUSH+' / 10'}}$('undo').style.left=on?(rtB.offsetWidth+16)+'px':''}
+/* 지금 모양(원형·사각형·늘린 모양)을 각도별 바깥 반지름으로 바꿔서 비대칭 성형을 시작해요 */
+function wfFromShape(){const R=new Float32Array(NA*N),hw=S.W/2,rect=isRect();
+ for(let j=0;j<N;j++){const h=Math.max(S.prof[j]*hw,MINI+S.wall);
+  if(!rect){for(let a=0;a<NA;a++)R[a*N+j]=h;continue}
+  const P=sqRing(h,crO(h)),n=P.length;
+  for(let a=0;a<NA;a++){const th=2*Math.PI*a/NA,dx=Math.sin(th),dz=Math.cos(th);let best=0;
+   for(let i=0;i<n;i++){const p0=P[i],p1=P[(i+1)%n],ex=p1[0]-p0[0],ez=p1[1]-p0[1],D=-dx*ez+ex*dz;if(Math.abs(D)<1e-12)continue;const t=(-p0[0]*ez+ex*p0[1])/D,u=(dx*p0[1]-dz*p0[0])/D;if(t>0&&u>=-1e-6&&u<=1+1e-6)best=Math.max(best,t)}
+   R[a*N+j]=best||h}}
+ return R}
+let ASY0=null; /* 비대칭 성형에 들어가기 전 모양 (돌아갈 때 그대로 되살려요) */
+function enterAsym(){ASY0={S:JSON.parse(JSON.stringify(S)),cat,cur};WF={R:wfFromShape()};WF0={R:WF.R.slice(),prof:S.prof.slice(),W:S.W};WHEEL=true;wph=2;S.shape='round';S.ex=0;S.ez=0;hist.length=0;wNote='';sync();setStage('body');msg(WH())}
+function exitAsym(){if(ASY0){Object.assign(S,JSON.parse(JSON.stringify(ASY0.S)));cat=ASY0.cat;cur=ASY0.cur}else if(WF0){S.prof=WF0.prof.slice();S.W=WF0.W}
+ WF=null;WF0=null;WHEEL=false;wph=1;ASY0=null;hist.length=0;renderPre();sync();setStage('body');msg(INTRO())}
+const wfSame=()=>!!(WF&&WF0&&WF.R.every((v,i)=>Math.abs(v-WF0.R[i])<1e-4));
+/* 다 만들면 모양(비율)은 그대로 두고 최대 크기로 맞춰요 */
+const wfBox=()=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let a=0;a<NA;a++){const th=2*Math.PI*a/NA,s=Math.sin(th),c=Math.cos(th);for(let j=0;j<N;j++){const r=WF.R[a*N+j];x0=Math.min(x0,r*s);x1=Math.max(x1,r*s);z0=Math.min(z0,r*c);z1=Math.max(z1,r*c)}}return[x1-x0,z1-z0]}; /* 비대칭 모양을 위에서 본 가로·세로 크기 */
+function autoMax(){const L=LIM[cat],w=WHEEL&&WF?Math.max(...wfBox()):S.W+2*Math.max(S.ex||0,S.ez||0),k=Math.min(L.W[1]/w,L.H[1]/S.H);
+ if(!(Math.abs(k-1)>.002))return;
+ S.H=Math.round(S.H*k*10)/10;S.W=Math.round(S.W*k*10)/10;S.ex=(S.ex||0)*k;S.ez=(S.ez||0)*k;
+ if(WF){for(let i=0;i<WF.R.length;i++)WF.R[i]*=k;if(WF0){for(let i=0;i<WF0.R.length;i++)WF0.R[i]*=k;WF0.W*=k}}
+ sync()}
 function newClay(){WF=null;WF0=null;wph=1;if(stage==='body')$('bodyB').hidden=false;Object.assign(S,{H:40,W:50,wall:3,floor:4,hole:6,holes:0,ex:0,ez:0,shape:'round',rim:.8,foot:1.5});S.prof=S.prof.map(()=>1);wNote='';sync()}
-$('wRestart').addEventListener('click',()=>{push();newClay()}); /* 새 점토로 처음부터 (되돌리기로 취소 가능) */
+$('wRestart').addEventListener('click',()=>exitAsym()); /* 비대칭 성형 → 성형으로 돌아가기 (비대칭으로 바꾼 것은 지워져요) */
 $('toSample').addEventListener('click',()=>{if(WHEEL){push();newClay();return}custom=false;setStage('body')});
 $('lang').addEventListener('click',()=>setTimeout(fromLbl,0));
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()});
@@ -1656,11 +1853,12 @@ function orderImages(o){
 
 /* ---------- 내 보관함: 이 기기에 저장 + 6자리 코드(다른 기기에서 불러오기) ---------- */
 /* 보관함은 모드마다 따로: 물레 모드 / 디자이너 모드 */
-const LIBK=WHEEL?'mulle_lib_wheel':'mulle_lib_designer',rd3=v=>Math.round(v*1000)/1000;
+const LIBK='mulle_lib_designer',rd3=v=>Math.round(v*1000)/1000;
 /* 예전 한 곳에 모아 두던 보관함(mulle_lib)을 처음 한 번만 모드별로 나눠 옮긴다 */
 (function(){try{const old=JSON.parse(localStorage.getItem('mulle_lib')||'null');if(!Array.isArray(old))return;
  const put=(k,items)=>{if(!items.length)return;let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[]}catch(e){}const ids=new Set(a.map(x=>x.id));localStorage.setItem(k,JSON.stringify(a.concat(items.filter(x=>!ids.has(x.id))).sort((x,y)=>(y.t||0)-(x.t||0)).slice(0,30)))};
  put('mulle_lib_wheel',old.filter(x=>x&&x.data&&x.data.mode==='wheel'));put('mulle_lib_designer',old.filter(x=>x&&x.data&&x.data.mode!=='wheel'));localStorage.removeItem('mulle_lib')}catch(e){}})();
+try{const w=JSON.parse(localStorage.getItem('mulle_lib_wheel')||'[]');if(Array.isArray(w)&&w.length){const d0=JSON.parse(localStorage.getItem('mulle_lib_designer')||'[]');localStorage.setItem('mulle_lib_designer',JSON.stringify([...w,...(Array.isArray(d0)?d0:[])].sort((a,b)=>(b.t||0)-(a.t||0))));localStorage.removeItem('mulle_lib_wheel')}}catch(e){} /* 비대칭 화분 보관함을 화분 보관함으로 합쳐요 (한 번만) */
 const libRead=()=>{try{const a=JSON.parse(localStorage.getItem(LIBK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const libWrite=a=>{try{localStorage.setItem(LIBK,JSON.stringify(a));return true}catch(e){return false}};
 const postJ=o=>fetch(ORDER_URL,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
@@ -1668,9 +1866,9 @@ function snap(){
  return{v:1,stage,custom,cat,cur,
   S:{prof:S.prof.map(rd3),H:S.H,W:S.W,wall:S.wall,floor:S.floor,hole:S.hole,holes:S.holes,rim:S.rim,foot:S.foot,shape:S.shape,corner:S.corner,ex:S.ex,ez:S.ez},
   color:'#'+mat.color.getHexString(),rough,base:{shape:baseShape,color:baseColor},
-  decos:decos.map(d=>({kind:d.kind,ch:d.ch,font:d.font,th:rd3(d.th),s0:rd3(d.s0),size:d.size,ang:rd3(d.ang)})),
+  decos:decos.map(d=>({kind:d.kind,ch:d.ch,font:d.font,th:rd3(d.th),s0:rd3(d.s0),size:d.size,ang:rd3(d.ang),...(d.fl?{fl:1,fx:rd3(d.fx),fz:rd3(d.fz)}:{})})),
   res:{soil:soilKind,plant:plantKind,plantPct,soilPct,seed},
-  mode:WHEEL?'wheel':'designer',from:FROM,...wfPack()};
+  mode:WHEEL?'wheel':'designer',from:FROM,tex:{k:TEX.k,sz:TEX.sz},...wfPack()};
 }
 /* 물레 모드의 비대칭 모양(각도 NA × 높이 N, mm)을 0.02mm 단위 숫자로 줄여 저장한다. w0: 비대칭으로 바꾸기 전 원형 단면(다시 다듬기용) */
 function wfPack(){
@@ -1689,21 +1887,21 @@ function thumb(){
 }
 /* 소리 화분·물레 화분에서 넘어온 디자인이면 {p:'hum'|'air', back:{그 페이지로 돌아갈 때 쓸 모양}} — 시문에서 「돌아가기」를 누르면 그 페이지로 돌아가요 */
 var FROM=null; /* var: 페이지 처음 그릴 때(setStage)도 읽을 수 있게 */
-function fromLbl(){if(!FROM)return;const h=FROM.p==='hum';$('backBody').textContent=Tr(h?'소리 화분으로 돌아가기 — 시문 초기화':'물레 화분으로 돌아가기 — 시문 초기화',h?'Back to Sound pot (resets decor)':'Back to Wheel pot (resets decor)')}
+function fromLbl(){if(!FROM)return;const h=FROM.p==='hum';$('backBody').textContent=Tr(h?'소리 화분으로 돌아가기':'물레 화분으로 돌아가기',h?'Back to Sound pot':'Back to Wheel pot')}
 function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확인한 뒤 적용한다 */
  const num=(v,a,b,df)=>Number.isFinite(+v)&&v!==null&&v!==''?clamp(+v,a,b):df,hexOk=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v);
  if(!d||d.v!==1||!d.S||!Array.isArray(d.S.prof)||d.S.prof.length!==N)return false;
  const q=d.S;
  FROM=d.from&&(d.from.p==='hum'||d.from.p==='air')&&d.from.back&&typeof d.from.back==='object'?d.from:null;
  /* 물레 모드에서 만든 디자인은 물레 모드로, 디자이너 모드 디자인은 디자이너 모드로 열어요 (페이지를 옮긴 뒤 이어서 불러와요) */
- if((d.mode==='wheel'&&!WHEEL)||(d.mode==='designer'&&WHEEL)){try{sessionStorage.setItem('mulle_pend',JSON.stringify(d))}catch(e){return false}location.href=location.pathname+'?mode='+d.mode;return true}
  hist.length=0;clearDecos();
  S.prof=q.prof.map(x=>num(x,0,1,1));
- Object.assign(S,{H:num(q.H,30,50,50),W:num(q.W,40,60,60),wall:num(q.wall,2,5,2.5),floor:num(q.floor,2,5,3),hole:num(q.hole,0,40,0),holes:num(q.holes,0,12,0),rim:num(q.rim,0,10,.8),foot:num(q.foot,0,10,1.5),shape:q.shape==='sq'?'sq':'round',corner:num(q.corner,1,20,6),ex:num(q.ex,0,30,0),ez:num(q.ez,0,30,0)});
+ Object.assign(S,{H:num(q.H,10,95,60),W:num(q.W,20,110,60),wall:num(q.wall,2,5,2.5),floor:num(q.floor,2,5,3),hole:num(q.hole,0,40,0),holes:num(q.holes,0,12,0),rim:num(q.rim,0,10,.8),foot:num(q.foot,0,10,1.5),shape:q.shape==='sq'?'sq':'round',corner:num(q.corner,1,20,6),ex:num(q.ex,0,30,0),ez:num(q.ez,0,30,0)});
  cat=PRE.some(x=>x.cat===d.cat)?d.cat:'pot';cur=PRE.some(x=>x.id===d.cur)?d.cur:'pot1';
- custom=WHEEL?true:!!d.custom;blank=false;forceDraw=false;
+ ASY0=null;WHEEL=d.mode==='wheel'&&!!wfUnpack(d);custom=WHEEL?true:!!d.custom;blank=false;forceDraw=false;
+ if(!WHEEL){WF=null;WF0=null;wph=1}
  if(WHEEL){const R=wfUnpack(d);wNote='';
-  if(R){WF={R};wph=2;const w0=d.w0&&Array.isArray(d.w0.p)&&d.w0.p.length===N?d.w0:null,p0=w0?w0.p.map(x=>num(x,0,1,1)):S.prof.slice(),W0=w0?num(w0.W,40,60,S.W):S.W;
+  if(R){WF={R};wph=2;const w0=d.w0&&Array.isArray(d.w0.p)&&d.w0.p.length===N?d.w0:null,p0=w0?w0.p.map(x=>num(x,0,1,1)):S.prof.slice(),W0=w0?num(w0.W,20,110,S.W):S.W;
    WF0={R:new Float32Array(NA*N),prof:p0,W:W0};for(let a=0;a<NA;a++)for(let j=0;j<N;j++)WF0.R[a*N+j]=p0[j]*W0/2}
   else{WF=null;WF0=null;wph=1}}
  if(hexOk(d.color))setColor(String(d.color).toLowerCase()==='#f2b5a7'?'#f3b6c4':d.color); /* 예전 피치 핑크 → 새 피치 핑크 */
@@ -1713,12 +1911,13 @@ function restore(d){ /* 저장된 값은 믿지 않고 하나씩 범위를 확�
  if(['fine','gravel','water','none'].includes(r.soil))soilKind=r.soil;
  if(['basil','succ','pep','till','flower','none'].includes(r.plant))plantKind=r.plant;
  plantPct=num(r.plantPct,60,130,100);soilPct=num(r.soilPct,50,92,80);seed=num(r.seed,1,9999,1);
+ {const t=d.tex||{};TEX={k:TEXSZ[t.k]?t.k:'none',sz:clamp(+t.sz||0,0,2)}}
  renderPre();sync();
  const list=(Array.isArray(d.decos)?d.decos:[]).slice(0,60).filter(x=>x&&(['text','star','heart','circle','square','tri','dia','sun','cloud','flower'].includes(x.kind)||PATS.isPat(x.kind))&&Number.isFinite(+x.th)&&Number.isFinite(+x.s0)&&Number.isFinite(+x.size)&&Number.isFinite(+x.ang));
- const target=['body','decorate','result'].includes(d.stage)?d.stage:'body';
+ const target=['body','texture','decorate','result'].includes(d.stage)?d.stage:'body';
  if(list.length||target!=='body'){
   setStage('decorate');
-  list.forEach(x=>{const c={id:++did,kind:x.kind,ch:String(x.ch||'A').slice(0,2),font:(x.font==='sans'?'sans':'serif'),th:+x.th,s0:+x.s0,size:clamp(+x.size,4,60),ang:+x.ang};decos.push(c);const m=new THREE.Mesh(reliefGeom(c),dmat);m.userData.id=c.id;placedGrp.add(m)});
+  list.forEach(x=>{const c={id:++did,kind:x.kind,ch:String(x.ch||'A').slice(0,2),font:(x.font==='sans'?'sans':'serif'),th:+x.th,s0:+x.s0,size:clamp(+x.size,4,60),ang:+x.ang,...(x.fl&&Number.isFinite(+x.fx)&&Number.isFinite(+x.fz)?{fl:1,fx:+x.fx,fz:+x.fz}:{})};decos.push(c);const m=new THREE.Mesh(reliefGeom(c),dmat);m.userData.id=c.id;placedGrp.add(m)});
   refreshDeco();
   const hk=decos.filter(c=>c.kind==='text'&&isHan(c.ch));
   if(hk.length)Promise.all(hk.map(c=>krFont(c.font,c.ch))).then(()=>{LRC.clear();GLC.clear();LRCc.clear();placedGrp.children.forEach(m=>{const c=decos.find(x=>x.id===m.userData.id);if(c&&c.kind==='text'&&isHan(c.ch)){m.geometry.dispose();m.geometry=reliefGeom(c)}})});
@@ -1776,7 +1975,7 @@ async function loadDesign(data,reopen){
 function openLib(){
  const{B,close}=libModal();
  const draw=()=>{
-  B.innerHTML='';B.appendChild(mk('h3',WHEEL?Tr('내 보관함 · 비대칭 화분','My library · Asymmetric pot'):Tr('내 보관함 · 대칭 화분','My library · Symmetric pot')));
+  B.innerHTML='';B.appendChild(mk('h3',Tr('내 보관함 · 화분','My library · Pot')));
   const arr=libRead();
   B.appendChild(mk('p',arr.length?Tr('이 기기에 저장된 디자인이에요. 브라우저 데이터를 지우면 사라지니, 코드를 따로 적어 두면 안전해요.','Designs saved on this device. Clearing browser data removes them, so note down the code to be safe.'):Tr('아직 저장한 디자인이 없어요. 상단 「저장하기」로 지금 작업을 저장해 보세요.','Nothing saved yet. Use "Save" at the top to keep your current work.'),'st'));
   arr.forEach(it=>{

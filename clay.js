@@ -1,14 +1,14 @@
 /* Mulle! 흥얼거리는 물레(hum.html) · 허공 물레(air.html)가 같이 쓰는 것
    - 물레 위 흙 3D (three.js r128): 옆선(33개 점)을 받아 돌아가는 흙으로 그려요
    - 화면 좌표 → 흙 위 좌표(반지름 mm, 높이 mm) 바꾸기
-   - 화분 범위(높이 30~50mm, 최대 지름 40~60mm, 안쪽 공간 유지)로 맞추기
-   - 완성한 모양을 화분 만들기(디자이너 모드)의 시문 단계로 넘기기
+   - 화분 범위(높이 30~70mm, 최대 지름 30~70mm, 안쪽 공간 유지)로 맞추기
+   - 완성한 모양을 화분 만들기의 표면 질감 단계로 넘기기
    - 인스타그램 등 앱 안 브라우저 안내 띠 */
 (function(){
 var GLOSSY=['#f2efe6','#2b2724'];
 /* Mulle! 색상 (다른 만들기 페이지와 같은 5색): [영어, 색, 한글, 유광] */
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]];
-var N=33,LIM={H:[30,50],W:[40,60]},RMIN=7,RMAX=30,WALL=2.5;
+var N=33,LIM={H:[30,70],W:[30,70]},RMIN=7,RMAX=35,WALL=2.5;
 var clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
 
 /* 옆선 다듬기: [1,2,1] 이웃 평균을 n번 (바닥·입구 끝점도 같이 다듬되 바깥 점은 한쪽만) */
@@ -16,7 +16,7 @@ function smooth(r,n){r=r.slice();for(var k=0;k<n;k++){var q=r.slice();for(var i=
 /* 3D 프린팅이 가능하게: 위로 갈수록 바깥으로 너무 급하게 벌어지지 않게(점 사이 높이의 maxSlope배까지) */
 function slopeLimit(r,H,maxSlope){var dy=H/(N-1),m=dy*(maxSlope||1.2);for(var i=1;i<r.length;i++)if(r[i]>r[i-1]+m)r[i]=r[i-1]+m;return r}
 
-/* 최대 크기로 맞추기: 모양(높이·너비 비율)은 그대로 두고, 높이 50mm나 최대 지름 60mm 중 먼저 닿는 데까지 키워요.
+/* 최대 크기로 맞추기: 모양(높이·너비 비율)은 그대로 두고, 높이 70mm나 최대 지름 70mm 중 먼저 닿는 데까지 키워요.
    r: 33개 반지름(mm, 아래→위), H: 높이(mm). 안쪽 공간이 남도록 가장 좁은 곳은 RMIN 이상, 3D 프린팅이 되도록 급하게 벌어지지 않게 */
 function fit(r,H){
  r=r.map(function(v){return Math.max(.5,v)});H=Math.max(1,H);
@@ -30,8 +30,8 @@ function fit(r,H){
 function handoff(f,color,from){
  /* 메인 페이지 팝업에서 고른 색(?color=)이 있으면 그 색으로 이어가요 */
  var qc=String(new URLSearchParams(location.search).get('color')||''),col=/^#[0-9a-fA-F]{6}$/.test(color||'')?color.toLowerCase():/^#[0-9a-fA-F]{6}$/.test(qc)?qc.toLowerCase():'#f2efe6';
- var d={v:1,mode:'designer',cat:'pot',cur:'pot1',custom:true,stage:'decorate',color:col,
-  from:from||null,S:{prof:f.prof,H:f.H,W:f.W,wall:WALL,floor:3,hole:0,holes:0,rim:.8,foot:1.5,shape:'round',corner:6,ex:0,ez:0},decos:[]};
+ var d={v:1,mode:'designer',cat:'pot',cur:'pot1',custom:true,stage:'texture',color:col,
+  from:from||null,S:{prof:f.prof,H:f.H,W:f.W,wall:WALL,floor:3,hole:0,holes:0,rim:1.2,foot:.8,shape:'round',corner:6,ex:0,ez:0},decos:[]};
  try{sessionStorage.setItem('mulle_pend',JSON.stringify(d))}catch(e){}
  location.href='mini-pot.html?mode=designer'}
 
@@ -84,7 +84,7 @@ function Wheel(host){
  place();
  function resize(){W=host.clientWidth||W;Hh=host.clientHeight||Hh;R.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix();fitView()}
  /* 높이 60mm·지름 64mm가 화면에 들어오게 거리 조절 */
- function fitView(){var vf=cam.fov*Math.PI/180,needH=66,needW=96/(cam.aspect||1);view.dist=Math.max(needH,needW)/2/Math.tan(vf/2)+40;place()}
+ function fitView(){var vf=cam.fov*Math.PI/180,needH=76,needW=104/(cam.aspect||1);view.dist=Math.max(needH,needW)/2/Math.tan(vf/2)+40;place()}
  fitView();window.addEventListener('resize',resize);
  var spin=1.6,last=performance.now(),hooks=[];
  function loop(t){var dt=Math.min(.05,(t-last)/1000);last=t;wheel.rotation.y-=spin*dt;for(var i=0;i<hooks.length;i++)hooks[i](dt,t);R.render(sc,cam);requestAnimationFrame(loop)}

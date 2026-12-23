@@ -70,7 +70,7 @@ var pkOpen=null,pkFrom=null;
 function pkShow(id,from){var m=document.getElementById(id);pkOpen=m;pkFrom=from;m.hidden=false;document.body.classList.add('pk');var f=m.querySelector('a.opt');if(f)f.focus()}
 function pkHide(){if(!pkOpen)return;pkOpen.hidden=true;pkOpen=null;document.body.classList.remove('pk');if(pkFrom)pkFrom.focus()}
 document.getElementById('t2').addEventListener('click',function(e){e.preventDefault();pkShow('pickB',this)});
-document.getElementById('t1').addEventListener('click',function(e){e.preventDefault();pkShow('pickP',this)});
+/* 화분은 만드는 방식을 하나로 합쳐서 고르기 없이 바로 가요 */
 ['pickB','pickP'].forEach(function(id){var m=document.getElementById(id);m.addEventListener('click',function(e){if(e.target.closest('.x')||!e.target.closest('.opt'))pkHide()})});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')pkHide()});
 render();

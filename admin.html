@@ -588,7 +588,7 @@ function openAdmin(){
   load('');let dt=0;sf.addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(()=>load(sf.value.trim()),350)});
   PS.appendChild(E('p',AK('체크한 항목은 손님 화면에 보이고, 체크를 풀면 보관돼요(삭제되지 않아요).'))).className='st';PS.appendChild(E('p',AK('색상은 화분 만들기와 팔찌 만들기가 함께 써요. 여기서 보관한 색은 두 곳 모두에서 사라져요.'))).className='st';
   const chk={colors:new Set(HIDE.colors),samples:new Set(HIDE.samples)};
-  const CL={pot:AK('화분'),vase:AK('화병'),tray:AK('트레이')},cats=[...new Set(PRE.map(x=>x.cat))]; /* 샘플 종류가 늘면 종류별로 열이 나뉜다 */
+  const CL={pot:AK('화분형'),vase:AK('꽂이형'),tray:AK('트레이 세운 벽'),bowl:AK('밥그릇')},cats=[...new Set(PRE.map(x=>x.cat))]; /* 샘플 종류가 늘면 종류별로 열이 나뉜다 */
   const SGR=[];cats.forEach(c=>[[0,AK('원형')],[1,AK('사각형')]].forEach(([q,n])=>SGR.push({name:(CL[c]||c)+' · '+n,items:PRE.filter(x=>x.cat===c).map(x=>({id:smpId(x,!!q),k:x.k}))}))); /* 종류 × 모양(원형/사각형)마다 열 하나 */
   const sec=(title,groups,key,idOf,labelOf,colorOf)=>{PS.appendChild(E('h3',title)).style.marginTop='16px';
    const row=E('div');row.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;align-items:start';PS.appendChild(row); /* 분류마다 열 하나 */

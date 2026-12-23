@@ -2,11 +2,11 @@
    만들기 카드를 누르면 그 카드 자리에서 커지며 열리는 창: 3D 샘플(돌려 보기 · 색 바꾸기) · 이름 · 가격 · 종류 표시 · 설명 · 만들기 시작
    「제품 이미지 보기」를 누르면 카드가 뒤집히며 관리자가 올린 제품 이미지가 나와요 (없으면 빈 화면).
    필요한 것: common.js(MULLE), makes.js(MULLE_MAKES), index.html이 넘겨 주는 MKPOP.data() = {lang, prices, detail, hiddenColors, hiddenSamples}
-   디자이너 화분은 샘플(경사형·직선형·볼록형·립형 × 원형·사각형)을 골라 볼 수 있어요: models/sample-designer-<샘플>[_sq].bin
+   화분 만들기는 샘플(경사형·직선형·볼록형·립형·항아리형·꽂이형·세운 벽·밥그릇 × 원형·사각형)을 골라 볼 수 있어요: models/sample-designer-<샘플>[_sq].bin
    3D 모델: models/sample-<이름표>.bin (꼭짓점·삼각형 묶음, z가 위). three.js는 처음 열 때 불러와요. */
 (function(){
 var COLORS=[['Porcelain','#f2efe6','백자',1],['Black','#2b2724','흑유',1],['Mint Green','#a6d9c3','민트 그린',0],['Light Blue','#9cc8e6','라이트 블루',0],['Peach Pink','#f3b6c4','피치 핑크',0]];
-var SMP=[['pot1','경사형','Tapered'],['pot2','직선형','Straight'],['pot3','볼록형','Bulging'],['pot4','립형','Rim']],SHP=[['round','원형','Round'],['sq','사각형','Square']]; /* 디자이너 화분 샘플 (mini-pot.html의 PRE와 같은 이름) */
+var SMP=[['pot1','경사형','Tapered'],['pot2','직선형','Straight'],['pot3','볼록형','Bulging'],['pot4','립형','Rim'],['pot5','항아리형','Jar'],['vase1','꽂이형','Tall'],['tray1','세운 벽','Straight wall'],['bowl1','밥그릇','Bowl']],SHP=[['round','원형','Round'],['sq','사각형','Square']]; /* 디자이너 화분 샘플 (mini-pot.html의 PRE와 같은 이름) */
 var TX={ko:{how:'만드는 과정',smp:'샘플',drag:'끌어서 돌려 보세요',imgs:'제품 이미지 보기',front:'앞면으로',back:'제품 이미지',start:'만들기 시작',close:'닫기',color:'색상',glossy:'유광',matte:'무광',noGL:'이 브라우저에서는 3D를 볼 수 없어요'},
  en:{how:'How it works',smp:'Sample',drag:'Drag to rotate',imgs:'See product images',front:'Back to front',back:'Product images',start:'Start making',close:'Close',color:'Color',glossy:'Glossy',matte:'Matte',noGL:'3D is not available in this browser'}};
 var css=`

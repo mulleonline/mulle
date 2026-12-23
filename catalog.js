@@ -4,7 +4,11 @@ const PRE=[
  {id:'pot1',cat:'pot',n:'Tapered',k:'경사형'},
  {id:'pot2',cat:'pot',n:'Straight',k:'직선형'},
  {id:'pot3',cat:'pot',n:'Bulging',k:'볼록형'},
- {id:'pot4',cat:'pot',n:'Rim',k:'립형'}
+ {id:'pot4',cat:'pot',n:'Rim',k:'립형'},
+ {id:'pot5',cat:'pot',n:'Jar',k:'항아리형'},
+ {id:'vase1',cat:'vase',n:'Tall',k:'꽂이형'},
+ {id:'tray1',cat:'tray',n:'Straight wall',k:'세운 벽'},
+ {id:'bowl1',cat:'bowl',n:'Bowl',k:'밥그릇'}
 ];
 const COLORS_ALL=[
  {n:'Porcelain',k:'백자',c:'#f2efe6',g:33},
