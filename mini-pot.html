@@ -572,25 +572,29 @@ function profBadR(r){const dy=S.H/(N-1),seg=[],pts=[];
 function profBad(){if(!S.prof.length||blank||(WHEEL&&WF))return{seg:[],pts:[],any:false};const hw=S.W/2;return profBadR(S.prof.map(v=>v*hw))}
 const printBad=()=>stage==='body'&&custom&&(WHEEL&&WF?wSharp().k>SHARP_MAX:profBad().any);
 /* 튀어나온 곳·들어간 곳의 크기는 그대로 두고 위아래(비대칭 성형에서는 둘레 방향도)로 넓게 퍼뜨려서 50° 안으로 */
-const SPREAD_T=Math.tan(42*Math.PI/180);
+const SPREAD_T=Math.tan(33*Math.PI/180),SPREAD_CAP=Math.tan(38*Math.PI/180); /* 퍼뜨린 곳은 38° 이하로 (원래 한도 50°보다 확실히 완만하게) */
+function capR(r,dy,m){for(let it=0;it<60;it++){let ch=false;for(let j=0;j<r.length-1;j++){if(!(m[j]||m[j+1]))continue;const d=r[j+1]-r[j],ex=Math.abs(d)-SPREAD_CAP*dy;if(ex>1e-4){const h=ex/2*Math.sign(d);r[j]+=h;r[j+1]-=h;ch=true}}if(!ch)break}return r}
 function spreadProf(){const hw=S.W/2,H=S.H,dy=H/(N-1);let r=S.prof.map(v=>v*hw);
- for(let pass=0;pass<3&&profBadR(r).any;pass++){
-  const b=smooth(r,40),d=r.map((v,i)=>v-b[i]),up=d.map(v=>Math.max(v,0)),dn=d.map(v=>Math.max(-v,0));
-  const cone=v=>v.map((_,i)=>{let m=v[i];for(let k=0;k<N;k++)if(v[k]>0)m=Math.max(m,v[k]-SPREAD_T*Math.abs(i-k)*dy);return Math.max(m,0)});
-  let u=smooth(cone(up),2),w=smooth(cone(dn),2);const mu=Math.max(...up),mw=Math.max(...dn),xu=Math.max(...u),xw=Math.max(...w);
-  r=b.map((v,i)=>v+u[i]*(xu>1e-6?mu/xu:1)-w[i]*(xw>1e-6?mw/xw:1))}
- r=limit1D(r);
+ const b=smooth(r,40),d=r.map((v,i)=>v-b[i]),up=d.map(v=>Math.max(v,0)),dn=d.map(v=>Math.max(-v,0));
+ const cone=v=>v.map((_,i)=>{let m=v[i];for(let k=0;k<N;k++)if(v[k]>0)m=Math.max(m,v[k]-SPREAD_T*Math.abs(i-k)*dy);return Math.max(m,0)});
+ let u=smooth(cone(up),1),w=smooth(cone(dn),1);const mu=Math.max(...up),mw=Math.max(...dn),xu=Math.max(...u),xw=Math.max(...w);
+ r=b.map((v,i)=>v+u[i]*(xu>1e-6?mu/xu:1)-w[i]*(xw>1e-6?mw/xw:1));
+ const m=r.map((_,i)=>u[i]>.05||w[i]>.05); /* 튀어나오거나 들어간 자리만 완만하게 (샘플 원래 옆선은 그대로) */
+ capR(r,dy,m);
  for(let it=0;it<40;it++){const q=profBadR(r).pts;if(!q.length)break;q.forEach(j=>{r[j]=(r[j-1]+2*r[j]+r[j+1])/4})}
- r=limit1D(r);setMM(r.map(crmm),H)}
+ capR(r,dy,m);setMM(r.map(crmm),H)}
 function smoothWF(A,n){for(let k=0;k<n;k++){const B=A.slice();for(let a=0;a<NA;a++){const a0=(a+NA-1)%NA,a2=(a+1)%NA;for(let j=1;j<N-1;j++)A[a*N+j]=(4*B[a*N+j]+B[a0*N+j]+B[a2*N+j]+B[a*N+j-1]+B[a*N+j+1])/8}}return A}
 function spreadWF(){const R=WF.R,R0=WF0.R,dy=S.H/(N-1),d=new Float32Array(NA*N),rm=new Float32Array(N);
  for(let i=0;i<d.length;i++)d[i]=R[i]-R0[i];
  for(let j=0;j<N;j++){let s=0;for(let a=0;a<NA;a++)s+=R0[a*N+j];rm[j]=s/NA}
  const cone=sg=>{const out=new Float32Array(NA*N),src=[];for(let i=0;i<d.length;i++)if(sg*d[i]>.05)src.push(i);
   for(let a=0;a<NA;a++)for(let j=0;j<N;j++){let m=Math.max(0,sg*d[a*N+j]);for(const q of src){const qa=(q/N)|0,qj=q%N;let da=Math.abs(a-qa);da=Math.min(da,NA-da);const v=sg*d[q]-SPREAD_T*Math.hypot(da*Math.PI/NA*(rm[j]+rm[qj]),(j-qj)*dy);if(v>m)m=v}out[a*N+j]=m}return out};
- const u=smoothWF(cone(1),2),w=smoothWF(cone(-1),2);let mu=0,mw=0,xu=0,xw=0;for(let i=0;i<d.length;i++){mu=Math.max(mu,d[i]);mw=Math.max(mw,-d[i]);xu=Math.max(xu,u[i]);xw=Math.max(xw,w[i])}
+ const u=smoothWF(cone(1),1),w=smoothWF(cone(-1),1);let mu=0,mw=0,xu=0,xw=0;for(let i=0;i<d.length;i++){mu=Math.max(mu,d[i]);mw=Math.max(mw,-d[i]);xu=Math.max(xu,u[i]);xw=Math.max(xw,w[i])}
  const ku=xu>1e-6?mu/xu:1,kw=xw>1e-6?mw/xw:1,lo=minR(),hi=LIM[cat].W[1]/2;
  for(let i=0;i<d.length;i++)R[i]=clamp(R0[i]+u[i]*ku-w[i]*kw,lo,hi);
+ /* 퍼뜨린 자리는 위아래로 38° 이하로 */
+ for(let a=0;a<NA;a++){const col=new Float32Array(N),m=new Array(N);for(let j=0;j<N;j++){col[j]=R[a*N+j]-R0[a*N+j];m[j]=u[a*N+j]>.05||w[a*N+j]>.05}
+  const base=Array.from({length:N},(_,j)=>R0[a*N+j]),rr=Array.from({length:N},(_,j)=>base[j]+col[j]);capR(rr,dy,m);for(let j=0;j<N;j++)R[a*N+j]=clamp(rr[j],lo,hi)}
  limitSlope(R);
  for(let it=0;it<30&&wSharp().k>SHARP_MAX*.9;it++){smoothWF(R,1);limitSlope(R)}}
 function spreadUI(){const on=stage==='body'&&custom,bad=on&&printBad(),as=WHEEL&&WF;
