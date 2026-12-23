@@ -294,7 +294,8 @@ const PRE=[
  {id:'bowl1',cat:'bowl',n:'Bowl',k:'밥그릇',H:26,W:82,wall:2.5,floor:3,hole:0,f:BOWLF}
 ];
 const CATN={pot:['화분형','Pot'],vase:['꽂이형','Tall'],tray:['트레이형','Tray'],bowl:['트레이형','Tray']};
-const noAsym=()=>cat==='tray'||cat==='bowl'; /* 트레이형은 비대칭 성형을 건너뛰어요 */
+const noAsym=()=>cat==='tray'||cat==='bowl';
+const noFill=()=>cat!=='pot'; /* 트레이형·꽂이형은 내부 채움·식물 없이 */ /* 트레이형은 비대칭 성형을 건너뛰어요 */
 let cur='pot1',cat='pot';
 const INTRO=()=>MQ.matches?Tr('화분 형태를 자유롭게 만들어 보세요. 주황색 선을 손으로 움직여 모양을 만들 수 있어요.','Shape your pot freely. Move the orange line with your finger to change its form.'):Tr('화분 형태를 자유롭게 만들어 보세요. 마우스로 주황색 선을 움직여 모양을 만들 수 있어요.','Shape your pot freely. Move the orange line with your mouse to change its form.');
 let msgN=0;const msg=(t,w)=>{msgN++;$('msg').textContent=(w?Tr('주의: ','Warning: '):'')+t};
@@ -1367,7 +1368,7 @@ function refreshDeco(){
 function setStage(s){
  stage=s;wBody=WHEEL&&s==='body';spotM.visible=false;ringL.visible=false;if(WHEEL&&WF)build();pv=null;pvPending=false;blank=false;
  {const mn=document.querySelector('main'),sm=s==='body'&&!custom;const wl=WHEEL&&s==='body';mn.classList.toggle('deco',s!=='body'||sm||wl);mn.classList.toggle('simple',sm);mn.classList.toggle('shaping',s==='body'&&custom&&!WHEEL)}
- [['shapeBox',s==='body'&&!WHEEL&&!custom],['bodyA',false],['bodyB',s==='body'&&custom&&(!WHEEL||wph===1)],['rndS',false],['holeS',s==='body'&&custom&&!WHEEL&&cat==='pot'],['texBox',s==='texture'],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'],['resB',s==='result']].forEach(([i,v])=>{$(i).hidden=!v});
+ [['shapeBox',s==='body'&&!WHEEL&&!custom],['bodyA',false],['bodyB',s==='body'&&custom&&(!WHEEL||wph===1)],['rndS',false],['holeS',s==='body'&&custom&&!WHEEL&&cat==='pot'],['texBox',s==='texture'],['simpleBox',s==='body'&&!custom],['decoA',s==='decorate'],['decoB',s==='decorate'],['resA',s==='result'&&!noFill()],['resB',s==='result'&&!noFill()]].forEach(([i,v])=>{$(i).hidden=!v});
  $('goResult').hidden=s!=='decorate';$('backDeco').hidden=s!=='result';
  ['fresh','smooth','goDeco'].forEach(i=>{$(i).hidden=i==='goDeco'?!((s==='body'&&custom)||s==='texture'):(s!=='body'||WHEEL)});if(typeof spreadUI==='function')spreadUI();
  $('backBody').hidden=!(s==='decorate'||s==='texture');tx($('backBody'),s==='texture'?'성형으로 돌아가기':'표면 질감으로 돌아가기 — 시문 초기화',s==='texture'?'Back to shaping':'Back to texture (resets decor)');if(s==='texture')fromLbl();$('wStop').hidden=!(WHEEL&&s==='body');{const uh=s==='result'?null:(s==='body'&&custom&&!WHEEL?$('e2'):$('v3'));if(uh){if($('undo').parentNode!==uh)uh.appendChild($('undo'));$('undo').hidden=false}else $('undo').hidden=true;const on=s==='body'&&custom;$('mtools').hidden=!on||WHEEL;$('toSample').hidden=!on||WHEEL;$('wRestart').hidden=!(WHEEL&&s==='body'); /* 물레: 위쪽 「새 점토」 대신 「다음 단계」 아래 「다시 만들기」 */document.querySelector('header .acts').classList.toggle('ts',on)}
@@ -1378,7 +1379,7 @@ function setStage(s){
  if(s==='body'&&S.wall!==2.5){S.wall=2.5;build()}
  if(s==='texture'&&typeof texUI==='function')texUI();
  if(s==='decorate'){dmsg=HINT();syncRound();syncHoles();if(!dpat&&PATS.LIST[0])dpat=PATS.LIST[0].id;setTool('pat');drawShp() /* 시문 단계는 「문양」(첫 문양 꽃)이 처음부터 골라져 있게 */}
- if(s==='result'){dmsg=Tr('화분을 드래그해 돌려 보세요. 내부 채움과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different fillings and plants.');buildResult();syncResUI()}
+ if(s==='result'){dmsg=noFill()?Tr('드래그해서 돌려 보세요.','Drag to rotate.'):Tr('화분을 드래그해 돌려 보세요. 내부 채움과 식물을 바꿔 가며 어울리는 조합을 찾아보세요.','Drag to rotate the pot. Try different fillings and plants.');buildResult();syncResUI()}
  renderPreview();refreshDeco();setSum();syncColorUI();setRough(rough);placeRetouch();
 }
 function ask(text,no,yes){return new Promise(res=>{
@@ -1620,7 +1621,7 @@ function buildResult(){
  const H=S.H,yS=clamp(H-soilMM,G.fl+1,H-1),rng=mkRng(seed);let rs=Math.max(4,rInAt(yS)-.05);
  setSQ();RSQ=isRect()?{h:rs,cr:crI(yS,rs)}:null;RWF=null;
  if(WHEEL&&WF){const pf=wRoundProf(holeInfo(G));RWF=new Float32Array(NA);for(let a=0;a<NA;a++){const I=pf.I[a];let r=0;for(let k=0;k<I.length-1;k++){const p0=I[k],p1=I[k+1];if((p0[1]-yS)*(p1[1]-yS)<=0&&p0[1]!==p1[1]){const t=(yS-p0[1])/(p1[1]-p0[1]);r=Math.max(r,p0[0]+(p1[0]-p0[0])*t)}}RWF[a]=Math.max(4,r-.05)}rs=Math.min(...RWF)} /* 비대칭: 안쪽 벽 모양 그대로 */
- extraH=0;if(soilKind==='none')return; /* 내부 없음: 흙·식물 모두 없이 빈 화분 */
+ extraH=0;if(soilKind==='none'||noFill())return; /* 내부 없음: 흙·식물 모두 없이 빈 화분 */
  if(soilKind==='water')plantGrp.add(buildWater(yS,rs));else plantGrp.add(buildSoil(rng,yS,rs));
  if(soilKind==='gravel')plantGrp.add(buildGravel(rng,yS,rs));
  extraH=0;
@@ -1628,7 +1629,7 @@ function buildResult(){
 }
 function syncResUI(){
  [...$('soilPick').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===soilKind)));
- {const nf=soilKind==='none';$('plantBox').style.display=nf?'none':'';$('resB').style.display=nf?'none':''}
+ {const nf=soilKind==='none'||noFill();$('plantBox').style.display=nf?'none':'';$('resB').style.display=nf?'none':'';$('soilBox').style.display=noFill()?'none':''}
  [...$('plantPick').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===plantKind)));
  const bs=plantKind==='basil'||plantKind==='pep';const fl=plantKind==='flower';document.querySelector('label[for=s_plant]').firstChild.nodeValue=fl?Tr('줄기 길이','Stem length'):Tr('식물 크기','Plant size');$('s_plant').value=plantPct;$('o_plant').textContent=bs?(Tr(plantPct<80?'새싹':plantPct<105?'자라는 중':'무성하게 자람',plantPct<80?'Sprout':plantPct<105?'Growing':'Full')):plantPct+'%';{const mx=Math.max(3,Math.floor((S.H-G.fl)*.5)),el=$('s_soil');soilMM=clamp(soilMM,2,mx);el.min=-mx;el.max=-2;el.value=-soilMM}$('o_soil').textContent=Tr('림 아래 '+soilMM+'mm','Below rim '+soilMM+'mm');
 }
