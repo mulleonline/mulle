@@ -432,6 +432,9 @@ function texApply(rd){
   for(let k=0;k<pf.K;k++){const ring=new Float32Array(NM*3);for(let a=0;a<NM;a++){const f=a/NM*NA,i1=Math.floor(f),t=f-i1,g=q=>pf.O[((i1+q)%NA+NA)%NA][k],r=cr(g(-1)[0],g(0)[0],g(1)[0],g(2)[0],t),y=cr(g(-1)[1],g(0)[1],g(1)[1],g(2)[1],t),th=2*Math.PI*a/NM;ring[a*3]=r*Math.sin(th);ring[a*3+1]=y;ring[a*3+2]=r*Math.cos(th)}rings.push(ring)}}
  else if(isRect()){n0=SQ_N;rd.outer.forEach(q=>{const P=sqRing(q[0],crO(q[0])),ring=new Float32Array(n0*3);P.forEach(([x,z],j)=>{ring[j*3]=x;ring[j*3+1]=q[1];ring[j*3+2]=z});rings.push(ring)})}
  else{n0=72;rd.outer.forEach(q=>{const ring=new Float32Array(n0*3);for(let a=0;a<n0;a++){const th=a/n0*2*Math.PI;ring[a*3]=q[0]*Math.sin(th);ring[a*3+1]=q[1];ring[a*3+2]=q[0]*Math.cos(th)}rings.push(ring)})}
+ /* 사각형: 곧은 면은 점 하나로 길게 이어져 있어서, 고리마다 둘레 길이 기준으로 고르게 다시 나눈다 (무늬가 늘어나지 않게) */
+ if(isRect()&&!(WHEEL&&WF)){let pm=0;const cl=rings.map(ring=>{const c=[0];for(let a=0;a<n0;a++){const b=(a+1)%n0;c.push(c[a]+Math.hypot(ring[b*3]-ring[a*3],ring[b*3+2]-ring[a*3+2]))}pm=Math.max(pm,c[n0]);return c});
+  const NR=Math.max(n0,Math.ceil(pm/TEXSTEP));rings=rings.map((ring,k)=>{const c=cl[k],tot=c[n0]||1,o=new Float32Array(NR*3);let a=0;for(let q=0;q<NR;q++){const s=tot*q/NR;while(a<n0-1&&c[a+1]<=s)a++;const b=(a+1)%n0,f=(s-c[a])/((c[a+1]-c[a])||1);for(let e=0;e<3;e++)o[q*3+e]=ring[a*3+e]+(ring[b*3+e]-ring[a*3+e])*f}return o});n0=NR}
  /* 2) 촘촘하게 나누기 (원래 면 위의 점이라 입구·바닥과 틈 없이 이어져요) */
  let per=0;{const r0=rings[0];rings.forEach(ring=>{let p=0;for(let a=0;a<n0;a++){const b=(a+1)%n0;p+=Math.hypot(ring[b*3]-ring[a*3],ring[b*3+2]-ring[a*3+2])}per=Math.max(per,p)})}
  const m=Math.max(1,Math.ceil(per/n0/TEXSTEP)),NT=n0*m,rowsK=[];
@@ -733,7 +736,7 @@ if(R){
   oneMesh();
   pot.rotation.y=yaw;
   const t=.6306,TH=S.H+extraH,d=Math.max(TH*1.6/t,(S.W+2*Math.max(S.ex||0,S.ez||0)+40)*1.2/(t*cam.aspect))*zoom*(baseShape==='square'?1.2:1);
-  cam.position.set(0,TH/2+Math.sin(pitch)*d,Math.cos(pitch)*d);cam.lookAt(0,TH/2,0);
+  cam.position.set(0,S.H/2+Math.sin(pitch)*d,Math.cos(pitch)*d);cam.lookAt(0,S.H/2,0); /* 식물이 있어도 화분 가운데를 중심으로 */
   R.render(scene,cam)})();
 }
 
